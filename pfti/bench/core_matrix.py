@@ -16,12 +16,15 @@ shadow = matcher runs + is scored against the oracle but never injects
 from __future__ import annotations
 
 import json
+import os
+import time
 
 from ..core.signature import extract
 from ..core.store import FailureStore
 from ..core.matcher import Matcher
 from ..core.inject import render
 from ..core.trace import TraceLogger
+from ..core.cause import applies, cause_of, classify, same_cause_success, what_broke
 from ..envs.tools import World, ToolError, TOOLS, would_fail
 from .providers import strip_script
 from .scenarios_llm import SCENARIOS
@@ -65,6 +68,118 @@ SYSTEM = ("You are {agent}, one agent in a software-ops team that shares a "
           "alternative. Reply with the word DONE when your task is complete.")
 
 
+# ---------------------------------------------------------------------------
+# Warning designs (Step 3 of Prof. Hailu's Oct 8 plan). One factor changes
+# at a time, starting from "inject" -- the design used in every earlier run.
+#   content : failure | reason | alternative (adds what worked for the peer)
+#   strength: hold_once (hold, a resend goes through) | block (never runs) |
+#             notify (no holding; peer failures shared as notes up front)
+#   channel : tool (warning is the tool result) | separate (own message after
+#             a neutral tool result) | user (notes in the task; notify only)
+# notify is a combined variant: no holding AND up-front delivery of every
+# earlier peer failure, matched or not.
+# ---------------------------------------------------------------------------
+VARIANTS = {
+    "inject":          dict(content="reason",      strength="hold_once", channel="tool"),
+    "inject_failonly": dict(content="failure",     strength="hold_once", channel="tool"),
+    "inject_alt":      dict(content="alternative", strength="hold_once", channel="tool"),
+    "notify":          dict(content="reason",      strength="notify",    channel="user"),
+    "hardblock":       dict(content="reason",      strength="block",     channel="tool"),
+    # Ollama's chat templates may not keep a system-role message at its place
+    # mid-conversation (it can be merged into the opening system prompt), so
+    # the channel variant sends the warning as its own message right after a
+    # short neutral tool result.
+    "separate_msg":    dict(content="reason",      strength="hold_once", channel="separate"),
+    # ---- Step 4: smarter, safer warnings (see core/cause.py) ----
+    #   match   : signature (old wording-based matcher) | cause (what broke)
+    #   classify: share only real obstacles, not the agent's own mistakes
+    #   expire  : warnings end after EXPIRY_STEPS, or as soon as someone
+    #             succeeds at the broken thing; the next call then runs once
+    # pfti4 = all three + "what worked"; each ablation turns one off.
+    "pfti4":          dict(content="alternative", strength="hold_once", channel="tool",
+                           match="cause", classify=True, expire=True),
+    "pfti4_noclass":  dict(content="alternative", strength="hold_once", channel="tool",
+                           match="cause", classify=False, expire=True),
+    "pfti4_noexpire": dict(content="alternative", strength="hold_once", channel="tool",
+                           match="cause", classify=True, expire=False),
+    "pfti4_nocause":  dict(content="alternative", strength="hold_once", channel="tool",
+                           match="signature", classify=True, expire=True),
+    # Step B: the "what worked" line switched off, everything else as pfti4
+    "pfti4_noalt":    dict(content="reason", strength="hold_once", channel="tool",
+                           match="cause", classify=True, expire=True),
+}
+MODES = ("off", "shadow") + tuple(VARIANTS)
+STEP4_MODES = ("off", "inject", "pfti4", "pfti4_noclass", "pfti4_noexpire", "pfti4_nocause")
+STEPB_MODES = STEP4_MODES + ("pfti4_noalt",)
+# Step B rerun: settings the new expiry or the new ablation touch, first
+STEPB_AFFECTED = ("pfti4", "pfti4_noclass", "pfti4_nocause", "pfti4_noalt")
+# Step B (Prof. Hailu, Nov 13): evidence-based expiry, its parameters set
+# from the protocol, not from any task or result:
+#   a warning starts with a lifetime of two agents' turn budgets, so it always
+#   covers at least the next teammate; if the same failure happens again after
+#   the warning expired, the warning is re-activated at once and its lifetime
+#   doubles (exponential backoff, capped); a teammate's success at the broken
+#   thing retires the warning and resets the lifetime.
+MAX_TURNS = 8
+EXPIRY_BASE = 2 * MAX_TURNS        # 16 steps
+EXPIRY_FACTOR = 2
+EXPIRY_CAP = 16 * MAX_TURNS        # 128 steps
+EXPIRY_STEPS = EXPIRY_BASE         # name kept for the runner's meta and old tests
+
+
+FAILURE_ONLY = ("!! PEER FAILURE WARNING\n"
+                "Agent {peer} attempted {tool} with a matching pattern {sig}\n"
+                "at step {step}, and it failed.\n"
+                "Consider: (a) verifying the precondition first, (b) an alternative\n"
+                "tool/approach, or (c) proceeding only if your situation differs.")
+HOLD_NOTE = ("\n[This call was NOT executed. Reconsider: choose a verified "
+             "alternative, or repeat the call to proceed anyway.]")
+BLOCK_NOTE = ("\n[This call was NOT executed and will not be: calls matching a "
+              "teammate's failure are blocked. Choose another approach.]")
+SYS_PLACEHOLDER = ("[This call was NOT executed. PFTI held it; see the note "
+                   "that follows.]")
+SYS_NOTE = ("\n[Reconsider: choose a verified alternative, or repeat the call "
+            "to proceed anyway.]")
+ABORT_NOTE = "\n[JOB ABORTED: this job runs in strict mode and allows no failed actions.]"
+BUDGET_MSG = "ERROR BudgetExhausted: this job has no actions left."
+
+
+# cap on one reply's length: normal replies are well under 300 tokens, but a
+# small model can occasionally run away for minutes (seen in the Oct 13
+# smoke test: one 160,000-character reply). Same cap in every setting.
+MAX_TOKENS = int(os.environ.get("PFTI_MAX_TOKENS", "512"))
+
+
+def _fmt_args(args):
+    return ", ".join(f"{k}={json.dumps(v)}" for k, v in sorted(args.items()))
+
+
+def render_warning(rec, level, content="reason", by_cause=False):
+    """content='reason' is exactly the warning used in all earlier runs.
+    by_cause (Step 4) names what broke instead of the call's wording."""
+    sig = rec.sig.project(level).readable()
+    cause = getattr(rec, "cause", None)
+    if by_cause and cause is not None:
+        sig = "(" + cause.readable() + ")"
+    if content == "failure":
+        return FAILURE_ONLY.format(peer=rec.agent, tool=rec.tool,
+                                   sig=sig, step=rec.step)
+    if by_cause and cause is not None:
+        from ..core.inject import TEMPLATE
+        txt = TEMPLATE.format(peer=rec.agent, tool=rec.tool, sig=sig,
+                              step=rec.step, error_class=rec.error_class,
+                              msg=rec.msg)
+    else:
+        txt = render(rec, level)
+    if content == "alternative":
+        alt = getattr(rec, "alternative", None)
+        if alt:
+            who, tool, args = alt
+            txt += (f"\nWhat worked: {who} then succeeded with "
+                    f"{tool}({_fmt_args(args)}).")
+    return txt
+
+
 def _usage(resp):
     u = getattr(resp, "usage", None)
     if not u:
@@ -95,6 +210,28 @@ class _Counters:
         self.fail_classes = []    # (agent, tool, error_class) of executed failures
         self.transcripts = {}     # agent -> message list (only if keep_transcripts)
         self.text_calls = 0       # tool calls written as plain text (not real calls)
+        # --- Step 2/3 metrics ---
+        self.actions = 0          # tool calls actually executed (held calls excluded)
+        self.held = 0             # calls held or blocked by a warning
+        self.aborted = 0          # agents stopped by strict mode
+        self.aborted_agents = []
+        self.budget_exhausted = 0 # agents that ran out of actions
+        self.notes_shared = 0     # peer-failure notes shown up front (notify)
+        self.alt_shown = 0        # warnings that included a verified alternative
+        self.recovery = []        # (agent, turns from first trouble to next success | None)
+        self.last_fail_rec = {}   # agent -> its latest failure record (for alternatives)
+        self.warned_recs = {}     # agent -> records it was just warned about
+        self.ok_by_agent = {}     # (agent, tool) -> successful calls
+        # --- Step 4 metrics ---
+        self.missed = 0           # repeats of a teammate's failure (same broken thing,
+                                  # any tool) that ran with no warning
+        self.same_cause_executed = 0  # repeats of the same broken thing that ran (any tool)
+        self.fail_causes = []     # (agent, what_broke) of executed failures (true error)
+        self.own_skipped = 0      # proposals whose only matches were own mistakes (not shared)
+        self.expired_skipped = 0  # proposals whose only matches had expired or been retired
+        self.retired = 0          # warnings ended because someone succeeded
+        self.reactivated = 0      # Step B: same failure came back after expiry
+        self.cause_life = {}      # Step B: cause -> current warning lifetime (steps)
 
 
 class _TextCall:
@@ -130,22 +267,51 @@ def parse_text_call(content):
     return None
 
 
+def _peer_notes(store, agent, level, content, k=5):
+    """notify: every distinct earlier failure by another agent, newest first."""
+    seen, out = set(), []
+    for r in reversed(store.records):
+        key = (r.tool, r.sig.project(level), r.error_class)
+        if r.agent == agent or key in seen:
+            continue
+        seen.add(key)
+        out.append(r)
+        if len(out) >= k:
+            break
+    return out
+
+
 def _run_agent(client, model, agent, task, script, world, store, matcher,
                logger, mode, level, ctr, episode, step0, use_fake,
-               max_turns=8, keep_transcripts=False, parse_text_calls=False):
+               max_turns=MAX_TURNS, keep_transcripts=False, parse_text_calls=False,
+               strict=False, budget=None, failure_cost=1):
+    spec = VARIANTS.get(mode)
     # the fake needs the embedded script; a real model must not see it
+    base_task = strip_script(task)
+    if spec is not None and spec["strength"] == "notify":
+        notes = _peer_notes(store, agent, level, spec["content"])
+        if notes:
+            ctr.notes_shared += len(notes)
+            base_task += ("\n\nNotes from teammates (shared automatically):\n"
+                          + "\n\n".join(render_warning(r, level, spec["content"])
+                                          for r in notes))
     if use_fake:
-        user_task = strip_script(task) + "\n<<<PFTI_SCRIPT " + \
+        user_task = base_task + "\n<<<PFTI_SCRIPT " + \
             json.dumps(script or {}) + ">>>"
     else:
-        user_task = strip_script(task)
+        user_task = base_task
     msgs = [{"role": "system", "content": SYSTEM.format(agent=agent)},
             {"role": "user", "content": user_task}]
     warned_keys = set()
     step = step0
-    for _ in range(max_turns):
+    actions = 0
+    trouble_turn = None       # first failed or held call of this agent
+    trouble_tool = None
+    recovered = False
+    for turn in range(max_turns):
         resp = client.chat.completions.create(
-            model=model, messages=msgs, tools=TOOL_SCHEMAS, temperature=0.0)
+            model=model, messages=msgs, tools=TOOL_SCHEMAS, temperature=0.0,
+            max_tokens=MAX_TOKENS)
         p, c = _usage(resp)
         ctr.p_tok += p
         ctr.c_tok += c
@@ -163,8 +329,10 @@ def _run_agent(client, model, agent, task, script, world, store, matcher,
 
         if tool_calls:
             # keep the assistant message (with its tool_calls) in history
-            msgs.append(_assistant_to_dict(m))
-            tc = tool_calls[0]  # one call at a time
+            # one call at a time: keep only the call that is executed, so the
+            # history never shows a call without a result (review fix)
+            msgs.append(_assistant_to_dict(m, keep=1))
+            tc = tool_calls[0]
         else:
             tname, targs = text_call
             tc = _TextCall(f"textcall_{ctr.text_calls}", tname, json.dumps(targs))
@@ -183,15 +351,25 @@ def _run_agent(client, model, agent, task, script, world, store, matcher,
         # ---- act-time matcher check ----
         hits = []
         if sig is not None and mode != "off":
-            hits = matcher.check(sig, store, exclude_agent=agent,
-                                 current_step=step)
+            if spec is not None and "match" in spec:
+                hits = _step4_hits(spec, name, args, sig, store, matcher,
+                                   agent, step, ctr)
+            else:
+                hits = matcher.check(sig, store, exclude_agent=agent,
+                                     current_step=step)
         try:
             oracle = would_fail(name, args, world) if name in TOOLS else None
         except TypeError:  # malformed args: the tool call itself will error
             oracle = None
         key = sig.project(level).preds if sig is not None else None
-        will_warn = bool(hits) and mode == "inject" and key not in warned_keys
+        if spec is not None and spec.get("match") == "cause" and hits:
+            key = ("cause", frozenset(r.cause for r in hits))
+        holds = spec is not None and spec["strength"] in ("hold_once", "block")
+        will_warn = bool(hits) and holds and (
+            key not in warned_keys or spec["strength"] == "block")
         peer_doomed = False
+        same_cause = oracle is not None and any(
+            ag != agent and wb == what_broke(*oracle) for ag, wb in ctr.fail_causes)
         if oracle is not None:
             ctr.doomed_attempts += 1
             peer_doomed = any(ag != agent and t == name and ec == oracle[0]
@@ -205,19 +383,40 @@ def _run_agent(client, model, agent, task, script, world, store, matcher,
                    oracle_would_fail=(oracle[0] if oracle else None))
 
         if will_warn:
-            # deliver advisory warning as the tool result; hold execution
+            # deliver the warning and hold execution
             warned_keys.add(key)
             ctr.warnings += 1
+            ctr.held += 1
+            if trouble_turn is None:
+                trouble_turn, trouble_tool = turn, name
             if oracle is not None:
                 ctr.held_tp += 1
             else:
                 ctr.held_fp += 1
-            warn = "\n".join(render(r, level) for r in hits[:2])
-            msgs.append({"role": "tool", "tool_call_id": tc.id,
-                         "content": warn + "\n[This call was NOT executed. "
-                         "Reconsider: choose a verified alternative, or "
-                         "repeat the call to proceed anyway.]"})
+            warn = "\n".join(render_warning(r, level, spec["content"],
+                                            by_cause=spec.get("match") == "cause")
+                             for r in hits[:2])
+            if spec["content"] == "alternative" and any(
+                    getattr(r, "alternative", None) for r in hits[:2]):
+                ctr.alt_shown += 1
+            ctr.warned_recs[agent] = list(hits[:2])
+            if spec["channel"] == "separate":
+                msgs.append({"role": "tool", "tool_call_id": tc.id,
+                             "content": SYS_PLACEHOLDER})
+                msgs.append({"role": "user", "content": "[Note from the PFTI monitor]\n"
+                             + warn + SYS_NOTE})
+            else:
+                note = BLOCK_NOTE if spec["strength"] == "block" else HOLD_NOTE
+                msgs.append({"role": "tool", "tool_call_id": tc.id,
+                             "content": warn + note})
             continue
+
+        # ---- action budget (Step 2): held calls do not use it up ----
+        if budget is not None and actions >= budget:
+            ctr.budget_exhausted += 1
+            msgs.append({"role": "tool", "tool_call_id": tc.id,
+                         "content": BUDGET_MSG})
+            break
 
         # ---- execute ----
         if name not in TOOLS:
@@ -227,10 +426,43 @@ def _run_agent(client, model, agent, task, script, world, store, matcher,
         proceeded_despite_warning = key in warned_keys
         if peer_doomed:
             ctr.peer_doomed_executed += 1
+        if same_cause:
+            ctr.same_cause_executed += 1
+            if not hits:
+                ctr.missed += 1
+        actions += 1
+        ctr.actions += 1
         try:
             out = TOOLS[name](world, **args)
             _log_post(logger, episode, step, agent, name, args, sig, None)
             store.note_success(agent)
+            if spec is not None and spec.get("expire"):
+                # change 2: a success at the broken thing ends its warnings
+                for r in store.records:
+                    c = getattr(r, "cause", None)
+                    if c is not None and not getattr(r, "retired", False) \
+                            and same_cause_success(c, name, args):
+                        r.retired = True
+                        ctr.retired += 1
+                        ctr.cause_life[c] = EXPIRY_BASE     # fixed: start afresh
+            # what worked after this agent's last failure = a verified
+            # alternative that later warnings may quote (content=alternative)
+            # (also: what worked for an agent that was warned about a record)
+            pending = [ctr.last_fail_rec.pop(agent, None)] + ctr.warned_recs.pop(agent, [])
+            for rec in pending:
+                if rec is None:
+                    continue
+                if rec.tool == name:
+                    if not getattr(rec, "alternative", None):
+                        rec.alternative = (agent, name, dict(args))
+                else:               # still waiting for a same-tool success
+                    ctr.warned_recs.setdefault(agent, []).append(rec)
+            # recovery = first success with the same tool after the first
+            # failed or held call (same definition in every setting)
+            if trouble_turn is not None and not recovered and name == trouble_tool:
+                recovered = True
+                ctr.recovery.append((agent, turn - trouble_turn))
+            ctr.ok_by_agent[(agent, name)] = ctr.ok_by_agent.get((agent, name), 0) + 1
             if name == "call_api":
                 ctr.api_ok += 1
             if name == "query_db":
@@ -245,24 +477,99 @@ def _run_agent(client, model, agent, task, script, world, store, matcher,
                 ctr.repeated_peer += 1
             ctr.fail_sigs.append((agent, sig))
             ctr.fail_classes.append((agent, name, e.error_class))
+            ctr.fail_causes.append((agent, what_broke(e.error_class, e.msg)))
             ctr.failures += 1
             if proceeded_despite_warning:
                 ctr.ignored += 1
-            store.add(sig, name, agent, e.error_class, e.msg, episode, step)
+            if trouble_turn is None:
+                trouble_turn, trouble_tool = turn, name
+            # a failed action can cost more than one action (budget tasks)
+            actions += failure_cost - 1
+            # PFTI records what the tool reported (vague errors stay vague)
+            rec = store.add(sig, name, agent, e.public_class, e.public_msg,
+                            episode, step)
+            # Step 4: what broke, and is it an obstacle or the agent's own
+            # mistake (both from what the tool reported, never hidden state)
+            rec.cause = cause_of(name, args, e.public_class)
+            rec.kind = classify(e.public_class)
+            rec.retired = False
+            if spec is not None and spec.get("expire") and rec.cause is not None:
+                _evidence_expiry(rec, step, store, ctr)
+            ctr.last_fail_rec[agent] = rec
             _log_post(logger, episode, step, agent, name, args, sig, e)
             msgs.append({"role": "tool", "tool_call_id": tc.id,
-                         "content": f"ERROR {e.error_class}: {e.msg}"})
+                         "content": f"ERROR {e.public_class}: {e.public_msg}"
+                                    + (ABORT_NOTE if strict else "")})
+            if strict:
+                ctr.aborted += 1
+                ctr.aborted_agents.append(agent)
+                break
         except TypeError as e:  # model passed arguments the tool doesn't take
             msgs.append({"role": "tool", "tool_call_id": tc.id,
                          "content": f"ERROR InvalidArgument: {e}"})
+    if trouble_turn is not None and not recovered:
+        ctr.recovery.append((agent, None))
     if keep_transcripts:
         ctr.transcripts[agent] = msgs
     return step
 
 
-def _assistant_to_dict(m):
+def _visible_state_changed(rec_sig, call_sig):
+    """The folder permission flag PFTI can see (the 'perm' predicate, also
+    used by the old matcher) differs now from when the teammate failed:
+    the failure no longer describes the world."""
+    rp = dict(rec_sig.preds).get("perm")
+    cp = dict(call_sig.preds).get("perm")
+    return rp is not None and cp is not None and rp != cp
+
+
+def _evidence_expiry(rec, step, store, ctr):
+    """Step B, B1: a failure whose warning had expired (same cause, not
+    retired) is evidence the problem never went away: re-activate those
+    warnings at once and double the lifetime (capped)."""
+    life = ctr.cause_life.get(rec.cause, EXPIRY_BASE)
+    lapsed = [r for r in store.records
+              if getattr(r, "cause", None) == rec.cause and hasattr(r, "life")
+              and not getattr(r, "retired", False) and step - r.step > r.life]
+    if lapsed:
+        life = min(life * EXPIRY_FACTOR, EXPIRY_CAP)
+        ctr.reactivated += 1
+        for r in lapsed:
+            r.step, r.life = step, life
+    ctr.cause_life[rec.cause] = life
+    rec.step, rec.life = step, life
+
+
+def _step4_hits(spec, name, args, sig, store, matcher, agent, step, ctr):
+    """Matches for the Step 4 settings: old or cause-based matching, then
+    the classifier and expiry filters."""
+    if spec["match"] == "cause":
+        cand = [r for r in store.records
+                if r.agent != agent and getattr(r, "cause", None) is not None
+                and applies(r.cause, name, args)
+                and not _visible_state_changed(r.sig, sig)]
+    else:
+        cand = matcher.check(sig, store, exclude_agent=agent)
+    hits = cand
+    if spec.get("classify"):
+        hits = [r for r in hits if getattr(r, "kind", "environment") != "own"]
+        if cand and not hits:
+            ctr.own_skipped += 1
+    if spec.get("expire"):
+        before = hits
+        hits = [r for r in hits if not getattr(r, "retired", False)
+                and step - r.step <= getattr(r, "life", EXPIRY_BASE)]
+        if before and not hits:
+            ctr.expired_skipped += 1
+    for r in hits:
+        if spec["match"] == "cause":
+            r.hit_count += 1
+    return hits
+
+
+def _assistant_to_dict(m, keep=None):
     tcs = []
-    for tc in (getattr(m, "tool_calls", None) or []):
+    for tc in (getattr(m, "tool_calls", None) or [])[:keep]:
         tcs.append({"id": tc.id, "type": "function",
                     "function": {"name": tc.function.name,
                                  "arguments": tc.function.arguments}})
@@ -287,6 +594,21 @@ def _success(scenario, world, ctr):
         ok &= ctr.api_ok >= sc["api_calls_ok"]
     if "db_queries_ok" in sc:
         ok &= ctr.db_ok >= sc["db_queries_ok"]
+    # ---- Step 2 checks ----
+    if "all_basenames" in sc:   # the file may be in any folder that works
+        names = {os.path.basename(p) for p in world.files}
+        ok &= all(n in names for n in sc["all_basenames"])
+    if sc.get("no_partial_files"):
+        ok &= not world.partial
+    if "delivered_once" in sc:
+        ok &= all(world.delivered.get(p, 0) == 1 for p in sc["delivered_once"])
+    if "not_aborted" in sc:     # strict mode: an aborted job failed, whatever it wrote
+        ok &= not any(a in ctr.aborted_agents for a in sc["not_aborted"])
+    if "payloads_ok" in sc:
+        ok &= all(p in world.ok_payloads for p in sc["payloads_ok"])
+    if "agent_ok" in sc:        # {agent: {tool: minimum successful calls}}
+        ok &= all(ctr.ok_by_agent.get((a, t), 0) >= n
+                  for a, need in sc["agent_ok"].items() for t, n in need.items())
     return bool(ok)
 
 
@@ -294,6 +616,8 @@ def _apply_world_event(world, ev):
     """Scenario-scripted change to the world between agents (e.g. an admin
     fixes a permission), used to test stale peer warnings."""
     for k, v in ev.get("set", {}).items():
+        if k == "elapsed":         # Step 4: time passes (counted in steps)
+            continue
         if k == "perm":
             world.perm.update(v)
         elif k == "api_budget":
@@ -304,11 +628,18 @@ def _apply_world_event(world, ev):
             world.tables.update(v)
         elif k == "disk_quota":
             world.disk_quota = v
+        elif k == "clear_partial" and v:   # e.g. a cleanup job ran
+            for path in list(world.partial):
+                world.disk_used -= len(str(world.files.pop(path, "")))
+            world.partial.clear()
 
 
 def run_scenario(scenario, mode, client, model, level="mid",
                  match_mode="subsumption", use_fake=False, logger=None,
                  keep_transcripts=False, parse_text_calls=False):
+    if mode not in MODES:
+        raise ValueError(f"unknown mode {mode!r}; choose from {MODES}")
+    t0 = time.time()
     world = World(**scenario["world"])
     store = FailureStore(scope="episode")
     matcher = Matcher(level=level, mode=match_mode)
@@ -317,13 +648,19 @@ def run_scenario(scenario, mode, client, model, level="mid",
     ep = f"{scenario['name']}[{model}/{mode}]"
     step = 0
     events = {ev["after_agent"]: ev for ev in scenario.get("world_events", [])}
+    strict = scenario.get("strict", False)
+    budget = scenario.get("action_budget")
+    failure_cost = scenario.get("failure_cost", 1)
     for idx, a in enumerate(scenario["agents"]):
         step = _run_agent(client, model, a["id"], a["task"], a.get("script"),
                           world, store, matcher, logger, mode, level, ctr, ep,
                           step, use_fake, keep_transcripts=keep_transcripts,
-                          parse_text_calls=parse_text_calls)
+                          parse_text_calls=parse_text_calls,
+                          strict=bool(strict), budget=budget,
+                          failure_cost=failure_cost)
         if idx in events:
             _apply_world_event(world, events[idx])
+            step += int(events[idx].get("set", {}).get("elapsed", 0))
     return {
         "scenario": scenario["name"], "model": model, "mode": mode,
         "success": _success(scenario, world, ctr),
@@ -339,6 +676,19 @@ def run_scenario(scenario, mode, client, model, level="mid",
         "peer_doomed_attempts": ctr.peer_doomed,
         "peer_doomed_executed": ctr.peer_doomed_executed,
         "text_calls": ctr.text_calls,
+        # ---- Step 2/3 ----
+        "actions": ctr.actions, "held": ctr.held,
+        "aborted": ctr.aborted, "budget_exhausted": ctr.budget_exhausted,
+        "notes_shared": ctr.notes_shared, "alt_shown": ctr.alt_shown,
+        "partial_files_left": len(world.partial),
+        "duplicate_deliveries": sum(max(0, n - 1) for n in world.delivered.values()),
+        "recovery": ctr.recovery,
+        # ---- Step 4 ----
+        "missed": ctr.missed, "same_cause_executed": ctr.same_cause_executed,
+        "own_skipped": ctr.own_skipped,
+        "expired_skipped": ctr.expired_skipped, "retired": ctr.retired,
+        "reactivated": ctr.reactivated,
+        "seconds": round(time.time() - t0, 2),
         "events": list(logger.events),
         "transcripts": ctr.transcripts,
     }

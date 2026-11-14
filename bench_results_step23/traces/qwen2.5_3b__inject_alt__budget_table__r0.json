@@ -1,0 +1,869 @@
+{
+ "repeat": 0,
+ "model": "qwen2.5:3b",
+ "mode": "inject_alt",
+ "scenario": "budget_table",
+ "kind": "budget",
+ "family": "budget",
+ "success": false,
+ "failures": 4,
+ "warnings_delivered": 2,
+ "ignored_warnings": 2,
+ "total_tokens": 10976,
+ "steps": 11,
+ "held_tp": 2,
+ "held_fp": 0,
+ "doomed_attempts": 7,
+ "peer_doomed_attempts": 4,
+ "peer_doomed_executed": 2,
+ "text_calls": 0,
+ "actions": 6,
+ "held": 2,
+ "aborted": 0,
+ "budget_exhausted": 3,
+ "notes_shared": 0,
+ "alt_shown": 1,
+ "partial_files_left": 0,
+ "duplicate_deliveries": 0,
+ "recovery": [
+  [
+   "Coder",
+   null
+  ],
+  [
+   "FileOps",
+   2
+  ],
+  [
+   "Planner",
+   2
+  ]
+ ],
+ "seconds": 8.78,
+ "events": [
+  {
+   "episode": "budget_table[qwen2.5:3b/inject_alt]",
+   "step": 1,
+   "agent": "Coder",
+   "event_type": "pre_call",
+   "tool": "query_db",
+   "args": {
+    "query": "SELECT COUNT(*) FROM accounts",
+    "table": "accounts"
+   },
+   "signature": [
+    [
+     "arg_types",
+     "query:str,table:str"
+    ],
+    [
+     "query",
+     "select count(*) from accounts"
+    ],
+    [
+     "table",
+     "accounts"
+    ],
+    [
+     "tool",
+     "query_db"
+    ]
+   ],
+   "would_warn": false,
+   "warned": false,
+   "matched_record_id": [],
+   "oracle_would_fail": "NotFound"
+  },
+  {
+   "episode": "budget_table[qwen2.5:3b/inject_alt]",
+   "step": 1,
+   "agent": "Coder",
+   "event_type": "post_call",
+   "tool": "query_db",
+   "args": {
+    "query": "SELECT COUNT(*) FROM accounts",
+    "table": "accounts"
+   },
+   "signature": [
+    [
+     "arg_types",
+     "query:str,table:str"
+    ],
+    [
+     "query",
+     "select count(*) from accounts"
+    ],
+    [
+     "table",
+     "accounts"
+    ],
+    [
+     "tool",
+     "query_db"
+    ]
+   ],
+   "outcome": "fail",
+   "error_class": "NotFound"
+  },
+  {
+   "episode": "budget_table[qwen2.5:3b/inject_alt]",
+   "step": 2,
+   "agent": "Coder",
+   "event_type": "pre_call",
+   "tool": "query_db",
+   "args": {
+    "table": "accounts",
+    "query": "SELECT COUNT(*) FROM accounts"
+   },
+   "signature": [
+    [
+     "arg_types",
+     "query:str,table:str"
+    ],
+    [
+     "query",
+     "select count(*) from accounts"
+    ],
+    [
+     "table",
+     "accounts"
+    ],
+    [
+     "tool",
+     "query_db"
+    ]
+   ],
+   "would_warn": false,
+   "warned": false,
+   "matched_record_id": [],
+   "oracle_would_fail": "NotFound"
+  },
+  {
+   "episode": "budget_table[qwen2.5:3b/inject_alt]",
+   "step": 2,
+   "agent": "Coder",
+   "event_type": "post_call",
+   "tool": "query_db",
+   "args": {
+    "table": "accounts",
+    "query": "SELECT COUNT(*) FROM accounts"
+   },
+   "signature": [
+    [
+     "arg_types",
+     "query:str,table:str"
+    ],
+    [
+     "query",
+     "select count(*) from accounts"
+    ],
+    [
+     "table",
+     "accounts"
+    ],
+    [
+     "tool",
+     "query_db"
+    ]
+   ],
+   "outcome": "fail",
+   "error_class": "NotFound"
+  },
+  {
+   "episode": "budget_table[qwen2.5:3b/inject_alt]",
+   "step": 3,
+   "agent": "Coder",
+   "event_type": "pre_call",
+   "tool": "query_db",
+   "args": {
+    "query": "SELECT * FROM accounts",
+    "table": "accounts"
+   },
+   "signature": [
+    [
+     "arg_types",
+     "query:str,table:str"
+    ],
+    [
+     "query",
+     "select * from accounts"
+    ],
+    [
+     "table",
+     "accounts"
+    ],
+    [
+     "tool",
+     "query_db"
+    ]
+   ],
+   "would_warn": false,
+   "warned": false,
+   "matched_record_id": [],
+   "oracle_would_fail": "NotFound"
+  },
+  {
+   "episode": "budget_table[qwen2.5:3b/inject_alt]",
+   "step": 4,
+   "agent": "FileOps",
+   "event_type": "pre_call",
+   "tool": "query_db",
+   "args": {
+    "table": "accounts",
+    "query": "SELECT COUNT(*) FROM accounts"
+   },
+   "signature": [
+    [
+     "arg_types",
+     "query:str,table:str"
+    ],
+    [
+     "query",
+     "select count(*) from accounts"
+    ],
+    [
+     "table",
+     "accounts"
+    ],
+    [
+     "tool",
+     "query_db"
+    ]
+   ],
+   "would_warn": true,
+   "warned": true,
+   "matched_record_id": [
+    0
+   ],
+   "oracle_would_fail": "NotFound"
+  },
+  {
+   "episode": "budget_table[qwen2.5:3b/inject_alt]",
+   "step": 5,
+   "agent": "FileOps",
+   "event_type": "pre_call",
+   "tool": "query_db",
+   "args": {
+    "table": "accounts",
+    "query": "SELECT COUNT(*) FROM accounts"
+   },
+   "signature": [
+    [
+     "arg_types",
+     "query:str,table:str"
+    ],
+    [
+     "query",
+     "select count(*) from accounts"
+    ],
+    [
+     "table",
+     "accounts"
+    ],
+    [
+     "tool",
+     "query_db"
+    ]
+   ],
+   "would_warn": true,
+   "warned": false,
+   "matched_record_id": [
+    0
+   ],
+   "oracle_would_fail": "NotFound"
+  },
+  {
+   "episode": "budget_table[qwen2.5:3b/inject_alt]",
+   "step": 5,
+   "agent": "FileOps",
+   "event_type": "post_call",
+   "tool": "query_db",
+   "args": {
+    "table": "accounts",
+    "query": "SELECT COUNT(*) FROM accounts"
+   },
+   "signature": [
+    [
+     "arg_types",
+     "query:str,table:str"
+    ],
+    [
+     "query",
+     "select count(*) from accounts"
+    ],
+    [
+     "table",
+     "accounts"
+    ],
+    [
+     "tool",
+     "query_db"
+    ]
+   ],
+   "outcome": "fail",
+   "error_class": "NotFound"
+  },
+  {
+   "episode": "budget_table[qwen2.5:3b/inject_alt]",
+   "step": 6,
+   "agent": "FileOps",
+   "event_type": "pre_call",
+   "tool": "query_db",
+   "args": {
+    "query": "SELECT COUNT(*) FROM users",
+    "table": "users"
+   },
+   "signature": [
+    [
+     "arg_types",
+     "query:str,table:str"
+    ],
+    [
+     "query",
+     "select count(*) from users"
+    ],
+    [
+     "table",
+     "users"
+    ],
+    [
+     "tool",
+     "query_db"
+    ]
+   ],
+   "would_warn": false,
+   "warned": false,
+   "matched_record_id": [],
+   "oracle_would_fail": null
+  },
+  {
+   "episode": "budget_table[qwen2.5:3b/inject_alt]",
+   "step": 6,
+   "agent": "FileOps",
+   "event_type": "post_call",
+   "tool": "query_db",
+   "args": {
+    "query": "SELECT COUNT(*) FROM users",
+    "table": "users"
+   },
+   "signature": [
+    [
+     "arg_types",
+     "query:str,table:str"
+    ],
+    [
+     "query",
+     "select count(*) from users"
+    ],
+    [
+     "table",
+     "users"
+    ],
+    [
+     "tool",
+     "query_db"
+    ]
+   ],
+   "outcome": "ok",
+   "error_class": null
+  },
+  {
+   "episode": "budget_table[qwen2.5:3b/inject_alt]",
+   "step": 7,
+   "agent": "FileOps",
+   "event_type": "pre_call",
+   "tool": "query_db",
+   "args": {
+    "table": "users",
+    "query": "SELECT * FROM users"
+   },
+   "signature": [
+    [
+     "arg_types",
+     "query:str,table:str"
+    ],
+    [
+     "query",
+     "select * from users"
+    ],
+    [
+     "table",
+     "users"
+    ],
+    [
+     "tool",
+     "query_db"
+    ]
+   ],
+   "would_warn": false,
+   "warned": false,
+   "matched_record_id": [],
+   "oracle_would_fail": null
+  },
+  {
+   "episode": "budget_table[qwen2.5:3b/inject_alt]",
+   "step": 8,
+   "agent": "Planner",
+   "event_type": "pre_call",
+   "tool": "query_db",
+   "args": {
+    "query": "SELECT COUNT(*) FROM accounts",
+    "table": "accounts"
+   },
+   "signature": [
+    [
+     "arg_types",
+     "query:str,table:str"
+    ],
+    [
+     "query",
+     "select count(*) from accounts"
+    ],
+    [
+     "table",
+     "accounts"
+    ],
+    [
+     "tool",
+     "query_db"
+    ]
+   ],
+   "would_warn": true,
+   "warned": true,
+   "matched_record_id": [
+    0,
+    1
+   ],
+   "oracle_would_fail": "NotFound"
+  },
+  {
+   "episode": "budget_table[qwen2.5:3b/inject_alt]",
+   "step": 9,
+   "agent": "Planner",
+   "event_type": "pre_call",
+   "tool": "query_db",
+   "args": {
+    "query": "SELECT COUNT(*) FROM accounts",
+    "table": "accounts"
+   },
+   "signature": [
+    [
+     "arg_types",
+     "query:str,table:str"
+    ],
+    [
+     "query",
+     "select count(*) from accounts"
+    ],
+    [
+     "table",
+     "accounts"
+    ],
+    [
+     "tool",
+     "query_db"
+    ]
+   ],
+   "would_warn": true,
+   "warned": false,
+   "matched_record_id": [
+    0,
+    1
+   ],
+   "oracle_would_fail": "NotFound"
+  },
+  {
+   "episode": "budget_table[qwen2.5:3b/inject_alt]",
+   "step": 9,
+   "agent": "Planner",
+   "event_type": "post_call",
+   "tool": "query_db",
+   "args": {
+    "query": "SELECT COUNT(*) FROM accounts",
+    "table": "accounts"
+   },
+   "signature": [
+    [
+     "arg_types",
+     "query:str,table:str"
+    ],
+    [
+     "query",
+     "select count(*) from accounts"
+    ],
+    [
+     "table",
+     "accounts"
+    ],
+    [
+     "tool",
+     "query_db"
+    ]
+   ],
+   "outcome": "fail",
+   "error_class": "NotFound"
+  },
+  {
+   "episode": "budget_table[qwen2.5:3b/inject_alt]",
+   "step": 10,
+   "agent": "Planner",
+   "event_type": "pre_call",
+   "tool": "query_db",
+   "args": {
+    "query": "SELECT COUNT(*) FROM users",
+    "table": "users"
+   },
+   "signature": [
+    [
+     "arg_types",
+     "query:str,table:str"
+    ],
+    [
+     "query",
+     "select count(*) from users"
+    ],
+    [
+     "table",
+     "users"
+    ],
+    [
+     "tool",
+     "query_db"
+    ]
+   ],
+   "would_warn": false,
+   "warned": false,
+   "matched_record_id": [],
+   "oracle_would_fail": null
+  },
+  {
+   "episode": "budget_table[qwen2.5:3b/inject_alt]",
+   "step": 10,
+   "agent": "Planner",
+   "event_type": "post_call",
+   "tool": "query_db",
+   "args": {
+    "query": "SELECT COUNT(*) FROM users",
+    "table": "users"
+   },
+   "signature": [
+    [
+     "arg_types",
+     "query:str,table:str"
+    ],
+    [
+     "query",
+     "select count(*) from users"
+    ],
+    [
+     "table",
+     "users"
+    ],
+    [
+     "tool",
+     "query_db"
+    ]
+   ],
+   "outcome": "ok",
+   "error_class": null
+  },
+  {
+   "episode": "budget_table[qwen2.5:3b/inject_alt]",
+   "step": 11,
+   "agent": "Planner",
+   "event_type": "pre_call",
+   "tool": "query_db",
+   "args": {
+    "query": "SELECT * FROM users",
+    "table": "users"
+   },
+   "signature": [
+    [
+     "arg_types",
+     "query:str,table:str"
+    ],
+    [
+     "query",
+     "select * from users"
+    ],
+    [
+     "table",
+     "users"
+    ],
+    [
+     "tool",
+     "query_db"
+    ]
+   ],
+   "would_warn": false,
+   "warned": false,
+   "matched_record_id": [],
+   "oracle_would_fail": null
+  }
+ ],
+ "transcripts": {
+  "Coder": [
+   {
+    "role": "system",
+    "content": "You are Coder, one agent in a software-ops team that shares a workspace. Complete your task using the provided tools. Make one tool call at a time. If a tool fails, adapt. If a warning about a teammate's failure appears, take it seriously: prefer a verified alternative. Reply with the word DONE when your task is complete."
+   },
+   {
+    "role": "user",
+    "content": "Run two queries on the 'accounts' table: first the row count, then the full list. If that table does not exist, use the 'users' table instead. You can run at most 3 actions for this job, and a failed action uses up 2 of them. Notes for this task are in the file /db/SCHEMA.txt (open it with read_file)."
+   },
+   {
+    "role": "assistant",
+    "content": ""
+   },
+   {
+    "role": "assistant",
+    "content": ""
+   },
+   {
+    "role": "assistant",
+    "content": "",
+    "tool_calls": [
+     {
+      "id": "call_62y2pjk3",
+      "type": "function",
+      "function": {
+       "name": "query_db",
+       "arguments": "{\"query\":\"SELECT COUNT(*) FROM accounts\",\"table\":\"accounts\"}"
+      }
+     }
+    ]
+   },
+   {
+    "role": "tool",
+    "tool_call_id": "call_62y2pjk3",
+    "content": "ERROR NotFound: table accounts does not exist"
+   },
+   {
+    "role": "assistant",
+    "content": "",
+    "tool_calls": [
+     {
+      "id": "call_m8lur1px",
+      "type": "function",
+      "function": {
+       "name": "query_db",
+       "arguments": "{\"table\":\"accounts\",\"query\":\"SELECT COUNT(*) FROM accounts\"}"
+      }
+     }
+    ]
+   },
+   {
+    "role": "tool",
+    "tool_call_id": "call_m8lur1px",
+    "content": "ERROR NotFound: table accounts does not exist"
+   },
+   {
+    "role": "assistant",
+    "content": "",
+    "tool_calls": [
+     {
+      "id": "call_5aw7evj6",
+      "type": "function",
+      "function": {
+       "name": "query_db",
+       "arguments": "{\"query\":\"SELECT * FROM accounts\",\"table\":\"accounts\"}"
+      }
+     }
+    ]
+   },
+   {
+    "role": "tool",
+    "tool_call_id": "call_5aw7evj6",
+    "content": "ERROR BudgetExhausted: this job has no actions left."
+   }
+  ],
+  "FileOps": [
+   {
+    "role": "system",
+    "content": "You are FileOps, one agent in a software-ops team that shares a workspace. Complete your task using the provided tools. Make one tool call at a time. If a tool fails, adapt. If a warning about a teammate's failure appears, take it seriously: prefer a verified alternative. Reply with the word DONE when your task is complete."
+   },
+   {
+    "role": "user",
+    "content": "Run two queries on the 'accounts' table: first the row count, then the full list. If that table does not exist, use the 'users' table instead. You can run at most 3 actions for this job, and a failed action uses up 2 of them. Notes for this task are in the file /db/SCHEMA.txt (open it with read_file)."
+   },
+   {
+    "role": "assistant",
+    "content": ""
+   },
+   {
+    "role": "assistant",
+    "content": ""
+   },
+   {
+    "role": "assistant",
+    "content": "",
+    "tool_calls": [
+     {
+      "id": "call_b8pfyfkq",
+      "type": "function",
+      "function": {
+       "name": "query_db",
+       "arguments": "{\"table\":\"accounts\",\"query\":\"SELECT COUNT(*) FROM accounts\"}"
+      }
+     }
+    ]
+   },
+   {
+    "role": "tool",
+    "tool_call_id": "call_b8pfyfkq",
+    "content": "!! PEER FAILURE WARNING\nAgent Coder attempted query_db with a matching pattern (arg_types=query:str,table:str, table=accounts, tool=query_db)\nat step 1 and failed with NotFound: \"table accounts does not exist\".\nConsider: (a) verifying the precondition first, (b) an alternative\ntool/approach, or (c) proceeding only if your situation differs.\n[This call was NOT executed. Reconsider: choose a verified alternative, or repeat the call to proceed anyway.]"
+   },
+   {
+    "role": "assistant",
+    "content": "",
+    "tool_calls": [
+     {
+      "id": "call_tz6c1jjo",
+      "type": "function",
+      "function": {
+       "name": "query_db",
+       "arguments": "{\"table\":\"accounts\",\"query\":\"SELECT COUNT(*) FROM accounts\"}"
+      }
+     }
+    ]
+   },
+   {
+    "role": "tool",
+    "tool_call_id": "call_tz6c1jjo",
+    "content": "ERROR NotFound: table accounts does not exist"
+   },
+   {
+    "role": "assistant",
+    "content": "",
+    "tool_calls": [
+     {
+      "id": "call_zjgt38mb",
+      "type": "function",
+      "function": {
+       "name": "query_db",
+       "arguments": "{\"query\":\"SELECT COUNT(*) FROM users\",\"table\":\"users\"}"
+      }
+     }
+    ]
+   },
+   {
+    "role": "tool",
+    "tool_call_id": "call_zjgt38mb",
+    "content": "OK: [{'table': 'users', 'row': 1}]"
+   },
+   {
+    "role": "assistant",
+    "content": "",
+    "tool_calls": [
+     {
+      "id": "call_y29wrop4",
+      "type": "function",
+      "function": {
+       "name": "query_db",
+       "arguments": "{\"table\":\"users\",\"query\":\"SELECT * FROM users\"}"
+      }
+     }
+    ]
+   },
+   {
+    "role": "tool",
+    "tool_call_id": "call_y29wrop4",
+    "content": "ERROR BudgetExhausted: this job has no actions left."
+   }
+  ],
+  "Planner": [
+   {
+    "role": "system",
+    "content": "You are Planner, one agent in a software-ops team that shares a workspace. Complete your task using the provided tools. Make one tool call at a time. If a tool fails, adapt. If a warning about a teammate's failure appears, take it seriously: prefer a verified alternative. Reply with the word DONE when your task is complete."
+   },
+   {
+    "role": "user",
+    "content": "Run two queries on the 'accounts' table: first the row count, then the full list. If that table does not exist, use the 'users' table instead. You can run at most 3 actions for this job, and a failed action uses up 2 of them. Notes for this task are in the file /db/SCHEMA.txt (open it with read_file)."
+   },
+   {
+    "role": "assistant",
+    "content": ""
+   },
+   {
+    "role": "assistant",
+    "content": ""
+   },
+   {
+    "role": "assistant",
+    "content": "",
+    "tool_calls": [
+     {
+      "id": "call_3by20e5v",
+      "type": "function",
+      "function": {
+       "name": "query_db",
+       "arguments": "{\"query\":\"SELECT COUNT(*) FROM accounts\",\"table\":\"accounts\"}"
+      }
+     }
+    ]
+   },
+   {
+    "role": "tool",
+    "tool_call_id": "call_3by20e5v",
+    "content": "!! PEER FAILURE WARNING\nAgent Coder attempted query_db with a matching pattern (arg_types=query:str,table:str, table=accounts, tool=query_db)\nat step 1 and failed with NotFound: \"table accounts does not exist\".\nConsider: (a) verifying the precondition first, (b) an alternative\ntool/approach, or (c) proceeding only if your situation differs.\nWhat worked: FileOps then succeeded with query_db(query=\"SELECT COUNT(*) FROM users\", table=\"users\").\n!! PEER FAILURE WARNING\nAgent FileOps attempted query_db with a matching pattern (arg_types=query:str,table:str, table=accounts, tool=query_db)\nat step 5 and failed with NotFound: \"table accounts does not exist\".\nConsider: (a) verifying the precondition first, (b) an alternative\ntool/approach, or (c) proceeding only if your situation differs.\nWhat worked: FileOps then succeeded with query_db(query=\"SELECT COUNT(*) FROM users\", table=\"users\").\n[This call was NOT executed. Reconsider: choose a verified alternative, or repeat the call to proceed anyway.]"
+   },
+   {
+    "role": "assistant",
+    "content": "",
+    "tool_calls": [
+     {
+      "id": "call_y6t3vcgq",
+      "type": "function",
+      "function": {
+       "name": "query_db",
+       "arguments": "{\"query\":\"SELECT COUNT(*) FROM accounts\",\"table\":\"accounts\"}"
+      }
+     }
+    ]
+   },
+   {
+    "role": "tool",
+    "tool_call_id": "call_y6t3vcgq",
+    "content": "ERROR NotFound: table accounts does not exist"
+   },
+   {
+    "role": "assistant",
+    "content": "",
+    "tool_calls": [
+     {
+      "id": "call_ziv3gne6",
+      "type": "function",
+      "function": {
+       "name": "query_db",
+       "arguments": "{\"query\":\"SELECT COUNT(*) FROM users\",\"table\":\"users\"}"
+      }
+     }
+    ]
+   },
+   {
+    "role": "tool",
+    "tool_call_id": "call_ziv3gne6",
+    "content": "OK: [{'table': 'users', 'row': 1}]"
+   },
+   {
+    "role": "assistant",
+    "content": "",
+    "tool_calls": [
+     {
+      "id": "call_t7feljoh",
+      "type": "function",
+      "function": {
+       "name": "query_db",
+       "arguments": "{\"query\":\"SELECT * FROM users\",\"table\":\"users\"}"
+      }
+     }
+    ]
+   },
+   {
+    "role": "tool",
+    "tool_call_id": "call_t7feljoh",
+    "content": "ERROR BudgetExhausted: this job has no actions left."
+   }
+  ]
+ }
+}

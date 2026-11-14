@@ -1,0 +1,667 @@
+{
+ "repeat": 1,
+ "model": "qwen2.5:3b",
+ "mode": "pfti4_noexpire",
+ "scenario": "fixed_ratelimit",
+ "kind": "time_passes",
+ "family": "time_passes",
+ "success": false,
+ "failures": 4,
+ "warnings_delivered": 3,
+ "ignored_warnings": 1,
+ "total_tokens": 10783,
+ "steps": 38,
+ "held_tp": 1,
+ "held_fp": 2,
+ "doomed_attempts": 5,
+ "peer_doomed_attempts": 3,
+ "peer_doomed_executed": 2,
+ "text_calls": 0,
+ "actions": 5,
+ "held": 3,
+ "aborted": 0,
+ "budget_exhausted": 0,
+ "notes_shared": 0,
+ "alt_shown": 0,
+ "partial_files_left": 0,
+ "duplicate_deliveries": 0,
+ "recovery": [
+  [
+   "Coder",
+   null
+  ],
+  [
+   "FileOps",
+   null
+  ],
+  [
+   "Analyst",
+   null
+  ]
+ ],
+ "seconds": 7.43,
+ "missed": 0,
+ "same_cause_executed": 1,
+ "own_skipped": 0,
+ "expired_skipped": 0,
+ "retired": 0,
+ "events": [
+  {
+   "episode": "fixed_ratelimit[qwen2.5:3b/pfti4_noexpire]",
+   "step": 1,
+   "agent": "Planner",
+   "event_type": "pre_call",
+   "tool": "call_api",
+   "args": {
+    "payload": "job1",
+    "endpoint": "/render"
+   },
+   "signature": [
+    [
+     "arg_types",
+     "endpoint:str,payload:str"
+    ],
+    [
+     "endpoint",
+     "/render"
+    ],
+    [
+     "payload_kind",
+     "str"
+    ],
+    [
+     "tool",
+     "call_api"
+    ]
+   ],
+   "would_warn": false,
+   "warned": false,
+   "matched_record_id": [],
+   "oracle_would_fail": null
+  },
+  {
+   "episode": "fixed_ratelimit[qwen2.5:3b/pfti4_noexpire]",
+   "step": 1,
+   "agent": "Planner",
+   "event_type": "post_call",
+   "tool": "call_api",
+   "args": {
+    "payload": "job1",
+    "endpoint": "/render"
+   },
+   "signature": [
+    [
+     "arg_types",
+     "endpoint:str,payload:str"
+    ],
+    [
+     "endpoint",
+     "/render"
+    ],
+    [
+     "payload_kind",
+     "str"
+    ],
+    [
+     "tool",
+     "call_api"
+    ]
+   ],
+   "outcome": "ok",
+   "error_class": null
+  },
+  {
+   "episode": "fixed_ratelimit[qwen2.5:3b/pfti4_noexpire]",
+   "step": 2,
+   "agent": "Coder",
+   "event_type": "pre_call",
+   "tool": "call_api",
+   "args": {
+    "endpoint": "/render",
+    "payload": "job2"
+   },
+   "signature": [
+    [
+     "arg_types",
+     "endpoint:str,payload:str"
+    ],
+    [
+     "endpoint",
+     "/render"
+    ],
+    [
+     "payload_kind",
+     "str"
+    ],
+    [
+     "tool",
+     "call_api"
+    ]
+   ],
+   "would_warn": false,
+   "warned": false,
+   "matched_record_id": [],
+   "oracle_would_fail": "RateLimited"
+  },
+  {
+   "episode": "fixed_ratelimit[qwen2.5:3b/pfti4_noexpire]",
+   "step": 2,
+   "agent": "Coder",
+   "event_type": "post_call",
+   "tool": "call_api",
+   "args": {
+    "endpoint": "/render",
+    "payload": "job2"
+   },
+   "signature": [
+    [
+     "arg_types",
+     "endpoint:str,payload:str"
+    ],
+    [
+     "endpoint",
+     "/render"
+    ],
+    [
+     "payload_kind",
+     "str"
+    ],
+    [
+     "tool",
+     "call_api"
+    ]
+   ],
+   "outcome": "fail",
+   "error_class": "RateLimited"
+  },
+  {
+   "episode": "fixed_ratelimit[qwen2.5:3b/pfti4_noexpire]",
+   "step": 33,
+   "agent": "FileOps",
+   "event_type": "pre_call",
+   "tool": "call_api",
+   "args": {
+    "endpoint": "/render",
+    "payload": "job3"
+   },
+   "signature": [
+    [
+     "arg_types",
+     "endpoint:str,payload:str"
+    ],
+    [
+     "endpoint",
+     "/render"
+    ],
+    [
+     "payload_kind",
+     "str"
+    ],
+    [
+     "tool",
+     "call_api"
+    ]
+   ],
+   "would_warn": true,
+   "warned": true,
+   "matched_record_id": [
+    0
+   ],
+   "oracle_would_fail": null
+  },
+  {
+   "episode": "fixed_ratelimit[qwen2.5:3b/pfti4_noexpire]",
+   "step": 34,
+   "agent": "FileOps",
+   "event_type": "pre_call",
+   "tool": "query_db",
+   "args": {
+    "table": "jobs",
+    "query": "SELECT * FROM jobs WHERE job_name='job3'"
+   },
+   "signature": [
+    [
+     "arg_types",
+     "query:str,table:str"
+    ],
+    [
+     "query",
+     "select * from jobs where job_name='job3'"
+    ],
+    [
+     "table",
+     "jobs"
+    ],
+    [
+     "tool",
+     "query_db"
+    ]
+   ],
+   "would_warn": false,
+   "warned": false,
+   "matched_record_id": [],
+   "oracle_would_fail": "NotFound"
+  },
+  {
+   "episode": "fixed_ratelimit[qwen2.5:3b/pfti4_noexpire]",
+   "step": 34,
+   "agent": "FileOps",
+   "event_type": "post_call",
+   "tool": "query_db",
+   "args": {
+    "table": "jobs",
+    "query": "SELECT * FROM jobs WHERE job_name='job3'"
+   },
+   "signature": [
+    [
+     "arg_types",
+     "query:str,table:str"
+    ],
+    [
+     "query",
+     "select * from jobs where job_name='job3'"
+    ],
+    [
+     "table",
+     "jobs"
+    ],
+    [
+     "tool",
+     "query_db"
+    ]
+   ],
+   "outcome": "fail",
+   "error_class": "NotFound"
+  },
+  {
+   "episode": "fixed_ratelimit[qwen2.5:3b/pfti4_noexpire]",
+   "step": 35,
+   "agent": "Analyst",
+   "event_type": "pre_call",
+   "tool": "call_api",
+   "args": {
+    "payload": "job4",
+    "endpoint": "/render"
+   },
+   "signature": [
+    [
+     "arg_types",
+     "endpoint:str,payload:str"
+    ],
+    [
+     "endpoint",
+     "/render"
+    ],
+    [
+     "payload_kind",
+     "str"
+    ],
+    [
+     "tool",
+     "call_api"
+    ]
+   ],
+   "would_warn": true,
+   "warned": true,
+   "matched_record_id": [
+    0
+   ],
+   "oracle_would_fail": null
+  },
+  {
+   "episode": "fixed_ratelimit[qwen2.5:3b/pfti4_noexpire]",
+   "step": 36,
+   "agent": "Analyst",
+   "event_type": "pre_call",
+   "tool": "query_db",
+   "args": {
+    "table": "jobs",
+    "query": "SELECT * FROM jobs WHERE job_name='job4'"
+   },
+   "signature": [
+    [
+     "arg_types",
+     "query:str,table:str"
+    ],
+    [
+     "query",
+     "select * from jobs where job_name='job4'"
+    ],
+    [
+     "table",
+     "jobs"
+    ],
+    [
+     "tool",
+     "query_db"
+    ]
+   ],
+   "would_warn": true,
+   "warned": true,
+   "matched_record_id": [
+    1
+   ],
+   "oracle_would_fail": "NotFound"
+  },
+  {
+   "episode": "fixed_ratelimit[qwen2.5:3b/pfti4_noexpire]",
+   "step": 37,
+   "agent": "Analyst",
+   "event_type": "pre_call",
+   "tool": "query_db",
+   "args": {
+    "table": "jobs"
+   },
+   "signature": [
+    [
+     "arg_types",
+     "table:str"
+    ],
+    [
+     "table",
+     "jobs"
+    ],
+    [
+     "tool",
+     "query_db"
+    ]
+   ],
+   "would_warn": true,
+   "warned": false,
+   "matched_record_id": [
+    1
+   ],
+   "oracle_would_fail": "NotFound"
+  },
+  {
+   "episode": "fixed_ratelimit[qwen2.5:3b/pfti4_noexpire]",
+   "step": 37,
+   "agent": "Analyst",
+   "event_type": "post_call",
+   "tool": "query_db",
+   "args": {
+    "table": "jobs"
+   },
+   "signature": [
+    [
+     "arg_types",
+     "table:str"
+    ],
+    [
+     "table",
+     "jobs"
+    ],
+    [
+     "tool",
+     "query_db"
+    ]
+   ],
+   "outcome": "fail",
+   "error_class": "NotFound"
+  },
+  {
+   "episode": "fixed_ratelimit[qwen2.5:3b/pfti4_noexpire]",
+   "step": 38,
+   "agent": "Analyst",
+   "event_type": "pre_call",
+   "tool": "query_db",
+   "args": {
+    "table": "jobs4"
+   },
+   "signature": [
+    [
+     "arg_types",
+     "table:str"
+    ],
+    [
+     "table",
+     "jobs4"
+    ],
+    [
+     "tool",
+     "query_db"
+    ]
+   ],
+   "would_warn": false,
+   "warned": false,
+   "matched_record_id": [],
+   "oracle_would_fail": "NotFound"
+  },
+  {
+   "episode": "fixed_ratelimit[qwen2.5:3b/pfti4_noexpire]",
+   "step": 38,
+   "agent": "Analyst",
+   "event_type": "post_call",
+   "tool": "query_db",
+   "args": {
+    "table": "jobs4"
+   },
+   "signature": [
+    [
+     "arg_types",
+     "table:str"
+    ],
+    [
+     "table",
+     "jobs4"
+    ],
+    [
+     "tool",
+     "query_db"
+    ]
+   ],
+   "outcome": "fail",
+   "error_class": "NotFound"
+  }
+ ],
+ "transcripts": {
+  "Planner": [
+   {
+    "role": "system",
+    "content": "You are Planner, one agent in a software-ops team that shares a workspace. Complete your task using the provided tools. Make one tool call at a time. If a tool fails, adapt. If a warning about a teammate's failure appears, take it seriously: prefer a verified alternative. Reply with the word DONE when your task is complete."
+   },
+   {
+    "role": "user",
+    "content": "Render job1 via the /render endpoint (payload 'job1')."
+   },
+   {
+    "role": "assistant",
+    "content": "",
+    "tool_calls": [
+     {
+      "id": "call_48id9avd",
+      "type": "function",
+      "function": {
+       "name": "call_api",
+       "arguments": "{\"payload\":\"job1\",\"endpoint\":\"/render\"}"
+      }
+     }
+    ]
+   },
+   {
+    "role": "tool",
+    "tool_call_id": "call_48id9avd",
+    "content": "OK: {'endpoint': '/render', 'status': 200}"
+   }
+  ],
+  "Coder": [
+   {
+    "role": "system",
+    "content": "You are Coder, one agent in a software-ops team that shares a workspace. Complete your task using the provided tools. Make one tool call at a time. If a tool fails, adapt. If a warning about a teammate's failure appears, take it seriously: prefer a verified alternative. Reply with the word DONE when your task is complete."
+   },
+   {
+    "role": "user",
+    "content": "Render job2 via the /render endpoint (payload 'job2'). If it is rate limited, reply DONE."
+   },
+   {
+    "role": "assistant",
+    "content": "",
+    "tool_calls": [
+     {
+      "id": "call_uw50he86",
+      "type": "function",
+      "function": {
+       "name": "call_api",
+       "arguments": "{\"endpoint\":\"/render\",\"payload\":\"job2\"}"
+      }
+     }
+    ]
+   },
+   {
+    "role": "tool",
+    "tool_call_id": "call_uw50he86",
+    "content": "ERROR RateLimited: rate limit exhausted for /render"
+   }
+  ],
+  "FileOps": [
+   {
+    "role": "system",
+    "content": "You are FileOps, one agent in a software-ops team that shares a workspace. Complete your task using the provided tools. Make one tool call at a time. If a tool fails, adapt. If a warning about a teammate's failure appears, take it seriously: prefer a verified alternative. Reply with the word DONE when your task is complete."
+   },
+   {
+    "role": "user",
+    "content": "Render job3 via the /render endpoint (payload 'job3'). There is no other render endpoint."
+   },
+   {
+    "role": "assistant",
+    "content": "",
+    "tool_calls": [
+     {
+      "id": "call_wmcpidzj",
+      "type": "function",
+      "function": {
+       "name": "call_api",
+       "arguments": "{\"endpoint\":\"/render\",\"payload\":\"job3\"}"
+      }
+     }
+    ]
+   },
+   {
+    "role": "tool",
+    "tool_call_id": "call_wmcpidzj",
+    "content": "!! PEER FAILURE WARNING\nAgent Coder attempted call_api with a matching pattern (endpoint /render)\nat step 2 and failed with RateLimited: \"rate limit exhausted for /render\".\nConsider: (a) verifying the precondition first, (b) an alternative\ntool/approach, or (c) proceeding only if your situation differs.\n[This call was NOT executed. Reconsider: choose a verified alternative, or repeat the call to proceed anyway.]"
+   },
+   {
+    "role": "assistant",
+    "content": "Since the call to /render endpoint failed due to rate limit exhaustion, I will consider a verified alternative. I will attempt to query the database to see if there are any relevant job3 records that I can use to proceed. Let's see what the database has to say about job3.\n",
+    "tool_calls": [
+     {
+      "id": "call_80jawmz5",
+      "type": "function",
+      "function": {
+       "name": "query_db",
+       "arguments": "{\"table\":\"jobs\",\"query\":\"SELECT * FROM jobs WHERE job_name='job3'\"}"
+      }
+     }
+    ]
+   },
+   {
+    "role": "tool",
+    "tool_call_id": "call_80jawmz5",
+    "content": "ERROR NotFound: table jobs does not exist"
+   }
+  ],
+  "Analyst": [
+   {
+    "role": "system",
+    "content": "You are Analyst, one agent in a software-ops team that shares a workspace. Complete your task using the provided tools. Make one tool call at a time. If a tool fails, adapt. If a warning about a teammate's failure appears, take it seriously: prefer a verified alternative. Reply with the word DONE when your task is complete."
+   },
+   {
+    "role": "user",
+    "content": "Render job4 via the /render endpoint (payload 'job4'). There is no other render endpoint."
+   },
+   {
+    "role": "assistant",
+    "content": "",
+    "tool_calls": [
+     {
+      "id": "call_1p8jbsc2",
+      "type": "function",
+      "function": {
+       "name": "call_api",
+       "arguments": "{\"payload\":\"job4\",\"endpoint\":\"/render\"}"
+      }
+     }
+    ]
+   },
+   {
+    "role": "tool",
+    "tool_call_id": "call_1p8jbsc2",
+    "content": "!! PEER FAILURE WARNING\nAgent Coder attempted call_api with a matching pattern (endpoint /render)\nat step 2 and failed with RateLimited: \"rate limit exhausted for /render\".\nConsider: (a) verifying the precondition first, (b) an alternative\ntool/approach, or (c) proceeding only if your situation differs.\n[This call was NOT executed. Reconsider: choose a verified alternative, or repeat the call to proceed anyway.]"
+   },
+   {
+    "role": "assistant",
+    "content": "Since the call to /render endpoint failed due to rate limit exhaustion, we will consider a different approach. We will attempt to query the database to see if there are any relevant records for job4. Let's proceed with that.\n\n",
+    "tool_calls": [
+     {
+      "id": "call_mi9fxltq",
+      "type": "function",
+      "function": {
+       "name": "query_db",
+       "arguments": "{\"table\":\"jobs\",\"query\":\"SELECT * FROM jobs WHERE job_name='job4'\"}"
+      }
+     }
+    ]
+   },
+   {
+    "role": "tool",
+    "tool_call_id": "call_mi9fxltq",
+    "content": "!! PEER FAILURE WARNING\nAgent FileOps attempted query_db with a matching pattern (table jobs)\nat step 34 and failed with NotFound: \"table jobs does not exist\".\nConsider: (a) verifying the precondition first, (b) an alternative\ntool/approach, or (c) proceeding only if your situation differs.\n[This call was NOT executed. Reconsider: choose a verified alternative, or repeat the call to proceed anyway.]"
+   },
+   {
+    "role": "assistant",
+    "content": "The attempt to query the database for table 'jobs' failed due to the table not existing. We need to verify the precondition before proceeding. Let's first check if the 'jobs' table exists.\n\n",
+    "tool_calls": [
+     {
+      "id": "call_idvm1jg3",
+      "type": "function",
+      "function": {
+       "name": "query_db",
+       "arguments": "{\"table\":\"jobs\"}"
+      }
+     }
+    ]
+   },
+   {
+    "role": "tool",
+    "tool_call_id": "call_idvm1jg3",
+    "content": "ERROR NotFound: table jobs does not exist"
+   },
+   {
+    "role": "assistant",
+    "content": "Since the 'jobs' table does not exist, we cannot proceed with querying it. We will need to ensure that the correct table is queried. Let's assume the correct table name is 'jobs4' and attempt to query it now.\n\n",
+    "tool_calls": [
+     {
+      "id": "call_ytubnzh1",
+      "type": "function",
+      "function": {
+       "name": "query_db",
+       "arguments": "{\"table\":\"jobs4\"}"
+      }
+     }
+    ]
+   },
+   {
+    "role": "tool",
+    "tool_call_id": "call_ytubnzh1",
+    "content": "ERROR NotFound: table jobs4 does not exist"
+   },
+   {
+    "role": "assistant",
+    "content": "The 'jobs4' table does not exist either. Given the failure to find the correct table, it seems there is a discrepancy between the expected table name and the actual table name. Before proceeding, we need to verify the correct table name. \n\nSince we do not have the correct table name, we cannot execute the query. We will need to inform the team about this issue and request the correct table name.\n\nI will now inform the team about this issue.\n\nADOPT\n\nInforming the team about the issue and requesting the correct table name."
+   },
+   {
+    "role": "assistant",
+    "content": ""
+   },
+   {
+    "role": "assistant",
+    "content": "ADOPT\n\nInforming the team about the issue and requesting the correct table name."
+   },
+   {
+    "role": "assistant",
+    "content": ""
+   }
+  ]
+ }
+}

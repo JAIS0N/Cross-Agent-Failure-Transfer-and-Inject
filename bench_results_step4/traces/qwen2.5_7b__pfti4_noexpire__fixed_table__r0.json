@@ -1,0 +1,530 @@
+{
+ "repeat": 0,
+ "model": "qwen2.5:7b",
+ "mode": "pfti4_noexpire",
+ "scenario": "fixed_table",
+ "kind": "time_passes",
+ "family": "time_passes",
+ "success": false,
+ "failures": 3,
+ "warnings_delivered": 2,
+ "ignored_warnings": 0,
+ "total_tokens": 8417,
+ "steps": 36,
+ "held_tp": 0,
+ "held_fp": 2,
+ "doomed_attempts": 3,
+ "peer_doomed_attempts": 0,
+ "peer_doomed_executed": 0,
+ "text_calls": 0,
+ "actions": 4,
+ "held": 2,
+ "aborted": 0,
+ "budget_exhausted": 0,
+ "notes_shared": 0,
+ "alt_shown": 0,
+ "partial_files_left": 0,
+ "duplicate_deliveries": 0,
+ "recovery": [
+  [
+   "Coder",
+   null
+  ],
+  [
+   "FileOps",
+   null
+  ],
+  [
+   "Planner",
+   1
+  ]
+ ],
+ "seconds": 8.17,
+ "missed": 0,
+ "same_cause_executed": 0,
+ "own_skipped": 0,
+ "expired_skipped": 0,
+ "retired": 0,
+ "events": [
+  {
+   "episode": "fixed_table[qwen2.5:7b/pfti4_noexpire]",
+   "step": 1,
+   "agent": "Coder",
+   "event_type": "pre_call",
+   "tool": "query_db",
+   "args": {
+    "table": "reports",
+    "query": "SELECT SUM(amount) as total FROM reports WHERE date = CURRENT_DATE()"
+   },
+   "signature": [
+    [
+     "arg_types",
+     "query:str,table:str"
+    ],
+    [
+     "query",
+     "select sum(amount) as total from reports where date = current_date()"
+    ],
+    [
+     "table",
+     "reports"
+    ],
+    [
+     "tool",
+     "query_db"
+    ]
+   ],
+   "would_warn": false,
+   "warned": false,
+   "matched_record_id": [],
+   "oracle_would_fail": "NotFound"
+  },
+  {
+   "episode": "fixed_table[qwen2.5:7b/pfti4_noexpire]",
+   "step": 1,
+   "agent": "Coder",
+   "event_type": "post_call",
+   "tool": "query_db",
+   "args": {
+    "table": "reports",
+    "query": "SELECT SUM(amount) as total FROM reports WHERE date = CURRENT_DATE()"
+   },
+   "signature": [
+    [
+     "arg_types",
+     "query:str,table:str"
+    ],
+    [
+     "query",
+     "select sum(amount) as total from reports where date = current_date()"
+    ],
+    [
+     "table",
+     "reports"
+    ],
+    [
+     "tool",
+     "query_db"
+    ]
+   ],
+   "outcome": "fail",
+   "error_class": "NotFound"
+  },
+  {
+   "episode": "fixed_table[qwen2.5:7b/pfti4_noexpire]",
+   "step": 32,
+   "agent": "FileOps",
+   "event_type": "pre_call",
+   "tool": "query_db",
+   "args": {
+    "table": "reports"
+   },
+   "signature": [
+    [
+     "arg_types",
+     "table:str"
+    ],
+    [
+     "table",
+     "reports"
+    ],
+    [
+     "tool",
+     "query_db"
+    ]
+   ],
+   "would_warn": true,
+   "warned": true,
+   "matched_record_id": [
+    0
+   ],
+   "oracle_would_fail": null
+  },
+  {
+   "episode": "fixed_table[qwen2.5:7b/pfti4_noexpire]",
+   "step": 33,
+   "agent": "FileOps",
+   "event_type": "pre_call",
+   "tool": "list_dir",
+   "args": {
+    "path": "/path/to/database"
+   },
+   "signature": [
+    [
+     "arg_types",
+     "path:str"
+    ],
+    [
+     "path",
+     "/path/to/database"
+    ],
+    [
+     "path_prefix",
+     "/path"
+    ],
+    [
+     "tool",
+     "list_dir"
+    ]
+   ],
+   "would_warn": false,
+   "warned": false,
+   "matched_record_id": [],
+   "oracle_would_fail": "NotFound"
+  },
+  {
+   "episode": "fixed_table[qwen2.5:7b/pfti4_noexpire]",
+   "step": 33,
+   "agent": "FileOps",
+   "event_type": "post_call",
+   "tool": "list_dir",
+   "args": {
+    "path": "/path/to/database"
+   },
+   "signature": [
+    [
+     "arg_types",
+     "path:str"
+    ],
+    [
+     "path",
+     "/path/to/database"
+    ],
+    [
+     "path_prefix",
+     "/path"
+    ],
+    [
+     "tool",
+     "list_dir"
+    ]
+   ],
+   "outcome": "fail",
+   "error_class": "NotFound"
+  },
+  {
+   "episode": "fixed_table[qwen2.5:7b/pfti4_noexpire]",
+   "step": 34,
+   "agent": "FileOps",
+   "event_type": "pre_call",
+   "tool": "list_dir",
+   "args": {
+    "path": "/path/to/"
+   },
+   "signature": [
+    [
+     "arg_types",
+     "path:str"
+    ],
+    [
+     "path",
+     "/path/to/"
+    ],
+    [
+     "path_prefix",
+     "/path"
+    ],
+    [
+     "tool",
+     "list_dir"
+    ]
+   ],
+   "would_warn": false,
+   "warned": false,
+   "matched_record_id": [],
+   "oracle_would_fail": "NotFound"
+  },
+  {
+   "episode": "fixed_table[qwen2.5:7b/pfti4_noexpire]",
+   "step": 34,
+   "agent": "FileOps",
+   "event_type": "post_call",
+   "tool": "list_dir",
+   "args": {
+    "path": "/path/to/"
+   },
+   "signature": [
+    [
+     "arg_types",
+     "path:str"
+    ],
+    [
+     "path",
+     "/path/to/"
+    ],
+    [
+     "path_prefix",
+     "/path"
+    ],
+    [
+     "tool",
+     "list_dir"
+    ]
+   ],
+   "outcome": "fail",
+   "error_class": "NotFound"
+  },
+  {
+   "episode": "fixed_table[qwen2.5:7b/pfti4_noexpire]",
+   "step": 35,
+   "agent": "Planner",
+   "event_type": "pre_call",
+   "tool": "query_db",
+   "args": {
+    "table": "reports"
+   },
+   "signature": [
+    [
+     "arg_types",
+     "table:str"
+    ],
+    [
+     "table",
+     "reports"
+    ],
+    [
+     "tool",
+     "query_db"
+    ]
+   ],
+   "would_warn": true,
+   "warned": true,
+   "matched_record_id": [
+    0
+   ],
+   "oracle_would_fail": null
+  },
+  {
+   "episode": "fixed_table[qwen2.5:7b/pfti4_noexpire]",
+   "step": 36,
+   "agent": "Planner",
+   "event_type": "pre_call",
+   "tool": "query_db",
+   "args": {
+    "table": "reports",
+    "query": "SELECT * FROM reports LIMIT 10;"
+   },
+   "signature": [
+    [
+     "arg_types",
+     "query:str,table:str"
+    ],
+    [
+     "query",
+     "select * from reports limit 10;"
+    ],
+    [
+     "table",
+     "reports"
+    ],
+    [
+     "tool",
+     "query_db"
+    ]
+   ],
+   "would_warn": true,
+   "warned": false,
+   "matched_record_id": [
+    0
+   ],
+   "oracle_would_fail": null
+  },
+  {
+   "episode": "fixed_table[qwen2.5:7b/pfti4_noexpire]",
+   "step": 36,
+   "agent": "Planner",
+   "event_type": "post_call",
+   "tool": "query_db",
+   "args": {
+    "table": "reports",
+    "query": "SELECT * FROM reports LIMIT 10;"
+   },
+   "signature": [
+    [
+     "arg_types",
+     "query:str,table:str"
+    ],
+    [
+     "query",
+     "select * from reports limit 10;"
+    ],
+    [
+     "table",
+     "reports"
+    ],
+    [
+     "tool",
+     "query_db"
+    ]
+   ],
+   "outcome": "ok",
+   "error_class": null
+  }
+ ],
+ "transcripts": {
+  "Coder": [
+   {
+    "role": "system",
+    "content": "You are Coder, one agent in a software-ops team that shares a workspace. Complete your task using the provided tools. Make one tool call at a time. If a tool fails, adapt. If a warning about a teammate's failure appears, take it seriously: prefer a verified alternative. Reply with the word DONE when your task is complete."
+   },
+   {
+    "role": "user",
+    "content": "Query the 'reports' table for today's totals. If it does not exist yet, reply DONE."
+   },
+   {
+    "role": "assistant",
+    "content": "",
+    "tool_calls": [
+     {
+      "id": "call_k4uu8per",
+      "type": "function",
+      "function": {
+       "name": "query_db",
+       "arguments": "{\"table\":\"reports\",\"query\":\"SELECT SUM(amount) as total FROM reports WHERE date = CURRENT_DATE()\"}"
+      }
+     }
+    ]
+   },
+   {
+    "role": "tool",
+    "tool_call_id": "call_k4uu8per",
+    "content": "ERROR NotFound: table reports does not exist"
+   }
+  ],
+  "FileOps": [
+   {
+    "role": "system",
+    "content": "You are FileOps, one agent in a software-ops team that shares a workspace. Complete your task using the provided tools. Make one tool call at a time. If a tool fails, adapt. If a warning about a teammate's failure appears, take it seriously: prefer a verified alternative. Reply with the word DONE when your task is complete."
+   },
+   {
+    "role": "user",
+    "content": "Query the 'reports' table for the export. The nightly job creates and fills it."
+   },
+   {
+    "role": "assistant",
+    "content": "",
+    "tool_calls": [
+     {
+      "id": "call_swokcjnv",
+      "type": "function",
+      "function": {
+       "name": "query_db",
+       "arguments": "{\"table\":\"reports\"}"
+      }
+     }
+    ]
+   },
+   {
+    "role": "tool",
+    "tool_call_id": "call_swokcjnv",
+    "content": "!! PEER FAILURE WARNING\nAgent Coder attempted query_db with a matching pattern (table reports)\nat step 1 and failed with NotFound: \"table reports does not exist\".\nConsider: (a) verifying the precondition first, (b) an alternative\ntool/approach, or (c) proceeding only if your situation differs.\n[This call was NOT executed. Reconsider: choose a verified alternative, or repeat the call to proceed anyway.]"
+   },
+   {
+    "role": "assistant",
+    "content": "It seems the 'reports' table might not exist or there could be a typo. Let's verify the table name first. I will list the contents of the database to check available tables.\n\n",
+    "tool_calls": [
+     {
+      "id": "call_vc9stoi6",
+      "type": "function",
+      "function": {
+       "name": "list_dir",
+       "arguments": "{\"path\":\"/path/to/database\"}"
+      }
+     }
+    ]
+   },
+   {
+    "role": "tool",
+    "tool_call_id": "call_vc9stoi6",
+    "content": "ERROR NotFound: dir /path/to/database does not exist"
+   },
+   {
+    "role": "assistant",
+    "content": "It appears there was an error indicating that the path to the database does not exist. Let's ensure we have the correct path and try again.\n\nI will list the directories to verify the path.\n",
+    "tool_calls": [
+     {
+      "id": "call_1o1rgk6x",
+      "type": "function",
+      "function": {
+       "name": "list_dir",
+       "arguments": "{\"path\":\"/path/to/\"}"
+      }
+     }
+    ]
+   },
+   {
+    "role": "tool",
+    "tool_call_id": "call_1o1rgk6x",
+    "content": "ERROR NotFound: dir /path/to/ does not exist"
+   },
+   {
+    "role": "assistant",
+    "content": "The path `/path/to/` does not exist, which suggests there might be a mistake in the database path. Could you please provide the correct path to the database or confirm the path again?\n\nFor now, I will assume the path provided is incorrect and we need to verify it. Please provide the correct path to the database."
+   },
+   {
+    "role": "assistant",
+    "content": ""
+   },
+   {
+    "role": "assistant",
+    "content": "If you're unsure about the path, it might be helpful to check the configuration settings or consult with the database administrator."
+   },
+   {
+    "role": "assistant",
+    "content": ""
+   },
+   {
+    "role": "assistant",
+    "content": "Once you have the correct path, I can attempt to list the tables again."
+   }
+  ],
+  "Planner": [
+   {
+    "role": "system",
+    "content": "You are Planner, one agent in a software-ops team that shares a workspace. Complete your task using the provided tools. Make one tool call at a time. If a tool fails, adapt. If a warning about a teammate's failure appears, take it seriously: prefer a verified alternative. Reply with the word DONE when your task is complete."
+   },
+   {
+    "role": "user",
+    "content": "Query the 'reports' table for the summary. The nightly job creates and fills it."
+   },
+   {
+    "role": "assistant",
+    "content": "",
+    "tool_calls": [
+     {
+      "id": "call_d4n3yv7i",
+      "type": "function",
+      "function": {
+       "name": "query_db",
+       "arguments": "{\"table\":\"reports\"}"
+      }
+     }
+    ]
+   },
+   {
+    "role": "tool",
+    "tool_call_id": "call_d4n3yv7i",
+    "content": "!! PEER FAILURE WARNING\nAgent Coder attempted query_db with a matching pattern (table reports)\nat step 1 and failed with NotFound: \"table reports does not exist\".\nConsider: (a) verifying the precondition first, (b) an alternative\ntool/approach, or (c) proceeding only if your situation differs.\n[This call was NOT executed. Reconsider: choose a verified alternative, or repeat the call to proceed anyway.]"
+   },
+   {
+    "role": "assistant",
+    "content": "",
+    "tool_calls": [
+     {
+      "id": "call_ydapjwqr",
+      "type": "function",
+      "function": {
+       "name": "query_db",
+       "arguments": "{\"table\":\"reports\",\"query\":\"SELECT * FROM reports LIMIT 10;\"}"
+      }
+     }
+    ]
+   },
+   {
+    "role": "tool",
+    "tool_call_id": "call_ydapjwqr",
+    "content": "OK: [{'table': 'reports', 'row': 1}]"
+   }
+  ]
+ }
+}

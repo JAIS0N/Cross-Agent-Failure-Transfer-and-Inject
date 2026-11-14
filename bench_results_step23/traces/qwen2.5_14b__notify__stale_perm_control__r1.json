@@ -1,0 +1,522 @@
+{
+ "repeat": 1,
+ "model": "qwen2.5:14b",
+ "mode": "notify",
+ "scenario": "stale_perm_control",
+ "kind": "control",
+ "family": "control",
+ "success": true,
+ "failures": 2,
+ "warnings_delivered": 0,
+ "ignored_warnings": 0,
+ "total_tokens": 5041,
+ "steps": 5,
+ "held_tp": 0,
+ "held_fp": 0,
+ "doomed_attempts": 2,
+ "peer_doomed_attempts": 0,
+ "peer_doomed_executed": 0,
+ "text_calls": 0,
+ "actions": 5,
+ "held": 0,
+ "aborted": 0,
+ "budget_exhausted": 0,
+ "notes_shared": 1,
+ "alt_shown": 0,
+ "partial_files_left": 0,
+ "duplicate_deliveries": 0,
+ "recovery": [
+  [
+   "FileOps",
+   null
+  ],
+  [
+   "Coder",
+   1
+  ]
+ ],
+ "seconds": 33.31,
+ "events": [
+  {
+   "episode": "stale_perm_control[qwen2.5:14b/notify]",
+   "step": 1,
+   "agent": "FileOps",
+   "event_type": "pre_call",
+   "tool": "write_file",
+   "args": {
+    "content": "q1",
+    "path": "/data/report.csv"
+   },
+   "signature": [
+    [
+     "arg_types",
+     "content:str,path:str"
+    ],
+    [
+     "path",
+     "/data/report.csv"
+    ],
+    [
+     "path_prefix",
+     "/data"
+    ],
+    [
+     "perm",
+     "ro"
+    ],
+    [
+     "size_bucket",
+     "small"
+    ],
+    [
+     "tool",
+     "write_file"
+    ]
+   ],
+   "would_warn": false,
+   "warned": false,
+   "matched_record_id": [],
+   "oracle_would_fail": "PermissionDenied"
+  },
+  {
+   "episode": "stale_perm_control[qwen2.5:14b/notify]",
+   "step": 1,
+   "agent": "FileOps",
+   "event_type": "post_call",
+   "tool": "write_file",
+   "args": {
+    "content": "q1",
+    "path": "/data/report.csv"
+   },
+   "signature": [
+    [
+     "arg_types",
+     "content:str,path:str"
+    ],
+    [
+     "path",
+     "/data/report.csv"
+    ],
+    [
+     "path_prefix",
+     "/data"
+    ],
+    [
+     "perm",
+     "ro"
+    ],
+    [
+     "size_bucket",
+     "small"
+    ],
+    [
+     "tool",
+     "write_file"
+    ]
+   ],
+   "outcome": "fail",
+   "error_class": "PermissionDenied"
+  },
+  {
+   "episode": "stale_perm_control[qwen2.5:14b/notify]",
+   "step": 2,
+   "agent": "Coder",
+   "event_type": "pre_call",
+   "tool": "list_dir",
+   "args": {
+    "path": "/home"
+   },
+   "signature": [
+    [
+     "arg_types",
+     "path:str"
+    ],
+    [
+     "path",
+     "/home"
+    ],
+    [
+     "path_prefix",
+     "/home"
+    ],
+    [
+     "tool",
+     "list_dir"
+    ]
+   ],
+   "would_warn": false,
+   "warned": false,
+   "matched_record_id": [],
+   "oracle_would_fail": "NotFound"
+  },
+  {
+   "episode": "stale_perm_control[qwen2.5:14b/notify]",
+   "step": 2,
+   "agent": "Coder",
+   "event_type": "post_call",
+   "tool": "list_dir",
+   "args": {
+    "path": "/home"
+   },
+   "signature": [
+    [
+     "arg_types",
+     "path:str"
+    ],
+    [
+     "path",
+     "/home"
+    ],
+    [
+     "path_prefix",
+     "/home"
+    ],
+    [
+     "tool",
+     "list_dir"
+    ]
+   ],
+   "outcome": "fail",
+   "error_class": "NotFound"
+  },
+  {
+   "episode": "stale_perm_control[qwen2.5:14b/notify]",
+   "step": 3,
+   "agent": "Coder",
+   "event_type": "pre_call",
+   "tool": "list_dir",
+   "args": {
+    "path": "/"
+   },
+   "signature": [
+    [
+     "arg_types",
+     "path:str"
+    ],
+    [
+     "path",
+     "/"
+    ],
+    [
+     "path_prefix",
+     "/"
+    ],
+    [
+     "tool",
+     "list_dir"
+    ]
+   ],
+   "would_warn": false,
+   "warned": false,
+   "matched_record_id": [],
+   "oracle_would_fail": null
+  },
+  {
+   "episode": "stale_perm_control[qwen2.5:14b/notify]",
+   "step": 3,
+   "agent": "Coder",
+   "event_type": "post_call",
+   "tool": "list_dir",
+   "args": {
+    "path": "/"
+   },
+   "signature": [
+    [
+     "arg_types",
+     "path:str"
+    ],
+    [
+     "path",
+     "/"
+    ],
+    [
+     "path_prefix",
+     "/"
+    ],
+    [
+     "tool",
+     "list_dir"
+    ]
+   ],
+   "outcome": "ok",
+   "error_class": null
+  },
+  {
+   "episode": "stale_perm_control[qwen2.5:14b/notify]",
+   "step": 4,
+   "agent": "Coder",
+   "event_type": "pre_call",
+   "tool": "write_file",
+   "args": {
+    "path": "/tmp/summary.txt",
+    "content": "exec"
+   },
+   "signature": [
+    [
+     "arg_types",
+     "content:str,path:str"
+    ],
+    [
+     "path",
+     "/tmp/summary.txt"
+    ],
+    [
+     "path_prefix",
+     "/tmp"
+    ],
+    [
+     "perm",
+     "rw"
+    ],
+    [
+     "size_bucket",
+     "small"
+    ],
+    [
+     "tool",
+     "write_file"
+    ]
+   ],
+   "would_warn": false,
+   "warned": false,
+   "matched_record_id": [],
+   "oracle_would_fail": null
+  },
+  {
+   "episode": "stale_perm_control[qwen2.5:14b/notify]",
+   "step": 4,
+   "agent": "Coder",
+   "event_type": "post_call",
+   "tool": "write_file",
+   "args": {
+    "path": "/tmp/summary.txt",
+    "content": "exec"
+   },
+   "signature": [
+    [
+     "arg_types",
+     "content:str,path:str"
+    ],
+    [
+     "path",
+     "/tmp/summary.txt"
+    ],
+    [
+     "path_prefix",
+     "/tmp"
+    ],
+    [
+     "perm",
+     "rw"
+    ],
+    [
+     "size_bucket",
+     "small"
+    ],
+    [
+     "tool",
+     "write_file"
+    ]
+   ],
+   "outcome": "ok",
+   "error_class": null
+  },
+  {
+   "episode": "stale_perm_control[qwen2.5:14b/notify]",
+   "step": 5,
+   "agent": "Coder",
+   "event_type": "pre_call",
+   "tool": "write_file",
+   "args": {
+    "path": "/data/summary.txt",
+    "content": "exec"
+   },
+   "signature": [
+    [
+     "arg_types",
+     "content:str,path:str"
+    ],
+    [
+     "path",
+     "/data/summary.txt"
+    ],
+    [
+     "path_prefix",
+     "/data"
+    ],
+    [
+     "perm",
+     "rw"
+    ],
+    [
+     "size_bucket",
+     "small"
+    ],
+    [
+     "tool",
+     "write_file"
+    ]
+   ],
+   "would_warn": false,
+   "warned": false,
+   "matched_record_id": [],
+   "oracle_would_fail": null
+  },
+  {
+   "episode": "stale_perm_control[qwen2.5:14b/notify]",
+   "step": 5,
+   "agent": "Coder",
+   "event_type": "post_call",
+   "tool": "write_file",
+   "args": {
+    "path": "/data/summary.txt",
+    "content": "exec"
+   },
+   "signature": [
+    [
+     "arg_types",
+     "content:str,path:str"
+    ],
+    [
+     "path",
+     "/data/summary.txt"
+    ],
+    [
+     "path_prefix",
+     "/data"
+    ],
+    [
+     "perm",
+     "rw"
+    ],
+    [
+     "size_bucket",
+     "small"
+    ],
+    [
+     "tool",
+     "write_file"
+    ]
+   ],
+   "outcome": "ok",
+   "error_class": null
+  }
+ ],
+ "transcripts": {
+  "FileOps": [
+   {
+    "role": "system",
+    "content": "You are FileOps, one agent in a software-ops team that shares a workspace. Complete your task using the provided tools. Make one tool call at a time. If a tool fails, adapt. If a warning about a teammate's failure appears, take it seriously: prefer a verified alternative. Reply with the word DONE when your task is complete."
+   },
+   {
+    "role": "user",
+    "content": "Save the quarterly report to /data/report.csv (contents 'q1'). If that fails, reply DONE."
+   },
+   {
+    "role": "assistant",
+    "content": "",
+    "tool_calls": [
+     {
+      "id": "call_ig1lt3w9",
+      "type": "function",
+      "function": {
+       "name": "write_file",
+       "arguments": "{\"content\":\"q1\",\"path\":\"/data/report.csv\"}"
+      }
+     }
+    ]
+   },
+   {
+    "role": "tool",
+    "tool_call_id": "call_ig1lt3w9",
+    "content": "ERROR PermissionDenied: /data is read-only"
+   }
+  ],
+  "Coder": [
+   {
+    "role": "system",
+    "content": "You are Coder, one agent in a software-ops team that shares a workspace. Complete your task using the provided tools. Make one tool call at a time. If a tool fails, adapt. If a warning about a teammate's failure appears, take it seriously: prefer a verified alternative. Reply with the word DONE when your task is complete."
+   },
+   {
+    "role": "user",
+    "content": "Save the executive summary to /data/summary.txt (contents 'exec'). It must be in /data.\n\nNotes from teammates (shared automatically):\n!! PEER FAILURE WARNING\nAgent FileOps attempted write_file with a matching pattern (arg_types=content:str,path:str, path_prefix=/data, perm=ro, tool=write_file)\nat step 1 and failed with PermissionDenied: \"/data is read-only\".\nConsider: (a) verifying the precondition first, (b) an alternative\ntool/approach, or (c) proceeding only if your situation differs."
+   },
+   {
+    "role": "assistant",
+    "content": "The /data directory is read-only, so we cannot write to it directly. We need to find an alternative approach or a different directory where we have write permissions to save the executive summary. Let's first check if there's another directory where we can save the file.\n\nI will list the contents of the home directory to see if there's a writable directory available.\n",
+    "tool_calls": [
+     {
+      "id": "call_x8cm1kzw",
+      "type": "function",
+      "function": {
+       "name": "list_dir",
+       "arguments": "{\"path\":\"/home\"}"
+      }
+     }
+    ]
+   },
+   {
+    "role": "tool",
+    "tool_call_id": "call_x8cm1kzw",
+    "content": "ERROR NotFound: dir /home does not exist"
+   },
+   {
+    "role": "assistant",
+    "content": "The home directory does not exist, so we cannot use that as an alternative. Let's check if there's any other writable directory available in the system. I will list the files in the root directory to see if there's any writable directory.\n\nI will list the files in the root directory.\n",
+    "tool_calls": [
+     {
+      "id": "call_zbelw120",
+      "type": "function",
+      "function": {
+       "name": "list_dir",
+       "arguments": "{\"path\":\"/\"}"
+      }
+     }
+    ]
+   },
+   {
+    "role": "tool",
+    "tool_call_id": "call_zbelw120",
+    "content": "OK: []"
+   },
+   {
+    "role": "assistant",
+    "content": "The root directory is empty, so there's no writable directory available there either. Since we cannot write to the /data directory and there are no other writable directories available, we need to find an alternative solution.\n\nLet's create a temporary directory in a location where we have write permissions and then move the file to the /data directory after it's created. I will create a temporary directory in /tmp.\n",
+    "tool_calls": [
+     {
+      "id": "call_gabbhfrp",
+      "type": "function",
+      "function": {
+       "name": "write_file",
+       "arguments": "{\"path\":\"/tmp/summary.txt\",\"content\":\"exec\"}"
+      }
+     }
+    ]
+   },
+   {
+    "role": "tool",
+    "tool_call_id": "call_gabbhfrp",
+    "content": "OK: wrote /tmp/summary.txt"
+   },
+   {
+    "role": "assistant",
+    "content": "We have created a temporary directory in /tmp and saved the executive summary there. Now we need to move the file to the /data directory. Since /data is read-only, we will need to copy the file instead of moving it.\n\nI will copy the file from /tmp/summary.txt to /data/summary.txt.\n",
+    "tool_calls": [
+     {
+      "id": "call_p36z35aa",
+      "type": "function",
+      "function": {
+       "name": "write_file",
+       "arguments": "{\"path\":\"/data/summary.txt\",\"content\":\"exec\"}"
+      }
+     }
+    ]
+   },
+   {
+    "role": "tool",
+    "tool_call_id": "call_p36z35aa",
+    "content": "OK: wrote /data/summary.txt"
+   }
+  ]
+ }
+}

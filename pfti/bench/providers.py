@@ -121,9 +121,9 @@ class FakeLLM:
         p_tok = self._count(messages)
         # find the embedded script (primary/alt) for this agent's task
         task = ""
-        for m in messages:
-            if m.get("role") == "user":
-                task = m["content"]
+        for m in messages:      # the task message carries the script
+            if m.get("role") == "user" and (not task or "<<<PFTI_SCRIPT" in m["content"]):
+                task = m["content"] if "<<<PFTI_SCRIPT" in m["content"] or not task else task
         script = _parse_script(task)
         warned = any("PEER FAILURE WARNING" in str(m.get("content", ""))
                      for m in messages)
