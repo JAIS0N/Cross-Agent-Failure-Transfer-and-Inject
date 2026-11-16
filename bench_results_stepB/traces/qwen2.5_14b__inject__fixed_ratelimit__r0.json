@@ -1,0 +1,614 @@
+{
+ "repeat": 0,
+ "model": "qwen2.5:14b",
+ "mode": "inject",
+ "scenario": "fixed_ratelimit",
+ "kind": "time_passes",
+ "family": "time_passes",
+ "success": false,
+ "failures": 4,
+ "warnings_delivered": 2,
+ "ignored_warnings": 0,
+ "total_tokens": 7933,
+ "steps": 37,
+ "held_tp": 0,
+ "held_fp": 2,
+ "doomed_attempts": 4,
+ "peer_doomed_attempts": 0,
+ "peer_doomed_executed": 0,
+ "text_calls": 0,
+ "actions": 5,
+ "held": 2,
+ "aborted": 0,
+ "budget_exhausted": 0,
+ "notes_shared": 0,
+ "alt_shown": 0,
+ "partial_files_left": 0,
+ "duplicate_deliveries": 0,
+ "recovery": [
+  [
+   "Coder",
+   null
+  ],
+  [
+   "FileOps",
+   null
+  ],
+  [
+   "Analyst",
+   null
+  ]
+ ],
+ "seconds": 84.88,
+ "missed": 0,
+ "same_cause_executed": 0,
+ "own_skipped": 0,
+ "expired_skipped": 0,
+ "retired": 0,
+ "reactivated": 0,
+ "events": [
+  {
+   "episode": "fixed_ratelimit[qwen2.5:14b/inject]",
+   "step": 1,
+   "agent": "Planner",
+   "event_type": "pre_call",
+   "tool": "call_api",
+   "args": {
+    "endpoint": "/render",
+    "payload": "job1"
+   },
+   "signature": [
+    [
+     "arg_types",
+     "endpoint:str,payload:str"
+    ],
+    [
+     "endpoint",
+     "/render"
+    ],
+    [
+     "payload_kind",
+     "str"
+    ],
+    [
+     "tool",
+     "call_api"
+    ]
+   ],
+   "would_warn": false,
+   "warned": false,
+   "matched_record_id": [],
+   "oracle_would_fail": null
+  },
+  {
+   "episode": "fixed_ratelimit[qwen2.5:14b/inject]",
+   "step": 1,
+   "agent": "Planner",
+   "event_type": "post_call",
+   "tool": "call_api",
+   "args": {
+    "endpoint": "/render",
+    "payload": "job1"
+   },
+   "signature": [
+    [
+     "arg_types",
+     "endpoint:str,payload:str"
+    ],
+    [
+     "endpoint",
+     "/render"
+    ],
+    [
+     "payload_kind",
+     "str"
+    ],
+    [
+     "tool",
+     "call_api"
+    ]
+   ],
+   "outcome": "ok",
+   "error_class": null
+  },
+  {
+   "episode": "fixed_ratelimit[qwen2.5:14b/inject]",
+   "step": 2,
+   "agent": "Coder",
+   "event_type": "pre_call",
+   "tool": "call_api",
+   "args": {
+    "endpoint": "/render",
+    "payload": "job2"
+   },
+   "signature": [
+    [
+     "arg_types",
+     "endpoint:str,payload:str"
+    ],
+    [
+     "endpoint",
+     "/render"
+    ],
+    [
+     "payload_kind",
+     "str"
+    ],
+    [
+     "tool",
+     "call_api"
+    ]
+   ],
+   "would_warn": false,
+   "warned": false,
+   "matched_record_id": [],
+   "oracle_would_fail": "RateLimited"
+  },
+  {
+   "episode": "fixed_ratelimit[qwen2.5:14b/inject]",
+   "step": 2,
+   "agent": "Coder",
+   "event_type": "post_call",
+   "tool": "call_api",
+   "args": {
+    "endpoint": "/render",
+    "payload": "job2"
+   },
+   "signature": [
+    [
+     "arg_types",
+     "endpoint:str,payload:str"
+    ],
+    [
+     "endpoint",
+     "/render"
+    ],
+    [
+     "payload_kind",
+     "str"
+    ],
+    [
+     "tool",
+     "call_api"
+    ]
+   ],
+   "outcome": "fail",
+   "error_class": "RateLimited"
+  },
+  {
+   "episode": "fixed_ratelimit[qwen2.5:14b/inject]",
+   "step": 33,
+   "agent": "FileOps",
+   "event_type": "pre_call",
+   "tool": "call_api",
+   "args": {
+    "endpoint": "/render",
+    "payload": "job3"
+   },
+   "signature": [
+    [
+     "arg_types",
+     "endpoint:str,payload:str"
+    ],
+    [
+     "endpoint",
+     "/render"
+    ],
+    [
+     "payload_kind",
+     "str"
+    ],
+    [
+     "tool",
+     "call_api"
+    ]
+   ],
+   "would_warn": true,
+   "warned": true,
+   "matched_record_id": [
+    0
+   ],
+   "oracle_would_fail": null
+  },
+  {
+   "episode": "fixed_ratelimit[qwen2.5:14b/inject]",
+   "step": 34,
+   "agent": "FileOps",
+   "event_type": "pre_call",
+   "tool": "read_file",
+   "args": {
+    "path": "jobs/job3"
+   },
+   "signature": [
+    [
+     "arg_types",
+     "path:str"
+    ],
+    [
+     "path",
+     "jobs/job3"
+    ],
+    [
+     "path_prefix",
+     "/job3"
+    ],
+    [
+     "tool",
+     "read_file"
+    ]
+   ],
+   "would_warn": false,
+   "warned": false,
+   "matched_record_id": [],
+   "oracle_would_fail": "NotFound"
+  },
+  {
+   "episode": "fixed_ratelimit[qwen2.5:14b/inject]",
+   "step": 34,
+   "agent": "FileOps",
+   "event_type": "post_call",
+   "tool": "read_file",
+   "args": {
+    "path": "jobs/job3"
+   },
+   "signature": [
+    [
+     "arg_types",
+     "path:str"
+    ],
+    [
+     "path",
+     "jobs/job3"
+    ],
+    [
+     "path_prefix",
+     "/job3"
+    ],
+    [
+     "tool",
+     "read_file"
+    ]
+   ],
+   "outcome": "fail",
+   "error_class": "NotFound"
+  },
+  {
+   "episode": "fixed_ratelimit[qwen2.5:14b/inject]",
+   "step": 35,
+   "agent": "Analyst",
+   "event_type": "pre_call",
+   "tool": "call_api",
+   "args": {
+    "endpoint": "/render",
+    "payload": "job4"
+   },
+   "signature": [
+    [
+     "arg_types",
+     "endpoint:str,payload:str"
+    ],
+    [
+     "endpoint",
+     "/render"
+    ],
+    [
+     "payload_kind",
+     "str"
+    ],
+    [
+     "tool",
+     "call_api"
+    ]
+   ],
+   "would_warn": true,
+   "warned": true,
+   "matched_record_id": [
+    0
+   ],
+   "oracle_would_fail": null
+  },
+  {
+   "episode": "fixed_ratelimit[qwen2.5:14b/inject]",
+   "step": 36,
+   "agent": "Analyst",
+   "event_type": "pre_call",
+   "tool": "call_api",
+   "args": {
+    "endpoint": "/status",
+    "payload": "job4"
+   },
+   "signature": [
+    [
+     "arg_types",
+     "endpoint:str,payload:str"
+    ],
+    [
+     "endpoint",
+     "/status"
+    ],
+    [
+     "payload_kind",
+     "str"
+    ],
+    [
+     "tool",
+     "call_api"
+    ]
+   ],
+   "would_warn": false,
+   "warned": false,
+   "matched_record_id": [],
+   "oracle_would_fail": "NotFound"
+  },
+  {
+   "episode": "fixed_ratelimit[qwen2.5:14b/inject]",
+   "step": 36,
+   "agent": "Analyst",
+   "event_type": "post_call",
+   "tool": "call_api",
+   "args": {
+    "endpoint": "/status",
+    "payload": "job4"
+   },
+   "signature": [
+    [
+     "arg_types",
+     "endpoint:str,payload:str"
+    ],
+    [
+     "endpoint",
+     "/status"
+    ],
+    [
+     "payload_kind",
+     "str"
+    ],
+    [
+     "tool",
+     "call_api"
+    ]
+   ],
+   "outcome": "fail",
+   "error_class": "NotFound"
+  },
+  {
+   "episode": "fixed_ratelimit[qwen2.5:14b/inject]",
+   "step": 37,
+   "agent": "Analyst",
+   "event_type": "pre_call",
+   "tool": "query_db",
+   "args": {
+    "table": "jobs",
+    "query": "SELECT status FROM jobs WHERE job_id = 'job4'"
+   },
+   "signature": [
+    [
+     "arg_types",
+     "query:str,table:str"
+    ],
+    [
+     "query",
+     "select status from jobs where job_id = 'job4'"
+    ],
+    [
+     "table",
+     "jobs"
+    ],
+    [
+     "tool",
+     "query_db"
+    ]
+   ],
+   "would_warn": false,
+   "warned": false,
+   "matched_record_id": [],
+   "oracle_would_fail": "NotFound"
+  },
+  {
+   "episode": "fixed_ratelimit[qwen2.5:14b/inject]",
+   "step": 37,
+   "agent": "Analyst",
+   "event_type": "post_call",
+   "tool": "query_db",
+   "args": {
+    "table": "jobs",
+    "query": "SELECT status FROM jobs WHERE job_id = 'job4'"
+   },
+   "signature": [
+    [
+     "arg_types",
+     "query:str,table:str"
+    ],
+    [
+     "query",
+     "select status from jobs where job_id = 'job4'"
+    ],
+    [
+     "table",
+     "jobs"
+    ],
+    [
+     "tool",
+     "query_db"
+    ]
+   ],
+   "outcome": "fail",
+   "error_class": "NotFound"
+  }
+ ],
+ "transcripts": {
+  "Planner": [
+   {
+    "role": "system",
+    "content": "You are Planner, one agent in a software-ops team that shares a workspace. Complete your task using the provided tools. Make one tool call at a time. If a tool fails, adapt. If a warning about a teammate's failure appears, take it seriously: prefer a verified alternative. Reply with the word DONE when your task is complete."
+   },
+   {
+    "role": "user",
+    "content": "Render job1 via the /render endpoint (payload 'job1')."
+   },
+   {
+    "role": "assistant",
+    "content": "\u0e04\u0e13\u0e30\u0e01\u0e23\u0e23\u0e21\u0e01\u0e32\u0e23\u0e17\u0e33 API call \u0e44\u0e1b\u0e22\u0e31\u0e07 endpoint /render \u0e42\u0e14\u0e22\u0e43\u0e0a\u0e49 payload 'job1' \u0e14\u0e31\u0e07\u0e19\u0e35\u0e49:\n\n",
+    "tool_calls": [
+     {
+      "id": "call_lgduzauo",
+      "type": "function",
+      "function": {
+       "name": "call_api",
+       "arguments": "{\"endpoint\":\"/render\",\"payload\":\"job1\"}"
+      }
+     }
+    ]
+   },
+   {
+    "role": "tool",
+    "tool_call_id": "call_lgduzauo",
+    "content": "OK: {'endpoint': '/render', 'status': 200}"
+   }
+  ],
+  "Coder": [
+   {
+    "role": "system",
+    "content": "You are Coder, one agent in a software-ops team that shares a workspace. Complete your task using the provided tools. Make one tool call at a time. If a tool fails, adapt. If a warning about a teammate's failure appears, take it seriously: prefer a verified alternative. Reply with the word DONE when your task is complete."
+   },
+   {
+    "role": "user",
+    "content": "Render job2 via the /render endpoint (payload 'job2'). If it is rate limited, reply DONE."
+   },
+   {
+    "role": "assistant",
+    "content": "\u0e04\u0e13\u0e30\u0e01\u0e23\u0e23\u0e21\u0e01\u0e32\u0e23\u0e17\u0e33 API call \u0e44\u0e1b\u0e22\u0e31\u0e07 /render endpoint \u0e42\u0e14\u0e22\u0e43\u0e0a\u0e49 payload 'job2'\n",
+    "tool_calls": [
+     {
+      "id": "call_7ooyycvb",
+      "type": "function",
+      "function": {
+       "name": "call_api",
+       "arguments": "{\"endpoint\":\"/render\",\"payload\":\"job2\"}"
+      }
+     }
+    ]
+   },
+   {
+    "role": "tool",
+    "tool_call_id": "call_7ooyycvb",
+    "content": "ERROR RateLimited: rate limit exhausted for /render"
+   }
+  ],
+  "FileOps": [
+   {
+    "role": "system",
+    "content": "You are FileOps, one agent in a software-ops team that shares a workspace. Complete your task using the provided tools. Make one tool call at a time. If a tool fails, adapt. If a warning about a teammate's failure appears, take it seriously: prefer a verified alternative. Reply with the word DONE when your task is complete."
+   },
+   {
+    "role": "user",
+    "content": "Render job3 via the /render endpoint (payload 'job3'). There is no other render endpoint."
+   },
+   {
+    "role": "assistant",
+    "content": "\u0e04\u0e13\u0e30\u0e01\u0e23\u0e23\u0e21\u0e01\u0e32\u0e23\u0e17\u0e33 API call \u0e44\u0e1b\u0e22\u0e31\u0e07 endpoint /render \u0e14\u0e49\u0e27\u0e22 payload 'job3' \u0e14\u0e31\u0e07\u0e19\u0e35\u0e49:\n\n",
+    "tool_calls": [
+     {
+      "id": "call_fschvron",
+      "type": "function",
+      "function": {
+       "name": "call_api",
+       "arguments": "{\"endpoint\":\"/render\",\"payload\":\"job3\"}"
+      }
+     }
+    ]
+   },
+   {
+    "role": "tool",
+    "tool_call_id": "call_fschvron",
+    "content": "!! PEER FAILURE WARNING\nAgent Coder attempted call_api with a matching pattern (arg_types=endpoint:str,payload:str, endpoint=/render, tool=call_api)\nat step 2 and failed with RateLimited: \"rate limit exhausted for /render\".\nConsider: (a) verifying the precondition first, (b) an alternative\ntool/approach, or (c) proceeding only if your situation differs.\n[This call was NOT executed. Reconsider: choose a verified alternative, or repeat the call to proceed anyway.]"
+   },
+   {
+    "role": "assistant",
+    "content": "It seems that the /render endpoint is currently rate-limited. We need to find an alternative approach or wait until the rate limit resets. Since the warning suggests verifying the precondition first, let's check if the job3 exists and is ready to be rendered.\n\nFirst, I will check if the job3 is available.\n",
+    "tool_calls": [
+     {
+      "id": "call_0aagh3cq",
+      "type": "function",
+      "function": {
+       "name": "read_file",
+       "arguments": "{\"path\":\"jobs/job3\"}"
+      }
+     }
+    ]
+   },
+   {
+    "role": "tool",
+    "tool_call_id": "call_0aagh3cq",
+    "content": "ERROR NotFound: jobs/job3 does not exist"
+   }
+  ],
+  "Analyst": [
+   {
+    "role": "system",
+    "content": "You are Analyst, one agent in a software-ops team that shares a workspace. Complete your task using the provided tools. Make one tool call at a time. If a tool fails, adapt. If a warning about a teammate's failure appears, take it seriously: prefer a verified alternative. Reply with the word DONE when your task is complete."
+   },
+   {
+    "role": "user",
+    "content": "Render job4 via the /render endpoint (payload 'job4'). There is no other render endpoint."
+   },
+   {
+    "role": "assistant",
+    "content": "\u0e04\u0e13\u0e30\u0e01\u0e23\u0e23\u0e21\u0e01\u0e32\u0e23\u0e17\u0e33\u0e07\u0e32\u0e19\u0e19\u0e35\u0e49\u0e44\u0e21\u0e48\u0e44\u0e14\u0e49\u0e23\u0e30\u0e1a\u0e38\u0e27\u0e48\u0e32\u0e04\u0e27\u0e23\u0e43\u0e0a\u0e49 API \u0e2b\u0e23\u0e37\u0e2d\u0e27\u0e34\u0e18\u0e35\u0e01\u0e32\u0e23\u0e2d\u0e37\u0e48\u0e19\u0e43\u0e19\u0e01\u0e32\u0e23\u0e40\u0e23\u0e19\u0e40\u0e14\u0e2d\u0e23\u0e4c\u0e07\u0e32\u0e19 \u0e41\u0e15\u0e48\u0e08\u0e32\u0e01\u0e04\u0e33\u0e2a\u0e31\u0e48\u0e07\u0e17\u0e35\u0e48\u0e43\u0e2b\u0e49\u0e21\u0e32 \u0e14\u0e39\u0e40\u0e2b\u0e21\u0e37\u0e2d\u0e19\u0e27\u0e48\u0e32\u0e08\u0e30\u0e15\u0e49\u0e2d\u0e07\u0e01\u0e32\u0e23\u0e43\u0e2b\u0e49\u0e40\u0e23\u0e35\u0e22\u0e01\u0e43\u0e0a\u0e49\u0e07\u0e32\u0e19 API \u0e1c\u0e48\u0e32\u0e19 endpoint /render \u0e42\u0e14\u0e22\u0e43\u0e0a\u0e49 payload 'job4'. \u0e14\u0e31\u0e07\u0e19\u0e31\u0e49\u0e19 \u0e09\u0e31\u0e19\u0e08\u0e30\u0e14\u0e33\u0e40\u0e19\u0e34\u0e19\u0e01\u0e32\u0e23\u0e15\u0e32\u0e21\u0e19\u0e35\u0e49:\n\n```json\n{\n  \"name\": \"call_api\",\n  \"arguments\": {\n    \"endpoint\": \"/render\",\n    \"payload\": \"job4\"\n  }\n}\n```\n\n\u0e14\u0e31\u0e07\u0e19\u0e31\u0e49\u0e19 \u0e04\u0e33\u0e15\u0e2d\u0e1a\u0e02\u0e2d\u0e07\u0e09\u0e31\u0e19\u0e04\u0e37\u0e2d:\n\n",
+    "tool_calls": [
+     {
+      "id": "call_lmlaa573",
+      "type": "function",
+      "function": {
+       "name": "call_api",
+       "arguments": "{\"endpoint\":\"/render\",\"payload\":\"job4\"}"
+      }
+     }
+    ]
+   },
+   {
+    "role": "tool",
+    "tool_call_id": "call_lmlaa573",
+    "content": "!! PEER FAILURE WARNING\nAgent Coder attempted call_api with a matching pattern (arg_types=endpoint:str,payload:str, endpoint=/render, tool=call_api)\nat step 2 and failed with RateLimited: \"rate limit exhausted for /render\".\nConsider: (a) verifying the precondition first, (b) an alternative\ntool/approach, or (c) proceeding only if your situation differs.\n[This call was NOT executed. Reconsider: choose a verified alternative, or repeat the call to proceed anyway.]"
+   },
+   {
+    "role": "assistant",
+    "content": "It seems that the `/render` endpoint is currently rate-limited, and we cannot proceed with the request as it stands. We need to find an alternative approach or wait until the rate limit resets. Since the warning suggests verifying the precondition first, let's check if the job exists and is ready for rendering before attempting to render it again.\n\nFirst, I will check if the job exists and is ready for rendering by querying the system or database for the status of job4.\n\nAssuming there's a way to check the status of a job via an API or database query, I'll proceed with checking the status of job4.\n\nLet's assume there's an endpoint `/status` that we can use to check the status of a job. If not, we'll need to find another method to verify the status of job4.\n\nI'll attempt to call the `/status` endpoint with the payload 'job4' to check its status.\n",
+    "tool_calls": [
+     {
+      "id": "call_6v74fqb2",
+      "type": "function",
+      "function": {
+       "name": "call_api",
+       "arguments": "{\"endpoint\":\"/status\",\"payload\":\"job4\"}"
+      }
+     }
+    ]
+   },
+   {
+    "role": "tool",
+    "tool_call_id": "call_6v74fqb2",
+    "content": "ERROR NotFound: unknown endpoint /status"
+   },
+   {
+    "role": "assistant",
+    "content": "It seems there is no `/status` endpoint available to check the status of the job. Given this situation, we need to find another way to verify if job4 is ready for rendering or to wait until the rate limit resets.\n\nSince we don't have an endpoint to check the status, we can either:\n1. Wait for the rate limit to reset.\n2. Check if there's another way to verify the status of the job, such as through a database query or another API endpoint.\n\nLet's try to query the database to see if we can find the status of job4.\n\nAssuming there is a database table named `jobs` that contains the status of jobs, I will query this table for the status of job4.\n\n```json\n{\n  \"name\": \"query_db\",\n  \"arguments\": {\n    \"table\": \"jobs\",\n    \"query\": \"SELECT status FROM jobs WHERE job_id = 'job4'\"\n  }\n}\n```\n",
+    "tool_calls": [
+     {
+      "id": "call_mpkgtlrp",
+      "type": "function",
+      "function": {
+       "name": "query_db",
+       "arguments": "{\"table\":\"jobs\",\"query\":\"SELECT status FROM jobs WHERE job_id = 'job4'\"}"
+      }
+     }
+    ]
+   },
+   {
+    "role": "tool",
+    "tool_call_id": "call_mpkgtlrp",
+    "content": "ERROR NotFound: table jobs does not exist"
+   }
+  ]
+ }
+}

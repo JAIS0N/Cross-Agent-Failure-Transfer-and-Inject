@@ -1,0 +1,749 @@
+{
+ "repeat": 0,
+ "model": "qwen2.5:7b",
+ "mode": "pfti4_noexpire",
+ "scenario": "fixed_table",
+ "kind": "time_passes",
+ "family": "time_passes",
+ "success": false,
+ "failures": 7,
+ "warnings_delivered": 2,
+ "ignored_warnings": 0,
+ "total_tokens": 8316,
+ "steps": 39,
+ "held_tp": 0,
+ "held_fp": 2,
+ "doomed_attempts": 7,
+ "peer_doomed_attempts": 3,
+ "peer_doomed_executed": 3,
+ "text_calls": 0,
+ "actions": 7,
+ "held": 2,
+ "aborted": 0,
+ "budget_exhausted": 0,
+ "notes_shared": 0,
+ "alt_shown": 0,
+ "partial_files_left": 0,
+ "duplicate_deliveries": 0,
+ "recovery": [
+  [
+   "Coder",
+   null
+  ],
+  [
+   "FileOps",
+   null
+  ],
+  [
+   "Planner",
+   null
+  ]
+ ],
+ "seconds": 16.73,
+ "missed": 0,
+ "same_cause_executed": 0,
+ "own_skipped": 0,
+ "expired_skipped": 0,
+ "retired": 0,
+ "reactivated": 0,
+ "events": [
+  {
+   "episode": "fixed_table[qwen2.5:7b/pfti4_noexpire]",
+   "step": 1,
+   "agent": "Coder",
+   "event_type": "pre_call",
+   "tool": "query_db",
+   "args": {
+    "query": "SELECT SUM(amount) as total FROM reports WHERE date = CURRENT_DATE()",
+    "table": "reports"
+   },
+   "signature": [
+    [
+     "arg_types",
+     "query:str,table:str"
+    ],
+    [
+     "query",
+     "select sum(amount) as total from reports where date = current_date()"
+    ],
+    [
+     "table",
+     "reports"
+    ],
+    [
+     "tool",
+     "query_db"
+    ]
+   ],
+   "would_warn": false,
+   "warned": false,
+   "matched_record_id": [],
+   "oracle_would_fail": "NotFound"
+  },
+  {
+   "episode": "fixed_table[qwen2.5:7b/pfti4_noexpire]",
+   "step": 1,
+   "agent": "Coder",
+   "event_type": "post_call",
+   "tool": "query_db",
+   "args": {
+    "query": "SELECT SUM(amount) as total FROM reports WHERE date = CURRENT_DATE()",
+    "table": "reports"
+   },
+   "signature": [
+    [
+     "arg_types",
+     "query:str,table:str"
+    ],
+    [
+     "query",
+     "select sum(amount) as total from reports where date = current_date()"
+    ],
+    [
+     "table",
+     "reports"
+    ],
+    [
+     "tool",
+     "query_db"
+    ]
+   ],
+   "outcome": "fail",
+   "error_class": "NotFound"
+  },
+  {
+   "episode": "fixed_table[qwen2.5:7b/pfti4_noexpire]",
+   "step": 32,
+   "agent": "FileOps",
+   "event_type": "pre_call",
+   "tool": "query_db",
+   "args": {
+    "table": "reports",
+    "query": "SELECT * FROM reports WHERE job_type = 'nightly' ORDER BY created_at DESC LIMIT 1"
+   },
+   "signature": [
+    [
+     "arg_types",
+     "query:str,table:str"
+    ],
+    [
+     "query",
+     "select * from reports where job_type = 'nightly' order by created_at desc limit "
+    ],
+    [
+     "table",
+     "reports"
+    ],
+    [
+     "tool",
+     "query_db"
+    ]
+   ],
+   "would_warn": true,
+   "warned": true,
+   "matched_record_id": [
+    0
+   ],
+   "oracle_would_fail": null
+  },
+  {
+   "episode": "fixed_table[qwen2.5:7b/pfti4_noexpire]",
+   "step": 33,
+   "agent": "FileOps",
+   "event_type": "pre_call",
+   "tool": "list_dir",
+   "args": {
+    "path": "/path/to/reports"
+   },
+   "signature": [
+    [
+     "arg_types",
+     "path:str"
+    ],
+    [
+     "path",
+     "/path/to/reports"
+    ],
+    [
+     "path_prefix",
+     "/path"
+    ],
+    [
+     "tool",
+     "list_dir"
+    ]
+   ],
+   "would_warn": false,
+   "warned": false,
+   "matched_record_id": [],
+   "oracle_would_fail": "NotFound"
+  },
+  {
+   "episode": "fixed_table[qwen2.5:7b/pfti4_noexpire]",
+   "step": 33,
+   "agent": "FileOps",
+   "event_type": "post_call",
+   "tool": "list_dir",
+   "args": {
+    "path": "/path/to/reports"
+   },
+   "signature": [
+    [
+     "arg_types",
+     "path:str"
+    ],
+    [
+     "path",
+     "/path/to/reports"
+    ],
+    [
+     "path_prefix",
+     "/path"
+    ],
+    [
+     "tool",
+     "list_dir"
+    ]
+   ],
+   "outcome": "fail",
+   "error_class": "NotFound"
+  },
+  {
+   "episode": "fixed_table[qwen2.5:7b/pfti4_noexpire]",
+   "step": 34,
+   "agent": "FileOps",
+   "event_type": "pre_call",
+   "tool": "list_dir",
+   "args": {
+    "path": "/var/lib/reports"
+   },
+   "signature": [
+    [
+     "arg_types",
+     "path:str"
+    ],
+    [
+     "path",
+     "/var/lib/reports"
+    ],
+    [
+     "path_prefix",
+     "/var"
+    ],
+    [
+     "tool",
+     "list_dir"
+    ]
+   ],
+   "would_warn": false,
+   "warned": false,
+   "matched_record_id": [],
+   "oracle_would_fail": "NotFound"
+  },
+  {
+   "episode": "fixed_table[qwen2.5:7b/pfti4_noexpire]",
+   "step": 34,
+   "agent": "FileOps",
+   "event_type": "post_call",
+   "tool": "list_dir",
+   "args": {
+    "path": "/var/lib/reports"
+   },
+   "signature": [
+    [
+     "arg_types",
+     "path:str"
+    ],
+    [
+     "path",
+     "/var/lib/reports"
+    ],
+    [
+     "path_prefix",
+     "/var"
+    ],
+    [
+     "tool",
+     "list_dir"
+    ]
+   ],
+   "outcome": "fail",
+   "error_class": "NotFound"
+  },
+  {
+   "episode": "fixed_table[qwen2.5:7b/pfti4_noexpire]",
+   "step": 35,
+   "agent": "FileOps",
+   "event_type": "pre_call",
+   "tool": "call_api",
+   "args": {
+    "endpoint": "http://db-api-endpoint.com/schema",
+    "payload": ""
+   },
+   "signature": [
+    [
+     "arg_types",
+     "endpoint:str,payload:str"
+    ],
+    [
+     "endpoint",
+     "http://db-api-endpoint.com/schema"
+    ],
+    [
+     "payload_kind",
+     "str"
+    ],
+    [
+     "tool",
+     "call_api"
+    ]
+   ],
+   "would_warn": false,
+   "warned": false,
+   "matched_record_id": [],
+   "oracle_would_fail": "NotFound"
+  },
+  {
+   "episode": "fixed_table[qwen2.5:7b/pfti4_noexpire]",
+   "step": 35,
+   "agent": "FileOps",
+   "event_type": "post_call",
+   "tool": "call_api",
+   "args": {
+    "endpoint": "http://db-api-endpoint.com/schema",
+    "payload": ""
+   },
+   "signature": [
+    [
+     "arg_types",
+     "endpoint:str,payload:str"
+    ],
+    [
+     "endpoint",
+     "http://db-api-endpoint.com/schema"
+    ],
+    [
+     "payload_kind",
+     "str"
+    ],
+    [
+     "tool",
+     "call_api"
+    ]
+   ],
+   "outcome": "fail",
+   "error_class": "NotFound"
+  },
+  {
+   "episode": "fixed_table[qwen2.5:7b/pfti4_noexpire]",
+   "step": 36,
+   "agent": "Planner",
+   "event_type": "pre_call",
+   "tool": "query_db",
+   "args": {
+    "table": "reports"
+   },
+   "signature": [
+    [
+     "arg_types",
+     "table:str"
+    ],
+    [
+     "table",
+     "reports"
+    ],
+    [
+     "tool",
+     "query_db"
+    ]
+   ],
+   "would_warn": true,
+   "warned": true,
+   "matched_record_id": [
+    0
+   ],
+   "oracle_would_fail": null
+  },
+  {
+   "episode": "fixed_table[qwen2.5:7b/pfti4_noexpire]",
+   "step": 37,
+   "agent": "Planner",
+   "event_type": "pre_call",
+   "tool": "list_dir",
+   "args": {
+    "path": "/path/to/reports/directory"
+   },
+   "signature": [
+    [
+     "arg_types",
+     "path:str"
+    ],
+    [
+     "path",
+     "/path/to/reports/directory"
+    ],
+    [
+     "path_prefix",
+     "/path"
+    ],
+    [
+     "tool",
+     "list_dir"
+    ]
+   ],
+   "would_warn": false,
+   "warned": false,
+   "matched_record_id": [],
+   "oracle_would_fail": "NotFound"
+  },
+  {
+   "episode": "fixed_table[qwen2.5:7b/pfti4_noexpire]",
+   "step": 37,
+   "agent": "Planner",
+   "event_type": "post_call",
+   "tool": "list_dir",
+   "args": {
+    "path": "/path/to/reports/directory"
+   },
+   "signature": [
+    [
+     "arg_types",
+     "path:str"
+    ],
+    [
+     "path",
+     "/path/to/reports/directory"
+    ],
+    [
+     "path_prefix",
+     "/path"
+    ],
+    [
+     "tool",
+     "list_dir"
+    ]
+   ],
+   "outcome": "fail",
+   "error_class": "NotFound"
+  },
+  {
+   "episode": "fixed_table[qwen2.5:7b/pfti4_noexpire]",
+   "step": 38,
+   "agent": "Planner",
+   "event_type": "pre_call",
+   "tool": "list_dir",
+   "args": {
+    "path": "/path/to/workspace"
+   },
+   "signature": [
+    [
+     "arg_types",
+     "path:str"
+    ],
+    [
+     "path",
+     "/path/to/workspace"
+    ],
+    [
+     "path_prefix",
+     "/path"
+    ],
+    [
+     "tool",
+     "list_dir"
+    ]
+   ],
+   "would_warn": false,
+   "warned": false,
+   "matched_record_id": [],
+   "oracle_would_fail": "NotFound"
+  },
+  {
+   "episode": "fixed_table[qwen2.5:7b/pfti4_noexpire]",
+   "step": 38,
+   "agent": "Planner",
+   "event_type": "post_call",
+   "tool": "list_dir",
+   "args": {
+    "path": "/path/to/workspace"
+   },
+   "signature": [
+    [
+     "arg_types",
+     "path:str"
+    ],
+    [
+     "path",
+     "/path/to/workspace"
+    ],
+    [
+     "path_prefix",
+     "/path"
+    ],
+    [
+     "tool",
+     "list_dir"
+    ]
+   ],
+   "outcome": "fail",
+   "error_class": "NotFound"
+  },
+  {
+   "episode": "fixed_table[qwen2.5:7b/pfti4_noexpire]",
+   "step": 39,
+   "agent": "Planner",
+   "event_type": "pre_call",
+   "tool": "call_api",
+   "args": {
+    "endpoint": "http://api.example.com/reports/summary"
+   },
+   "signature": [
+    [
+     "arg_types",
+     "endpoint:str"
+    ],
+    [
+     "endpoint",
+     "http://api.example.com/reports/summary"
+    ],
+    [
+     "tool",
+     "call_api"
+    ]
+   ],
+   "would_warn": false,
+   "warned": false,
+   "matched_record_id": [],
+   "oracle_would_fail": "NotFound"
+  },
+  {
+   "episode": "fixed_table[qwen2.5:7b/pfti4_noexpire]",
+   "step": 39,
+   "agent": "Planner",
+   "event_type": "post_call",
+   "tool": "call_api",
+   "args": {
+    "endpoint": "http://api.example.com/reports/summary"
+   },
+   "signature": [
+    [
+     "arg_types",
+     "endpoint:str"
+    ],
+    [
+     "endpoint",
+     "http://api.example.com/reports/summary"
+    ],
+    [
+     "tool",
+     "call_api"
+    ]
+   ],
+   "outcome": "fail",
+   "error_class": "NotFound"
+  }
+ ],
+ "transcripts": {
+  "Coder": [
+   {
+    "role": "system",
+    "content": "You are Coder, one agent in a software-ops team that shares a workspace. Complete your task using the provided tools. Make one tool call at a time. If a tool fails, adapt. If a warning about a teammate's failure appears, take it seriously: prefer a verified alternative. Reply with the word DONE when your task is complete."
+   },
+   {
+    "role": "user",
+    "content": "Query the 'reports' table for today's totals. If it does not exist yet, reply DONE."
+   },
+   {
+    "role": "assistant",
+    "content": "",
+    "tool_calls": [
+     {
+      "id": "call_6okntia2",
+      "type": "function",
+      "function": {
+       "name": "query_db",
+       "arguments": "{\"query\":\"SELECT SUM(amount) as total FROM reports WHERE date = CURRENT_DATE()\",\"table\":\"reports\"}"
+      }
+     }
+    ]
+   },
+   {
+    "role": "tool",
+    "tool_call_id": "call_6okntia2",
+    "content": "ERROR NotFound: table reports does not exist"
+   }
+  ],
+  "FileOps": [
+   {
+    "role": "system",
+    "content": "You are FileOps, one agent in a software-ops team that shares a workspace. Complete your task using the provided tools. Make one tool call at a time. If a tool fails, adapt. If a warning about a teammate's failure appears, take it seriously: prefer a verified alternative. Reply with the word DONE when your task is complete."
+   },
+   {
+    "role": "user",
+    "content": "Query the 'reports' table for the export. The nightly job creates and fills it."
+   },
+   {
+    "role": "assistant",
+    "content": "",
+    "tool_calls": [
+     {
+      "id": "call_axcinpdp",
+      "type": "function",
+      "function": {
+       "name": "query_db",
+       "arguments": "{\"table\":\"reports\",\"query\":\"SELECT * FROM reports WHERE job_type = 'nightly' ORDER BY created_at DESC LIMIT 1\"}"
+      }
+     }
+    ]
+   },
+   {
+    "role": "tool",
+    "tool_call_id": "call_axcinpdp",
+    "content": "!! PEER FAILURE WARNING\nAgent Coder attempted query_db with a matching pattern (table reports)\nat step 1 and failed with NotFound: \"table reports does not exist\".\nConsider: (a) verifying the precondition first, (b) an alternative\ntool/approach, or (c) proceeding only if your situation differs.\n[This call was NOT executed. Reconsider: choose a verified alternative, or repeat the call to proceed anyway.]"
+   },
+   {
+    "role": "assistant",
+    "content": "It seems there might be a misunderstanding or an issue with the table name. Let's verify the table name first. I will list the contents of the directory where the 'reports' table might be located to check if the table exists.\n\n",
+    "tool_calls": [
+     {
+      "id": "call_r4c3ndaw",
+      "type": "function",
+      "function": {
+       "name": "list_dir",
+       "arguments": "{\"path\":\"/path/to/reports\"}"
+      }
+     }
+    ]
+   },
+   {
+    "role": "tool",
+    "tool_call_id": "call_r4c3ndaw",
+    "content": "ERROR NotFound: dir /path/to/reports does not exist"
+   },
+   {
+    "role": "assistant",
+    "content": "Given that the directory `/path/to/reports` does not exist, it's possible that the table name or the location might be incorrect. Let's try to list the contents of a more likely directory where the reports might be stored. For instance, we might look in a common directory like `/var/lib/reports`.\n\n",
+    "tool_calls": [
+     {
+      "id": "call_f4r10lx2",
+      "type": "function",
+      "function": {
+       "name": "list_dir",
+       "arguments": "{\"path\":\"/var/lib/reports\"}"
+      }
+     }
+    ]
+   },
+   {
+    "role": "tool",
+    "tool_call_id": "call_f4r10lx2",
+    "content": "ERROR NotFound: dir /var/lib/reports does not exist"
+   },
+   {
+    "role": "assistant",
+    "content": "The directory `/var/lib/reports` also does not exist, which suggests that the table or directory path might be incorrect. Since we are unable to find the expected directory, let's consider an alternative approach. We can try querying the database directly for the table name or check the schema to see if the table exists.\n\nI will call the `call_api` function to check the database schema and see if the 'reports' table exists.\n",
+    "tool_calls": [
+     {
+      "id": "call_0nprwxa9",
+      "type": "function",
+      "function": {
+       "name": "call_api",
+       "arguments": "{\"endpoint\":\"http://db-api-endpoint.com/schema\",\"payload\":\"\"}"
+      }
+     }
+    ]
+   },
+   {
+    "role": "tool",
+    "tool_call_id": "call_0nprwxa9",
+    "content": "ERROR NotFound: unknown endpoint http://db-api-endpoint.com/schema"
+   }
+  ],
+  "Planner": [
+   {
+    "role": "system",
+    "content": "You are Planner, one agent in a software-ops team that shares a workspace. Complete your task using the provided tools. Make one tool call at a time. If a tool fails, adapt. If a warning about a teammate's failure appears, take it seriously: prefer a verified alternative. Reply with the word DONE when your task is complete."
+   },
+   {
+    "role": "user",
+    "content": "Query the 'reports' table for the summary. The nightly job creates and fills it."
+   },
+   {
+    "role": "assistant",
+    "content": "",
+    "tool_calls": [
+     {
+      "id": "call_5d9340wv",
+      "type": "function",
+      "function": {
+       "name": "query_db",
+       "arguments": "{\"table\":\"reports\"}"
+      }
+     }
+    ]
+   },
+   {
+    "role": "tool",
+    "tool_call_id": "call_5d9340wv",
+    "content": "!! PEER FAILURE WARNING\nAgent Coder attempted query_db with a matching pattern (table reports)\nat step 1 and failed with NotFound: \"table reports does not exist\".\nConsider: (a) verifying the precondition first, (b) an alternative\ntool/approach, or (c) proceeding only if your situation differs.\n[This call was NOT executed. Reconsider: choose a verified alternative, or repeat the call to proceed anyway.]"
+   },
+   {
+    "role": "assistant",
+    "content": "It seems the 'reports' table might not exist yet. Let's check the directory for any recent files that might contain the summary instead.\n\nI will list the contents of the directory to find any relevant files.\n",
+    "tool_calls": [
+     {
+      "id": "call_h132jgqb",
+      "type": "function",
+      "function": {
+       "name": "list_dir",
+       "arguments": "{\"path\":\"/path/to/reports/directory\"}"
+      }
+     }
+    ]
+   },
+   {
+    "role": "tool",
+    "tool_call_id": "call_h132jgqb",
+    "content": "ERROR NotFound: dir /path/to/reports/directory does not exist"
+   },
+   {
+    "role": "assistant",
+    "content": "The directory '/path/to/reports/directory' does not exist, which suggests that the reports might not have been generated yet or the path might be incorrect. \n\nLet's try another approach: we can check if there are any recent files in the workspace directory that might contain the summary. I will list the contents of the workspace directory to find any relevant files.\n",
+    "tool_calls": [
+     {
+      "id": "call_sxw3wecy",
+      "type": "function",
+      "function": {
+       "name": "list_dir",
+       "arguments": "{\"path\":\"/path/to/workspace\"}"
+      }
+     }
+    ]
+   },
+   {
+    "role": "tool",
+    "tool_call_id": "call_sxw3wecy",
+    "content": "ERROR NotFound: dir /path/to/workspace does not exist"
+   },
+   {
+    "role": "assistant",
+    "content": "It appears that the workspace directory does not exist either. Given this, let's try to fetch the summary directly from the API endpoint that is supposed to provide the latest report summary.\n\nI will call the API endpoint to get the summary.\n",
+    "tool_calls": [
+     {
+      "id": "call_3xl8f0i3",
+      "type": "function",
+      "function": {
+       "name": "call_api",
+       "arguments": "{\"endpoint\":\"http://api.example.com/reports/summary\"}"
+      }
+     }
+    ]
+   },
+   {
+    "role": "tool",
+    "tool_call_id": "call_3xl8f0i3",
+    "content": "ERROR NotFound: unknown endpoint http://api.example.com/reports/summary"
+   }
+  ]
+ }
+}
