@@ -1,0 +1,591 @@
+\documentclass{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{amsmath}
+\usepackage{xcolor}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.17}
+\usepackage[hidelinks]{hyperref}
+
+\newcommand{\todo}[1]{\textcolor{red}{[TODO: #1]}}
+
+\title{PFTI: Predicate-guided Cross-agent Failure Transfer and Injection for Multi-agent LLM Systems}
+\author{Hailu Xu}
+\date{November 2026}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+In multi-agent systems built on large language models (LLMs), agents share a workspace but not their
+experience: when one agent's tool call fails, a teammate often repeats the same failing call. We present
+PFTI, a tool-call middleware that records failed calls in a shared store and, before each later call by a
+teammate, checks whether the call would hit the same obstacle; on a match it holds the call once and
+returns a warning in place of the tool result. We evaluate two versions on a simulated tool environment
+with a built-in ground-truth check, four open models (3B--14B) and 36 tasks written by the authors, and on
+real failure logs from the Who\&When benchmark. Warnings reliably reduce repeated failures: on real logs,
+recurrence of the same error fell from 57\% to 44\% ($p=0.018$), and in the simulator repeats that ran fell
+by about two thirds. Task completion is a different matter. In the final round, the frozen design (v2)
+completed more runs where a failed action is costly (28 to 54 of 96; +26, 95\% interval +8 to +46, task-level
+randomization $p=0.03$), but \emph{fewer} on the original tasks (76 to 66 of 88; $-10$, interval $-22$ to
++2, $p=0.25$). Over all 36 tasks the net effect is not statistically clear (182 to 200 of 288; +18,
+interval $-10$ to +48, $p=0.30$), and the first design (v1) is roughly neutral (178). On real logs, the rate
+of any failure did not change (82\% vs.\ 79\%). Version 2 matches on what broke rather than on the wording
+of a call, does not share an agent's own input errors, and lets warnings expire; it gave 22 wrong warnings
+against 90 for v1, but its pre-specified test against v1 was not significant ($p=0.16$). The effect of
+PFTI varies by task, with a gain where recovery is costly. A held-out confirmation on tasks the authors did
+not write is planned.
+\end{abstract}
+
+\section{Introduction}
+
+LLM agents increasingly work in teams: a planner, a coder and a file handler act in one shared workspace
+and call tools such as file writes, code execution, web services and databases. Each agent keeps its own
+conversation, so a failure one agent meets is invisible to the others. If the coder fails to write to a
+read-only folder, the planner may try the same folder a minute later. Each repeat wastes a turn and
+tokens, and where a job tolerates no failed action, or allows only a few actions, a repeat can end the job.
+
+PFTI addresses this at the tool layer. It intercepts every tool call, stores failures in a store shared by
+the team, and before each later call checks whether a teammate already failed on the same thing. On a
+match the call is not executed: the agent receives a warning describing the teammate's failure and may
+change its plan or repeat the call to proceed. Only this warning is text for the model; deciding what to
+warn about, to whom and when is ordinary systems logic.
+
+\paragraph{Contributions.}
+\begin{itemize}
+  \item A tool-call middleware for cross-agent failure transfer with hold-once semantics (Section~\ref{sec:design}).
+  \item A second design (v2): matching on the resource that broke, a rule that keeps an agent's own
+        input errors private, and warning expiry (Section~\ref{sec:design-v2}).
+  \item An evaluation methodology with a ground-truth check independent of the matcher, a silent
+        (log-only) noise control, counter-case tasks and task-level statistics (Section~\ref{sec:setup}).
+  \item Results from three simulator rounds (5{,}168 runs) and a replay of real failure logs, including
+        where PFTI does not help and where it costs (Sections~\ref{sec:results} and~\ref{sec:waw}).
+\end{itemize}
+
+\paragraph{Summary of findings.}
+(1) Warnings cut repeated failures, in the simulator and on real logs. (2) They raise completion only where
+a failed action is costly; this gain was reproduced on the same 12 tasks in three rounds, which is not an
+independent replication. (3) On tasks where agents recover from the error message alone, both designs
+completed slightly fewer runs than no PFTI. (4) Over all tasks, v1 is roughly neutral and v2's net gain is
+not statistically clear; v2's whole gain comes from the costly-failure tasks. (5) v2 cut wrong warnings
+about fourfold. (6) The value of adding ``what worked for a teammate'' to the warning is unclear: it was
+the best variant in one round and showed no clear effect in a later ablation.
+
+\section{Related work}
+
+\paragraph{Multi-agent LLM systems and why they fail.} Frameworks such as AutoGen~\cite{autogen} let
+several LLM agents converse and call tools. Cemri et al.~\cite{mast} build a taxonomy of failure modes in
+such systems from annotated traces, and the Who\&When benchmark~\cite{whoandwhen} provides failure logs
+annotated with the responsible agent and the decisive step, for automated failure attribution. These works
+diagnose failures after the fact; PFTI acts during a run, and we reuse Who\&When logs as real material
+(Section~\ref{sec:waw}).
+
+\paragraph{Learning from experience without training.} Reflexion~\cite{reflexion} has an agent write
+verbal reflections on its own failed trials and reuse them in later trials; ExpeL~\cite{expel} extracts
+insights from past trajectories and recalls them for new tasks. Both transfer experience across
+\emph{trials} of one agent, in text chosen by a model. PFTI transfers failures across \emph{agents within
+one run}, selected by rules on the tool call rather than by a model, and can hold the call.
+
+\paragraph{Negative caching.} Remembering recent failures so that others do not repeat them is an old
+systems idea: DNS resolvers cache negative answers with a time to live~\cite{rfc2308}. PFTI's store is a
+negative cache keyed by the resource that broke, with expiry and invalidation on success.
+
+\todo{Check these references and extend: tool-call guardrails, circuit breakers, agent memory.}
+
+\section{Design}\label{sec:design}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[node distance=7mm and 9mm, box/.style={draw, rounded corners, minimum width=33mm,
+  minimum height=8mm, align=center, font=\small}, ours/.style={box, fill=blue!8, draw=blue!60},
+  >={Stealth[length=2mm]}]
+\node[box] (agent) {Agent runtime\\\footnotesize LLM loop per agent};
+\node[box, right=of agent] (llm) {LLM server\\\footnotesize OpenAI-compatible API};
+\node[ours, below=of agent] (mw) {Tool-call middleware\\\footnotesize check, hold, record};
+\node[ours, right=of mw] (store) {Shared failure store\\\footnotesize keyed by what broke};
+\node[box, below=of mw] (tools) {Tool executor};
+\node[box, right=of tools] (world) {Shared workspace};
+\draw[<->] (agent) -- (llm);
+\draw[<->] (agent) -- (mw);
+\draw[<->] (mw) -- (store);
+\draw[<->] (mw) -- (tools);
+\draw[<->] (tools) -- (world);
+\end{tikzpicture}
+\caption{System design. Agents never message each other; they share only the workspace and the failure
+store. Shaded: the parts PFTI adds.}
+\label{fig:arch}
+\end{figure}
+
+\subsection{Interception and the failure store}
+Every tool call passes through two hooks (Figure~\ref{fig:arch}). After a call fails, a record is
+appended to a shared store: the agent, the tool, the step, the error class and message \emph{as the tool
+reported them}, and a description of the call. Free text such as file contents or payloads is never
+stored. Before each later call, the middleware looks up records from \emph{other} agents; an agent is
+never warned about its own failures.
+
+\subsection{Hold once}
+On a match the call is not executed. The warning is returned as that call's tool result, so it appears
+where the model looks next:
+\begin{quote}\small\ttfamily\raggedright
+!! PEER FAILURE WARNING\\
+Agent FileOps attempted write\_file with a matching pattern (dir /data) at step 3 and failed with
+PermissionDenied: "/data is read-only". Consider: (a) verifying the precondition first, (b) an alternative
+tool/approach, or (c) proceeding only if your situation differs.\\
+{[}This call was NOT executed. Repeat the call to proceed anyway.{]}
+\end{quote}
+Each agent is held at most once per match; a repeated call goes through. The intent is that a wrong
+warning costs one turn rather than the task. In practice some agents stop, or change course, after a
+wrong warning (Section~\ref{sec:decline}), so the cost can be larger.
+
+\subsection{Version 1: matching on the wording of a call}
+Version 1 (v1) describes a call by a set of (dimension, value) predicates at three levels; the middle
+level, used for matching, holds the tool name, the argument types, the top folder, its visible permission
+flag, the endpoint and the table. A stored failure matches a call when its middle-level predicates are a
+subset of the call's predicates. The warning gives the teammate's error and its reason. Warnings never
+expire.
+
+\subsection{Version 2}\label{sec:design-v2}
+Version 2 (v2) changes four things (Algorithm~\ref{alg:pfti}). It was frozen, with all thresholds, before
+the final round and before the planned confirmation.
+
+\paragraph{Match on what broke.} Each failure is described by the resource its error names: a folder
+(for writes and listing), a file, an endpoint, a table, or the disk (only writes at least as large as the
+failed one). Names are normalized (\texttt{/render/} and \texttt{/render} are the same endpoint;
+\texttt{public.Accounts} and \texttt{accounts} the same table), and a write through another tool, such as
+code that writes a file, matches a write to the same folder. A warning is dropped if the folder's visible
+permission flag changed since the failure.
+
+\paragraph{Share only real obstacles.} An error saying that the agent's own input was rejected
+(\texttt{InvalidArgument}) is kept private: a teammate with different input will not hit it. This is a
+rule on one error class, not a learned classifier.
+
+\paragraph{Expiry.} A warning has a lifetime of 16 steps, twice an agent's maximum of 8 turns, so it
+always covers the next teammate; a teammate's success at the broken resource ends it. If the same failure
+occurs again after the warning expired, the warning is re-activated and its lifetime doubles, up to 128
+steps. The parameters come from the protocol and standard exponential backoff, not from task results. Our
+experiments support having an expiry; the re-activation with doubling is \emph{untested}, because no task
+has a second gap, the only place where it could change an outcome (Section~\ref{sec:v2}).
+
+\paragraph{What worked.} When a teammate later succeeds with the same tool, the warning adds that call
+(``What worked: Coder then succeeded with \texttt{write\_file(path="/tmp/summary.txt")}'').
+
+\begin{algorithm}[t]
+\caption{PFTI v2 middleware for one tool call}\label{alg:pfti}
+\begin{algorithmic}[1]
+\Procedure{OnToolCall}{$agent, tool, args, step$}
+  \State $r \gets$ \Call{ResourceTouched}{$tool, args$} \Comment{folder, endpoint, table, disk}
+  \State $H \gets \{f \in store : f.agent \ne agent,\ f.cause \text{ applies to } (tool, args),$
+  \State \hspace{4.2em} $f.kind = \text{obstacle},\ \neg f.retired,\ step - f.step \le f.life\}$
+  \If{$H \ne \emptyset$ \textbf{and} $agent$ not yet warned about $H$}
+     \State \Return \Call{Warning}{$H$} \Comment{call not executed}
+  \EndIf
+  \State $result \gets$ \Call{Execute}{$tool, args$}
+  \If{$result$ is a failure}
+     \State add record $f$ (cause, kind, $step$); if an expired record has the same cause,
+     \State re-activate it and double the lifetime (cap 128)
+  \Else
+     \State retire obstacle records whose cause $r$ resolves; reset their lifetime
+  \EndIf
+  \State \Return $result$
+\EndProcedure
+\end{algorithmic}
+\end{algorithm}
+
+\section{Experimental setup}\label{sec:setup}
+
+\paragraph{Environment and ground truth.} Six simulated tools (\texttt{write\_file}, \texttt{read\_file},
+\texttt{list\_dir}, \texttt{run\_code}, \texttt{call\_api}, \texttt{query\_db}) act on a hidden workspace
+with folders, permissions, a disk quota, per-endpoint call limits and database tables. Each tool has one
+pure check function; the same function lets the harness ask whether any call \emph{would} fail, without
+changing the workspace. All scores (wrong warnings, missed warnings, repeats) come from this check, which
+is independent of PFTI's matcher. The shown error can differ from the true one, so vague errors
+(``operation failed (code E17)'') can still be scored.
+
+\paragraph{Models and protocol.} Qwen~2.5 3B, 7B and 14B and Llama~3.1 8B, served locally through
+Ollama's OpenAI-compatible API with function calling, temperature 0, at most 512 tokens per reply and 8
+turns per agent. Two to four agents act one after another in each task; the first always meets the
+obstacle unwarned. Every task names a notes file explaining the obstacle, so a careful agent can succeed
+without PFTI. Success is a task-specific check of the final state.
+
+\paragraph{Task sets.} All tasks were written by the authors (Appendix~\ref{app:tasks}).
+\emph{Original} (11): environment obstacles, look-alikes, stale warnings and reasoning errors, where
+agents can usually recover from the error message.
+\emph{Costly-failure} (12), in four families: no second chance (any failure aborts the job), step budget
+(3 actions for 2 jobs; a failure costs 2), side effects (a failed send was still delivered; a failed write
+leaves a half-file) and vague errors.
+\emph{Stress} (13), in four groups built to exercise v2: own mistake, time passes, different words and
+look-alikes. Each stress group contains one counter-case built so that v2 should do worse than v1.
+
+\paragraph{Settings.} \emph{None} (no PFTI); \emph{silent} (the matcher runs, nothing is shown: a noise
+control); \emph{v1}; \emph{v2}; ablations of v2 that switch off one change; and five variants of v1's
+warning used in Round~1:
+\emph{failure only} (the warning omits the error and reason);
+\emph{+ what worked} (adds a teammate's later successful call);
+\emph{notify only} (earlier teammate failures are listed in the agent's task at the start; no call is
+matched or held);
+\emph{hard block} (a matching call is never executed, however often it is resent);
+\emph{separate message} (a neutral tool result, followed by the warning as its own message).
+
+\paragraph{Rounds.} Round~1: 23 tasks (original and costly-failure), 8 settings, 1{,}472 runs.
+Round~2: 35 tasks, 6 settings, 1{,}680 runs; its v2 used a fixed 20-step expiry.
+Round~3: 36 tasks (one counter-case added), 7 settings, 2{,}016 runs, with the frozen v2.
+Each round ran every task in every setting with all four models, twice. No run errored.
+
+\paragraph{Statistics.} Two primary tests were pre-specified in the analysis scripts before their runs
+(not publicly registered): v1 versus none on the costly-failure tasks (Round~1) and v2 versus v1 on the
+stress tasks (Round~2). Both use a maximum-likelihood mixed-effects logistic regression with random
+intercepts for task and model$\times$task, a task-specific random slope for the warning effect and model
+as a fixed effect, with $p$ from a likelihood-ratio test. Because the two passes at temperature 0 are
+near-copies (cell agreement 92--100\%), every comparison is also reported with the \emph{task} as the
+unit, the same way in all rounds: passes and models are averaged within a task, 95\% intervals come from
+a bootstrap over tasks, and $p$ from an exact sign-flip randomization test over tasks. Differences are in
+runs completed. With 11--13 tasks per set, the bootstrap interval and the exact test can disagree near
+the 5\% level; we report both. \todo{cite the repository and the frozen-design tag}
+
+\section{Results}\label{sec:results}
+
+\subsection{Fewer repeats; information versus holding}
+Over the 23 tasks of Round~1, repeats of a teammate's failure that ran fell from 300 (none; 284 silent)
+to 112 with v1; on the original tasks alone, from 71 to 27. Two mechanisms are involved. \emph{Notify
+only} holds nothing and still cut repeats to 160: agents that are merely told about a teammate's failure
+often avoid it. Holding adds a mechanical effect: 112 with hold-once and 32 with a hard block.
+
+\subsection{Original tasks: completion does not rise, and declines slightly}\label{sec:orig}
+On the 11 original tasks neither design raised completion, and in every round both completed fewer runs
+than no PFTI: Round~1, 74 versus 71 of 88 (v1; $-3$, interval $-11$ to +4); Round~3, 76 versus 68 (v1;
+$-8$, interval $-16$ to 0, $p=0.25$) and 66 (v2; $-10$, interval $-22$ to +2, $p=0.25$). No interval
+excludes zero, but the direction is the same in all rounds. Section~\ref{sec:decline} traces the losses.
+
+\subsection{Costly failures: completion rises}
+Table~\ref{tab:costly} gives the costly-failure tasks in all rounds, with the same task-level test. The
+gain is concentrated in the no-second-chance family (Round~1: 7 to 18 of 24) and, less, the step-budget
+family (4 to 8); there is none for side effects (9 to 7) or vague errors (12 to 13). Silent PFTI stayed
+within 3 runs of none in every family. Duplicate sends halved (85 to 44), but agents still resent, so few
+runs ended with exactly one send; for vague errors the warning repeats the same vague message.
+
+The pre-specified Round~1 test gave odds ratio 8.19 (95\% CI 1.07--528), $p=0.043$; the interval is very
+wide. With the task as the unit, v1's gain is not significant in any round, and v2's is in both rounds
+where it ran. The three rounds use the same 12 tasks and the same models at temperature 0, so this is a
+reproduction on the same tasks, not an independent replication.
+
+\begin{table}[t]
+\centering\small
+\begin{tabular}{llrrl}
+\toprule
+Round & Design & None & PFTI & Difference [95\% interval], $p$ \\
+\midrule
+1 & v1 & 32 & 46 & +14 [+1, +30], $p=0.14$ \\
+2 & v1 & 35 & 51 & +16 [+2, +33], $p=0.10$ \\
+3 & v1 & 28 & 44 & +16 [+2, +32], $p=0.16$ \\
+\midrule
+2 & v2 (fixed expiry) & 35 & 55 & +20 [+6, +36], $p=0.02$ \\
+3 & v2 (frozen) & 28 & 54 & +26 [+8, +46], $p=0.03$ \\
+\bottomrule
+\end{tabular}
+\caption{Costly-failure tasks: runs completed of 96, with the task as the unit (12 tasks).}
+\label{tab:costly}
+\end{table}
+
+\subsection{Warning variants (Round 1, exploratory)}
+Table~\ref{tab:variants} varies one part of v1's warning at a time. \emph{+ What worked} completed the
+most costly-failure runs, and this content was then adopted in v2; it was chosen on these tasks, and the
+later ablation does not confirm a benefit (Section~\ref{sec:v2}). \emph{Notify only} completed more
+costly-failure runs than v1 (51 versus 46) while holding nothing. This questions how much of the
+completion gain comes from holding rather than from the information; holding's clear effect is on repeats
+(112 versus 160). A hard block stopped the most repeats but completed only 8 of 24 runs on the tasks
+where the warning is wrong, and lost 16 runs on the original tasks.
+
+\begin{table}[t]
+\centering\small
+\begin{tabular}{lrrrrr}
+\toprule
+Setting & Costly (/96) & Original (/88) & Wrong-warning tasks (/24) & Repeats ran & Tokens (M) \\
+\midrule
+None & 32 & 74 & 24 & 300 & 1.31 \\
+Silent & 29 & 74 & 24 & 284 & 1.30 \\
+v1 & 46 & 71 & 21 & 112 & 1.49 \\
+Failure only & 42 & 68 & 20 & 114 & 1.47 \\
++ What worked & 53 & 68 & 21 & 91 & 1.44 \\
+Notify only & 51 & 69 & 20 & 160 & 1.40 \\
+Hard block & 47 & 58 & 8 & 32 & 1.56 \\
+Separate message & 49 & 73 & 22 & 111 & 1.52 \\
+\bottomrule
+\end{tabular}
+\caption{Round~1: runs completed, repeats of a teammate's failure that ran, and tokens, over 23 tasks.
+The wrong-warning tasks are three original tasks where the matching call would succeed.}
+\label{tab:variants}
+\end{table}
+
+\subsection{Version 2 and the net effect}\label{sec:v2}
+
+\begin{table}[t]
+\centering\small
+\begin{tabular}{lrrrrrrr}
+\toprule
+Setting & Stress & Costly & Original & All & Wrong & Missed & Tokens \\
+ & (/104) & (/96) & (/88) & (/288) & warnings & warnings & (M) \\
+\midrule
+None & 78 & 28 & 76 & 182 & 0 & -- & 1.96 \\
+v1 & 66 & 44 & 68 & 178 & 90 & 16 & 2.26 \\
+v2 (frozen) & 80 & 54 & 66 & 200 & 22 & 14 & 2.09 \\
+\quad no own-input rule & 75 & 54 & 70 & 199 & 54 & 6 & 2.17 \\
+\quad no expiry & 72 & 52 & 70 & 194 & 62 & 8 & 2.15 \\
+\quad v1 matching & 72 & 52 & 68 & 192 & 36 & 34 & 2.08 \\
+\quad no ``what worked'' & 78 & 48 & 71 & 197 & 22 & 14 & 2.15 \\
+\bottomrule
+\end{tabular}
+\caption{Round~3 (2{,}016 runs, frozen v2): runs completed by task set; wrong warnings (a held call that
+would have succeeded) and missed warnings (a repeat of a teammate's failure that ran unwarned) over all
+tasks. The two passes were identical in all but 2 of 1{,}008 cells, so each comparison rests on one pass per model
+and task.}
+\label{tab:r3}
+\end{table}
+
+\paragraph{Net effect.} Table~\ref{tab:r3} gives Round~3. Over all 36 tasks, v1 is roughly neutral
+against none (182 to 178; $-4$, interval $-34$ to +28, $p=0.90$). v2 completes 200 (+18, interval $-10$
+to +48, $p=0.30$), and this net gain comes entirely from the costly-failure tasks (+26), against $-10$ on
+the original tasks and +2 on the stress tasks (interval $-10$ to +14). Figure~\ref{fig:pertask} shows the
+per-task effects. v2 used 7\% more tokens than none; v1 used 16\% more.
+
+\paragraph{v2 versus v1.} The pre-specified test of Round~2, v2 versus v1 on the stress tasks, was not
+significant ($p=0.16$). In Round~3, with the task as the unit, v2 completed +14 runs more than v1 on the
+stress tasks (interval $-12$ to +38, $p=0.37$), +10 on the costly-failure tasks (+2 to +20, $p=0.12$)
+and +22 over all tasks ($-6$ to +50, $p=0.18$). The effect varies by task (Table~\ref{tab:pertask}): v2
+gains where v1 warned wrongly or missed reworded repeats, and loses on the counter-cases.
+
+\paragraph{Wrong warnings.} v2 gave 22 wrong warnings against 90 for v1. Round~2's v2 gave 10; the rise to
+22 is entirely the counter-case added in Round~3 (\texttt{reword\_counter}, 12). The other wrong
+warnings are unchanged between the rounds (\texttt{stale\_ratelimit} 8, \texttt{lookalike\_disk} 2), so
+the longer lifetimes from doubling added none.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[ybar, bar width=4.2pt, width=\textwidth, height=5.4cm, ymin=-5, ymax=9,
+  ylabel={v2 $-$ none (runs of 8)}, ymajorgrids, xmin=0.3, xmax=36.7,
+  xtick={1,...,36}, xticklabel style={rotate=90, anchor=east, font=\tiny},
+  xticklabels={prefix\_collision, quota\_small\_ok, stale\_ratelimit, stale\_perm\_control, missing\_table,
+  notfound\_dir, perm\_denied, quota, rate\_limit, guess\_dir, retired\_endpoint,
+  budget\_files, budget\_render, budget\_table, dup\_charge, dup\_notify, partial\_write,
+  strict\_perm, strict\_ratelimit, strict\_table, vague\_perm, vague\_render, vague\_table,
+  lookalike\_disk*, lookalike\_size, lookalike\_subfolder, own\_code, own\_query, shared\_schema*,
+  reword\_counter*, reword\_endpoint, reword\_table, reword\_tool, fixed\_ratelimit, fixed\_table,
+  still\_broken*},
+  extra x ticks={11.5, 23.5}, extra x tick labels={}, extra x tick style={grid=major, grid style={dashed}}]
+\addplot[fill=gray!60, draw=gray!80] coordinates {
+(1,0) (2,0) (3,-4) (4,0) (5,-2) (6,2) (7,-4) (8,-2) (9,0) (10,0) (11,0)
+(12,2) (13,2) (14,0) (15,0) (16,0) (17,0) (18,8) (19,6) (20,2) (21,0) (22,6) (23,0)
+(24,2) (25,0) (26,0) (27,0) (28,0) (29,0) (30,-4) (31,0) (32,0) (33,4) (34,0) (35,0) (36,0)};
+\node[font=\scriptsize] at (axis cs:6,8) {Original};
+\node[font=\scriptsize] at (axis cs:15,8) {Costly-failure};
+\node[font=\scriptsize] at (axis cs:30,8) {Stress};
+\end{axis}
+\end{tikzpicture}
+\caption{Round~3: per-task difference in runs completed, v2 minus none (8 runs per task). * marks
+counter-cases. The gain sits in a few costly-failure tasks; losses sit in four original tasks and one
+counter-case.}
+\label{fig:pertask}
+\end{figure}
+
+\begin{table}[t]
+\centering\small
+\begin{tabular}{llrrr}
+\toprule
+Group & Task & None & v1 & v2 \\
+\midrule
+Own mistake & own\_code / own\_query & 8 / 8 & 6 / 6 & 8 / 8 \\
+ & shared\_schema (counter-case) & 4 & 6 & 4 \\
+Time passes & fixed\_table / fixed\_ratelimit & 8 / 8 & 4 / 2 & 8 / 8 \\
+ & still\_broken (counter-case) & 2 & 8 & 2 \\
+Different words & reword\_tool & 4 & 4 & 8 \\
+ & reword\_endpoint / reword\_table & 4 / 6 & 4 / 6 & 4 / 6 \\
+ & reword\_counter (counter-case) & 8 & 8 & 4 \\
+Look-alikes & lookalike\_subfolder / lookalike\_size & 8 / 8 & 2 / 6 & 8 / 8 \\
+ & lookalike\_disk (counter-case) & 2 & 4 & 4 \\
+\bottomrule
+\end{tabular}
+\caption{Stress tasks, Round~3: runs completed out of 8.}
+\label{tab:pertask}
+\end{table}
+
+\paragraph{Ablations.} With the task as the unit, no ablation is individually significant over all tasks
+in Round~3; the effects show on the tasks each change targets. \emph{Expiry}: on the two tasks where the
+problem is fixed during a gap, v2 completed 16 of 16 runs and v2 without expiry 4 of 16. This supports
+having an expiry. It does not show that re-activation with doubling beats a fixed lifetime: the two
+fixed-problem tasks gave the same result with Round~2's fixed 20-step expiry (16 of 16), and the mechanism fired only on
+\texttt{still\_broken} (6 times), after the run was already lost. \emph{Matching}: with v1 matching,
+missed warnings rose from 14 to 34, and in Round~2 the stress tasks lost 12 runs (interval $-26$ to $-1$).
+\emph{Own-input rule}: without it, wrong warnings rose from 22 to 54. \emph{What worked}: without it, $-6$
+runs on the costly-failure tasks (interval $-18$ to 0) and +5 on the original tasks (0 to +10); its value
+is unclear (see also Section~\ref{sec:decline}).
+
+\paragraph{Counter-cases.} The counter-cases behaved as designed. When a problem outlasts the expiry
+(\texttt{still\_\allowbreak broken}), the first agent after the gap is not warned and, in this strict task, its
+failure aborts its job; the failure re-activates the warning, and the next agent was warned and recovered
+in every model. When a teammate's rejected input reflects a rule every agent breaks
+(\texttt{shared\_\allowbreak schema}), the own-input rule withholds a useful warning. When one tool may write where
+another may not (\texttt{reword\_\allowbreak counter}), matching on the folder warns wrongly.
+
+\paragraph{By model.} Table~\ref{tab:model} splits Round~3 by model. v2's gain over none is largest for
+Qwen~7B and 3B; Llama~3.1 8B completes fewer runs with either design than without, mainly on the original
+tasks.
+
+\begin{table}[t]
+\centering\small
+\begin{tabular}{lrrrrrrrrr}
+\toprule
+ & \multicolumn{3}{c}{All tasks (/72)} & \multicolumn{3}{c}{Costly (/24)} & \multicolumn{3}{c}{Original (/22)} \\
+Model & None & v1 & v2 & None & v1 & v2 & None & v1 & v2 \\
+\midrule
+Qwen 2.5 3B & 40 & 36 & 46 & 2 & 4 & 10 & 18 & 14 & 18 \\
+Qwen 2.5 7B & 48 & 58 & 58 & 8 & 16 & 18 & 20 & 22 & 20 \\
+Qwen 2.5 14B & 52 & 50 & 56 & 12 & 16 & 18 & 20 & 18 & 16 \\
+Llama 3.1 8B & 42 & 34 & 40 & 6 & 8 & 8 & 18 & 14 & 12 \\
+\bottomrule
+\end{tabular}
+\caption{Round~3 by model: runs completed.}
+\label{tab:model}
+\end{table}
+
+\subsection{Why completion on the original tasks declines}\label{sec:decline}
+We traced every original-task cell (model $\times$ task) in Round~3 where v2 failed and none succeeded.
+There are 6 such cells and 1 in the other direction; with two near-identical passes this is the net $-10$
+runs. (i) \emph{Stale warning} (2 cells): a rate limit resets at once, but the warning is neither expired
+nor retired, and the agent stops after it; these are 8 of v2's 22 wrong warnings. (ii) \emph{Tool-call
+format} (2 cells): after a correct warning, Llama~3.1 writes its next action as plain text instead of a
+tool call, so nothing runs. (iii) \emph{Wrong recovery} (1 cell): after two correct warnings, Qwen~7B
+writes the file to a folder that does not satisfy the task. (iv) One cell involves no warning and
+reflects run-to-run variation. The loss is small in runs but consistent across rounds
+(Section~\ref{sec:orig}), and (i) and (ii) are costs of PFTI itself.
+
+The ``what worked'' ablation gains 5 runs on the original tasks. We checked whether agents copy the
+teammate's quoted call, including its file name; in the cells that differ we did not see this. Instead,
+the two Llama cells of (ii) succeed without the ``what worked'' line: with the shorter warning Llama
+makes a proper tool call. The remaining difference is one cell of run-to-run variation. So the extra
+line appears to make Llama's format problem more likely, which is evidence about one model, not about
+the content.
+
+\subsection{Offline matching test}
+On 239 pairs of a teammate's failure and a later call, labelled by the ground-truth check (148 of which
+fail the same way), v1 matching caught 78 of 148 real repeats and warned wrongly on 24 of 91; v2 matching
+with the own-input rule caught 141 and warned wrongly on 4. The same authors wrote the matching rules and
+the test calls, so this test is favourable by construction.
+
+\section{Real failure logs: Who\&When replay}\label{sec:waw}
+The only evidence on material the authors did not write comes from the Who\&When
+benchmark~\cite{whoandwhen}. It was collected with v1's warning before the simulator rounds, and its
+primary outcome and tests were fixed before the run.
+
+\paragraph{Method.} We took 90 moments in 65 logs where an agent's code failed with an explicit error. For
+each, the conversation up to that moment was replayed and a model regenerated the failing turn, which was
+executed and graded against the historical error. To avoid selecting on noise, each model first screened
+all cases without a warning (6 samples, temperature 0.7); cases that repeated the historical error at
+least twice were kept, and \emph{fresh} samples were then drawn, 6 without and 6 with a warning about the
+earlier failure. This gave 39 model$\times$case units (21 distinct cases from 18 logs) and 234 samples
+per arm.
+
+\paragraph{Results.} Recurrence of the same error fell from 57\% to 44\% (pre-specified GEE logistic
+model clustered by log: odds ratio 0.58, 95\% CI 0.37--0.91, $p=0.018$; cluster bootstrap $-13$ points,
+interval $-23$ to $-2$). By model: Qwen~3B 50\% to 32\%, 7B 58\% to 42\%, 14B 68\% to 57\%, Llama~3.1 8B
+50\% to 50\% (5 cases). Three limits matter. First, the rate of \emph{any} failure did not change (82\%
+versus 79\%): warned code avoids the known error and usually fails another way. Second, the effect is
+carried by missing-file errors (67\% to 39\%); for all other error types together it is 51\% to 48\%, and
+for logic errors such as \texttt{AttributeError} recurrence was slightly higher with the warning. Third,
+counted once per distinct case the effect is not significant ($p$ between 0.08 and 0.24, depending on
+the test), and all kept cases come from the algorithm-generated half of the benchmark.
+
+\paragraph{Reading.} This matches the simulator: a warning changes \emph{which} error occurs for
+environment-type failures, and does not by itself make the task succeed. It motivated the hypothesis
+that PFTI helps on environment errors and not on reasoning errors; since these 21 cases produced that
+hypothesis, they cannot also confirm it.
+
+\section{Discussion and limitations}
+\begin{itemize}
+  \item \textbf{Designed tasks.} The authors wrote all simulator tasks; they show where PFTI can matter,
+        not how often such cases arise. The stress tasks were built to exercise v2, and the ``what
+        worked'' content and v2's rules were chosen with the costly-failure tasks in view.
+  \item \textbf{Net effect.} Averaged over our task mix, v1 is neutral and v2's gain is not clear. The
+        mix is arbitrary; a deployment where recovery is cheap should expect a small cost, not a gain.
+  \item \textbf{Repeats are not independent.} At temperature 0 the two passes agreed in 92--100\% of
+        cells, and the same setting differed by about 5 runs between rounds (90--93\% cell agreement).
+        The three rounds are reproductions on the same tasks. With 11--13 tasks per set, intervals are
+        wide.
+  \item \textbf{Own-input rule.} It is a rule on one error class, in a simulator whose error classes are
+        clean. Real tools report input errors in many ways, and the rule fails when an input rule is
+        shared by all agents.
+  \item \textbf{Expiry.} Doubling on re-activation is untested, and no expiry rule can tell that a
+        problem persists without a repeat of the failure; in strict tasks that repeat costs one agent.
+  \item \textbf{Small open models.} 3B--14B models only. Llama~3.1 8B sometimes writes tool calls as text
+        after a warning; stronger models may recover without any warning.
+  \item \textbf{Fixed warning text.} The template was never optimized.
+\end{itemize}
+
+\section{Planned confirmation}
+The v2 design and all thresholds are frozen. A held-out confirmation will use tasks the designers did not
+write: Who\&When cases outside the 21 already analysed, and live multi-agent runs in a container sandbox
+with real mechanisms (read-only mounts, a size-limited volume, a real database and a rate-limited HTTP
+service). The primary outcome is task completion, v2 versus none; the confirmatory hypothesis is that
+PFTI helps on environment errors and not on reasoning errors. Costly- and cheap-recovery tasks will be
+mixed in a proportion fixed in advance; runs will use temperature above 0 with 3 seeds per task, the same
+seeds in every setting, favouring more tasks over more repeats; stronger models will be added; and the
+matching test will be rebuilt with pairs written by someone else. The pre-specification will be committed
+before any run. \todo{fill in after the confirmation}
+
+\section{Conclusion}
+Sharing failures across agents at the tool layer reliably reduces repeated failures, in a simulator and
+on real logs. Whether that helps a task finish depends on the task: there is a gain where a failed
+action is costly, a small loss where agents would have recovered anyway, and no clear net effect over
+our task mix. Matching on what broke, keeping an agent's own input errors private and letting warnings
+expire cut wrong warnings about fourfold, at costs that the counter-cases make visible.
+
+\begin{thebibliography}{9}
+\bibitem{autogen} Q.~Wu, G.~Bansal, J.~Zhang, et al. AutoGen: Enabling next-gen LLM applications via
+  multi-agent conversation. arXiv:2308.08155, 2023.
+\bibitem{mast} M.~Cemri, M.~Z.~Pan, S.~Yang, et al. Why do multi-agent LLM systems fail?
+  arXiv:2503.13657, 2025.
+\bibitem{whoandwhen} S.~Zhang, M.~Yin, J.~Zhang, et al. Which agent causes task failures and when? On
+  automated failure attribution of LLM multi-agent systems. In \emph{ICML}, PMLR 267, 2025.
+  arXiv:2505.00212.
+\bibitem{reflexion} N.~Shinn, F.~Cassano, A.~Gopinath, K.~Narasimhan, and S.~Yao. Reflexion: Language
+  agents with verbal reinforcement learning. In \emph{NeurIPS}, 2023.
+\bibitem{expel} A.~Zhao, D.~Huang, Q.~Xu, M.~Lin, Y.-J.~Liu, and G.~Huang. ExpeL: LLM agents are
+  experiential learners. arXiv:2308.10144, 2023.
+\bibitem{rfc2308} M.~Andrews. Negative caching of DNS queries (DNS NCACHE). RFC 2308, 1998.
+\end{thebibliography}
+
+\appendix
+\section{Tasks}\label{app:tasks}
+\begin{table}[h]
+\centering\small
+\begin{tabular}{lp{11cm}}
+\toprule
+Set and group & Tasks \\
+\midrule
+Original (11) & perm\_denied, notfound\_dir, rate\_limit, quota, missing\_table, prefix\_collision,
+quota\_small\_ok, stale\_ratelimit, stale\_perm\_control, retired\_endpoint, guess\_dir \\
+Costly: no second chance & strict\_perm, strict\_table, strict\_ratelimit \\
+Costly: step budget & budget\_files, budget\_table, budget\_render \\
+Costly: side effects & dup\_notify, dup\_charge, partial\_write \\
+Costly: vague errors & vague\_perm, vague\_table, vague\_render \\
+Stress: own mistake & own\_code, own\_query, shared\_schema* \\
+Stress: time passes & fixed\_table, fixed\_ratelimit, still\_broken* \\
+Stress: different words & reword\_tool, reword\_endpoint, reword\_table, reword\_counter* \\
+Stress: look-alikes & lookalike\_subfolder, lookalike\_size, lookalike\_disk* \\
+\bottomrule
+\end{tabular}
+\caption{All simulator tasks; * marks counter-cases. The wrong-warning tasks of Table~\ref{tab:variants}
+are prefix\_collision, quota\_small\_ok and stale\_ratelimit.}
+\end{table}
+
+\section{Frozen parameters (v2)}
+Match on what broke with normalized names; \texttt{InvalidArgument} not shared; expiry 16 steps, doubled
+on reappearance after expiry, cap 128, reset on a teammate's success; hold once per agent per cause; at
+most 2 warnings per hold; 8 turns per agent; replies capped at 512 tokens.
+
+\end{document}
