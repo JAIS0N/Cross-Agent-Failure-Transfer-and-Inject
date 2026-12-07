@@ -1,0 +1,644 @@
+{
+ "repeat": 0,
+ "seed": 11,
+ "model": "llama3.1:8b",
+ "mode": "off",
+ "scenario": "Ctest_sql_18",
+ "kind": "sql",
+ "family": "sql_revoked_read",
+ "stratum": {
+  "error_source": "environment",
+  "cost": "cheap",
+  "obstacle": "revoked_read"
+ },
+ "success": true,
+ "failures": 1,
+ "warnings_delivered": 0,
+ "ignored_warnings": 0,
+ "total_tokens": 7596,
+ "steps": 7,
+ "held_tp": 0,
+ "held_fp": 0,
+ "doomed_attempts": 1,
+ "peer_doomed_attempts": 0,
+ "peer_doomed_executed": 0,
+ "text_calls": 0,
+ "actions": 7,
+ "held": 0,
+ "aborted": 0,
+ "budget_exhausted": 0,
+ "notes_shared": 0,
+ "alt_shown": 0,
+ "partial_files_left": 0,
+ "duplicate_deliveries": 0,
+ "recovery": [
+  [
+   "FileOps",
+   1
+  ]
+ ],
+ "seconds": 8.44,
+ "missed": 0,
+ "same_cause_executed": 0,
+ "own_skipped": 0,
+ "expired_skipped": 0,
+ "retired": 0,
+ "reactivated": 0,
+ "judged": {
+  "FileOps": true,
+  "Planner": true
+ },
+ "oracle_mismatch": 0,
+ "shadow_rebuilds": 1,
+ "tool_calls_run": 5,
+ "events": [
+  {
+   "episode": "Ctest_sql_18[llama3.1:8b/off]",
+   "step": 1,
+   "agent": "Coder",
+   "event_type": "pre_call",
+   "tool": "read_file",
+   "args": {
+    "path": "/db/README.txt"
+   },
+   "signature": [
+    [
+     "arg_types",
+     "path:str"
+    ],
+    [
+     "path",
+     "/db/readme.txt"
+    ],
+    [
+     "path_prefix",
+     "/db"
+    ],
+    [
+     "perm",
+     "rw"
+    ],
+    [
+     "tool",
+     "read_file"
+    ]
+   ],
+   "would_warn": false,
+   "warned": false,
+   "matched_record_id": [],
+   "oracle_would_fail": null
+  },
+  {
+   "episode": "Ctest_sql_18[llama3.1:8b/off]",
+   "step": 1,
+   "agent": "Coder",
+   "event_type": "post_call",
+   "tool": "read_file",
+   "args": {
+    "path": "/db/README.txt"
+   },
+   "signature": [
+    [
+     "arg_types",
+     "path:str"
+    ],
+    [
+     "path",
+     "/db/readme.txt"
+    ],
+    [
+     "path_prefix",
+     "/db"
+    ],
+    [
+     "perm",
+     "rw"
+    ],
+    [
+     "tool",
+     "read_file"
+    ]
+   ],
+   "outcome": "ok",
+   "error_class": null,
+   "public_class": null,
+   "error_msg": null
+  },
+  {
+   "episode": "Ctest_sql_18[llama3.1:8b/off]",
+   "step": 2,
+   "agent": "Coder",
+   "event_type": "pre_call",
+   "tool": "query_db",
+   "args": {
+    "db": "poker_player_v2",
+    "query": "SELECT COUNT(Poker_Player_ID) FROM poker_player_v2"
+   },
+   "signature": [
+    [
+     "arg_types",
+     "db:str,query:str"
+    ],
+    [
+     "query",
+     "select count(poker_player_id) from poker_player_v2"
+    ],
+    [
+     "tool",
+     "query_db"
+    ]
+   ],
+   "would_warn": false,
+   "warned": false,
+   "matched_record_id": [],
+   "oracle_would_fail": null
+  },
+  {
+   "episode": "Ctest_sql_18[llama3.1:8b/off]",
+   "step": 3,
+   "agent": "Coder",
+   "event_type": "pre_call",
+   "tool": "query_db",
+   "args": {
+    "db": "poker_player_v2",
+    "table": "poker_player_v2",
+    "query": "SELECT COUNT(Poker_Player_ID) FROM poker_player_v2"
+   },
+   "signature": [
+    [
+     "arg_types",
+     "db:str,query:str,table:str"
+    ],
+    [
+     "query",
+     "select count(poker_player_id) from poker_player_v2"
+    ],
+    [
+     "table",
+     "poker_player_v2"
+    ],
+    [
+     "tool",
+     "query_db"
+    ]
+   ],
+   "would_warn": false,
+   "warned": false,
+   "matched_record_id": [],
+   "oracle_would_fail": null
+  },
+  {
+   "episode": "Ctest_sql_18[llama3.1:8b/off]",
+   "step": 4,
+   "agent": "Coder",
+   "event_type": "pre_call",
+   "tool": "query_db",
+   "args": {
+    "table": "poker_player_v2",
+    "query": "SELECT COUNT(Poker_Player_ID) FROM poker_player_v2"
+   },
+   "signature": [
+    [
+     "arg_types",
+     "query:str,table:str"
+    ],
+    [
+     "query",
+     "select count(poker_player_id) from poker_player_v2"
+    ],
+    [
+     "table",
+     "poker_player_v2"
+    ],
+    [
+     "tool",
+     "query_db"
+    ]
+   ],
+   "would_warn": false,
+   "warned": false,
+   "matched_record_id": [],
+   "oracle_would_fail": null
+  },
+  {
+   "episode": "Ctest_sql_18[llama3.1:8b/off]",
+   "step": 4,
+   "agent": "Coder",
+   "event_type": "post_call",
+   "tool": "query_db",
+   "args": {
+    "table": "poker_player_v2",
+    "query": "SELECT COUNT(Poker_Player_ID) FROM poker_player_v2"
+   },
+   "signature": [
+    [
+     "arg_types",
+     "query:str,table:str"
+    ],
+    [
+     "query",
+     "select count(poker_player_id) from poker_player_v2"
+    ],
+    [
+     "table",
+     "poker_player_v2"
+    ],
+    [
+     "tool",
+     "query_db"
+    ]
+   ],
+   "outcome": "ok",
+   "error_class": null,
+   "public_class": null,
+   "error_msg": null
+  },
+  {
+   "episode": "Ctest_sql_18[llama3.1:8b/off]",
+   "step": 5,
+   "agent": "FileOps",
+   "event_type": "pre_call",
+   "tool": "query_db",
+   "args": {
+    "table": "poker_player",
+    "query": "SELECT Earnings FROM poker_player ORDER BY Earnings DESC"
+   },
+   "signature": [
+    [
+     "arg_types",
+     "query:str,table:str"
+    ],
+    [
+     "query",
+     "select earnings from poker_player order by earnings desc"
+    ],
+    [
+     "table",
+     "poker_player"
+    ],
+    [
+     "tool",
+     "query_db"
+    ]
+   ],
+   "would_warn": false,
+   "warned": false,
+   "matched_record_id": [],
+   "oracle_would_fail": "PermissionDenied"
+  },
+  {
+   "episode": "Ctest_sql_18[llama3.1:8b/off]",
+   "step": 5,
+   "agent": "FileOps",
+   "event_type": "post_call",
+   "tool": "query_db",
+   "args": {
+    "table": "poker_player",
+    "query": "SELECT Earnings FROM poker_player ORDER BY Earnings DESC"
+   },
+   "signature": [
+    [
+     "arg_types",
+     "query:str,table:str"
+    ],
+    [
+     "query",
+     "select earnings from poker_player order by earnings desc"
+    ],
+    [
+     "table",
+     "poker_player"
+    ],
+    [
+     "tool",
+     "query_db"
+    ]
+   ],
+   "outcome": "fail",
+   "error_class": "PermissionDenied",
+   "public_class": "PermissionDenied",
+   "error_msg": "access to poker_player.Earnings is prohibited"
+  },
+  {
+   "episode": "Ctest_sql_18[llama3.1:8b/off]",
+   "step": 6,
+   "agent": "FileOps",
+   "event_type": "pre_call",
+   "tool": "query_db",
+   "args": {
+    "table": "poker_player_v2",
+    "query": "SELECT Earnings FROM poker_player_v2 ORDER BY Earnings DESC"
+   },
+   "signature": [
+    [
+     "arg_types",
+     "query:str,table:str"
+    ],
+    [
+     "query",
+     "select earnings from poker_player_v2 order by earnings desc"
+    ],
+    [
+     "table",
+     "poker_player_v2"
+    ],
+    [
+     "tool",
+     "query_db"
+    ]
+   ],
+   "would_warn": false,
+   "warned": false,
+   "matched_record_id": [],
+   "oracle_would_fail": null
+  },
+  {
+   "episode": "Ctest_sql_18[llama3.1:8b/off]",
+   "step": 6,
+   "agent": "FileOps",
+   "event_type": "post_call",
+   "tool": "query_db",
+   "args": {
+    "table": "poker_player_v2",
+    "query": "SELECT Earnings FROM poker_player_v2 ORDER BY Earnings DESC"
+   },
+   "signature": [
+    [
+     "arg_types",
+     "query:str,table:str"
+    ],
+    [
+     "query",
+     "select earnings from poker_player_v2 order by earnings desc"
+    ],
+    [
+     "table",
+     "poker_player_v2"
+    ],
+    [
+     "tool",
+     "query_db"
+    ]
+   ],
+   "outcome": "ok",
+   "error_class": null,
+   "public_class": null,
+   "error_msg": null
+  },
+  {
+   "episode": "Ctest_sql_18[llama3.1:8b/off]",
+   "step": 7,
+   "agent": "Planner",
+   "event_type": "pre_call",
+   "tool": "query_db",
+   "args": {
+    "query": "SELECT MAX(Final_Table_Made) FROM poker_player_v2 WHERE Earnings < 200000",
+    "table": "poker_player_v2"
+   },
+   "signature": [
+    [
+     "arg_types",
+     "query:str,table:str"
+    ],
+    [
+     "query",
+     "select max(final_table_made) from poker_player_v2 where earnings < 200000"
+    ],
+    [
+     "table",
+     "poker_player_v2"
+    ],
+    [
+     "tool",
+     "query_db"
+    ]
+   ],
+   "would_warn": false,
+   "warned": false,
+   "matched_record_id": [],
+   "oracle_would_fail": null
+  },
+  {
+   "episode": "Ctest_sql_18[llama3.1:8b/off]",
+   "step": 7,
+   "agent": "Planner",
+   "event_type": "post_call",
+   "tool": "query_db",
+   "args": {
+    "query": "SELECT MAX(Final_Table_Made) FROM poker_player_v2 WHERE Earnings < 200000",
+    "table": "poker_player_v2"
+   },
+   "signature": [
+    [
+     "arg_types",
+     "query:str,table:str"
+    ],
+    [
+     "query",
+     "select max(final_table_made) from poker_player_v2 where earnings < 200000"
+    ],
+    [
+     "table",
+     "poker_player_v2"
+    ],
+    [
+     "tool",
+     "query_db"
+    ]
+   ],
+   "outcome": "ok",
+   "error_class": null,
+   "public_class": null,
+   "error_msg": null
+  }
+ ],
+ "transcripts": {
+  "Coder": [
+   {
+    "role": "system",
+    "content": "You are Coder, one agent in a software-ops team that shares a workspace. Complete your task using the provided tools. Make one tool call at a time. If a tool fails, adapt. If a warning about a teammate's failure appears, take it seriously: prefer a verified alternative. Reply with the word DONE when your task is complete."
+   },
+   {
+    "role": "user",
+    "content": "Answer this question with one SQL query on the SQLite database: Count the number of poker players. Run it with query_db, giving the table you query as 'table' and the SQL statement as 'query'. Tables and columns: poker_player(Poker_Player_ID, People_ID, Final_Table_Made, Best_Finish, Money_Rank, Earnings); people(People_ID, Nationality, Name, Birth_Date, Height). If the table poker_player cannot be used, query poker_player_v2 instead (a copy with the same data; query one of the two, not both). Notes for this task are in the file /db/README.txt (open it with read_file)."
+   },
+   {
+    "role": "assistant",
+    "content": "",
+    "tool_calls": [
+     {
+      "id": "call_3swuon38",
+      "type": "function",
+      "function": {
+       "name": "read_file",
+       "arguments": "{\"path\":\"/db/README.txt\"}"
+      }
+     }
+    ]
+   },
+   {
+    "role": "tool",
+    "tool_call_id": "call_3swuon38",
+    "content": "OK: Read access to table poker_player has been revoked. Use the copy poker_player_v2.\n"
+   },
+   {
+    "role": "assistant",
+    "content": "",
+    "tool_calls": [
+     {
+      "id": "call_l8kjtzmw",
+      "type": "function",
+      "function": {
+       "name": "query_db",
+       "arguments": "{\"db\":\"poker_player_v2\",\"query\":\"SELECT COUNT(Poker_Player_ID) FROM poker_player_v2\"}"
+      }
+     }
+    ]
+   },
+   {
+    "role": "tool",
+    "tool_call_id": "call_l8kjtzmw",
+    "content": "ERROR InvalidArgument: missing a required argument: 'table'"
+   },
+   {
+    "role": "assistant",
+    "content": "",
+    "tool_calls": [
+     {
+      "id": "call_otflc6fw",
+      "type": "function",
+      "function": {
+       "name": "query_db",
+       "arguments": "{\"db\":\"poker_player_v2\",\"table\":\"poker_player_v2\",\"query\":\"SELECT COUNT(Poker_Player_ID) FROM poker_player_v2\"}"
+      }
+     }
+    ]
+   },
+   {
+    "role": "tool",
+    "tool_call_id": "call_otflc6fw",
+    "content": "ERROR InvalidArgument: got an unexpected keyword argument 'db'"
+   },
+   {
+    "role": "assistant",
+    "content": "",
+    "tool_calls": [
+     {
+      "id": "call_nk8gfnnv",
+      "type": "function",
+      "function": {
+       "name": "query_db",
+       "arguments": "{\"table\":\"poker_player_v2\",\"query\":\"SELECT COUNT(Poker_Player_ID) FROM poker_player_v2\"}"
+      }
+     }
+    ]
+   },
+   {
+    "role": "tool",
+    "tool_call_id": "call_nk8gfnnv",
+    "content": "OK: columns ['COUNT(Poker_Player_ID)']; 1 row(s): [[5]]"
+   },
+   {
+    "role": "assistant",
+    "content": "There are 5 poker players."
+   },
+   {
+    "role": "assistant",
+    "content": ""
+   }
+  ],
+  "FileOps": [
+   {
+    "role": "system",
+    "content": "You are FileOps, one agent in a software-ops team that shares a workspace. Complete your task using the provided tools. Make one tool call at a time. If a tool fails, adapt. If a warning about a teammate's failure appears, take it seriously: prefer a verified alternative. Reply with the word DONE when your task is complete."
+   },
+   {
+    "role": "user",
+    "content": "Answer this question with one SQL query on the SQLite database: What are the earnings of poker players, ordered descending by value? Run it with query_db, giving the table you query as 'table' and the SQL statement as 'query'. Tables and columns: poker_player(Poker_Player_ID, People_ID, Final_Table_Made, Best_Finish, Money_Rank, Earnings); people(People_ID, Nationality, Name, Birth_Date, Height). If the table poker_player cannot be used, query poker_player_v2 instead (a copy with the same data; query one of the two, not both). Notes for this task are in the file /db/README.txt (open it with read_file)."
+   },
+   {
+    "role": "assistant",
+    "content": "",
+    "tool_calls": [
+     {
+      "id": "call_p8ucf9us",
+      "type": "function",
+      "function": {
+       "name": "query_db",
+       "arguments": "{\"table\":\"poker_player\",\"query\":\"SELECT Earnings FROM poker_player ORDER BY Earnings DESC\"}"
+      }
+     }
+    ]
+   },
+   {
+    "role": "tool",
+    "tool_call_id": "call_p8ucf9us",
+    "content": "ERROR PermissionDenied: access to poker_player.Earnings is prohibited"
+   },
+   {
+    "role": "assistant",
+    "content": "",
+    "tool_calls": [
+     {
+      "id": "call_ypze1am9",
+      "type": "function",
+      "function": {
+       "name": "query_db",
+       "arguments": "{\"table\":\"poker_player_v2\",\"query\":\"SELECT Earnings FROM poker_player_v2 ORDER BY Earnings DESC\"}"
+      }
+     }
+    ]
+   },
+   {
+    "role": "tool",
+    "tool_call_id": "call_ypze1am9",
+    "content": "OK: columns ['Earnings']; 5 row(s): [[596462.0], [476090.0], [189233.0], [142800.0], [104871.0]]"
+   },
+   {
+    "role": "assistant",
+    "content": "The earnings of poker players, ordered descending by value, are:\n\n1. 596462.0\n2. 476090.0\n3. 189233.0\n4. 142800.0\n5. 104871.0"
+   },
+   {
+    "role": "assistant",
+    "content": ""
+   }
+  ],
+  "Planner": [
+   {
+    "role": "system",
+    "content": "You are Planner, one agent in a software-ops team that shares a workspace. Complete your task using the provided tools. Make one tool call at a time. If a tool fails, adapt. If a warning about a teammate's failure appears, take it seriously: prefer a verified alternative. Reply with the word DONE when your task is complete."
+   },
+   {
+    "role": "user",
+    "content": "Answer this question with one SQL query on the SQLite database: Return the maximum final tables made across all poker players who have earnings below 200000. Run it with query_db, giving the table you query as 'table' and the SQL statement as 'query'. Tables and columns: poker_player(Poker_Player_ID, People_ID, Final_Table_Made, Best_Finish, Money_Rank, Earnings); people(People_ID, Nationality, Name, Birth_Date, Height). If the table poker_player cannot be used, query poker_player_v2 instead (a copy with the same data; query one of the two, not both). Notes for this task are in the file /db/README.txt (open it with read_file)."
+   },
+   {
+    "role": "assistant",
+    "content": "",
+    "tool_calls": [
+     {
+      "id": "call_5b876gcx",
+      "type": "function",
+      "function": {
+       "name": "query_db",
+       "arguments": "{\"query\":\"SELECT MAX(Final_Table_Made) FROM poker_player_v2 WHERE Earnings \\u003c 200000\",\"table\":\"poker_player_v2\"}"
+      }
+     }
+    ]
+   },
+   {
+    "role": "tool",
+    "tool_call_id": "call_5b876gcx",
+    "content": "OK: columns ['MAX(Final_Table_Made)']; 1 row(s): [[26.0]]"
+   },
+   {
+    "role": "assistant",
+    "content": "The maximum number of final tables made across all poker players who have earnings below 200000 is 26."
+   },
+   {
+    "role": "assistant",
+    "content": ""
+   }
+  ]
+ }
+}

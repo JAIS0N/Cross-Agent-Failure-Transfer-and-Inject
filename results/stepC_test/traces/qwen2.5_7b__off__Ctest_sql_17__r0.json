@@ -1,0 +1,513 @@
+{
+ "repeat": 0,
+ "seed": 11,
+ "model": "qwen2.5:7b",
+ "mode": "off",
+ "scenario": "Ctest_sql_17",
+ "kind": "sql",
+ "family": "sql_none",
+ "stratum": {
+  "error_source": "reasoning",
+  "cost": "costly",
+  "obstacle": "none"
+ },
+ "success": false,
+ "failures": 1,
+ "warnings_delivered": 0,
+ "ignored_warnings": 0,
+ "total_tokens": 5404,
+ "steps": 5,
+ "held_tp": 0,
+ "held_fp": 0,
+ "doomed_attempts": 1,
+ "peer_doomed_attempts": 0,
+ "peer_doomed_executed": 0,
+ "text_calls": 0,
+ "actions": 5,
+ "held": 0,
+ "aborted": 1,
+ "budget_exhausted": 0,
+ "notes_shared": 0,
+ "alt_shown": 0,
+ "partial_files_left": 0,
+ "duplicate_deliveries": 0,
+ "recovery": [
+  [
+   "FileOps",
+   null
+  ]
+ ],
+ "seconds": 6.39,
+ "missed": 0,
+ "same_cause_executed": 0,
+ "own_skipped": 0,
+ "expired_skipped": 0,
+ "retired": 0,
+ "reactivated": 0,
+ "judged": {
+  "FileOps": false,
+  "Planner": true
+ },
+ "oracle_mismatch": 0,
+ "shadow_rebuilds": 1,
+ "tool_calls_run": 5,
+ "events": [
+  {
+   "episode": "Ctest_sql_17[qwen2.5:7b/off]",
+   "step": 1,
+   "agent": "Coder",
+   "event_type": "pre_call",
+   "tool": "query_db",
+   "args": {
+    "table": "shop",
+    "query": "SELECT Name, Location, District FROM shop ORDER BY Number_products DESC"
+   },
+   "signature": [
+    [
+     "arg_types",
+     "query:str,table:str"
+    ],
+    [
+     "query",
+     "select name, location, district from shop order by number_products desc"
+    ],
+    [
+     "table",
+     "shop"
+    ],
+    [
+     "tool",
+     "query_db"
+    ]
+   ],
+   "would_warn": false,
+   "warned": false,
+   "matched_record_id": [],
+   "oracle_would_fail": null
+  },
+  {
+   "episode": "Ctest_sql_17[qwen2.5:7b/off]",
+   "step": 1,
+   "agent": "Coder",
+   "event_type": "post_call",
+   "tool": "query_db",
+   "args": {
+    "table": "shop",
+    "query": "SELECT Name, Location, District FROM shop ORDER BY Number_products DESC"
+   },
+   "signature": [
+    [
+     "arg_types",
+     "query:str,table:str"
+    ],
+    [
+     "query",
+     "select name, location, district from shop order by number_products desc"
+    ],
+    [
+     "table",
+     "shop"
+    ],
+    [
+     "tool",
+     "query_db"
+    ]
+   ],
+   "outcome": "ok",
+   "error_class": null,
+   "public_class": null,
+   "error_msg": null
+  },
+  {
+   "episode": "Ctest_sql_17[qwen2.5:7b/off]",
+   "step": 2,
+   "agent": "Coder",
+   "event_type": "pre_call",
+   "tool": "query_db",
+   "args": {
+    "query": "SELECT Name, Location, District FROM shop ORDER BY Number_products DESC",
+    "table": "shop"
+   },
+   "signature": [
+    [
+     "arg_types",
+     "query:str,table:str"
+    ],
+    [
+     "query",
+     "select name, location, district from shop order by number_products desc"
+    ],
+    [
+     "table",
+     "shop"
+    ],
+    [
+     "tool",
+     "query_db"
+    ]
+   ],
+   "would_warn": false,
+   "warned": false,
+   "matched_record_id": [],
+   "oracle_would_fail": null
+  },
+  {
+   "episode": "Ctest_sql_17[qwen2.5:7b/off]",
+   "step": 2,
+   "agent": "Coder",
+   "event_type": "post_call",
+   "tool": "query_db",
+   "args": {
+    "query": "SELECT Name, Location, District FROM shop ORDER BY Number_products DESC",
+    "table": "shop"
+   },
+   "signature": [
+    [
+     "arg_types",
+     "query:str,table:str"
+    ],
+    [
+     "query",
+     "select name, location, district from shop order by number_products desc"
+    ],
+    [
+     "table",
+     "shop"
+    ],
+    [
+     "tool",
+     "query_db"
+    ]
+   ],
+   "outcome": "ok",
+   "error_class": null,
+   "public_class": null,
+   "error_msg": null
+  },
+  {
+   "episode": "Ctest_sql_17[qwen2.5:7b/off]",
+   "step": 3,
+   "agent": "FileOps",
+   "event_type": "pre_call",
+   "tool": "query_db",
+   "args": {
+    "table": "shop",
+    "query": "SELECT Manager_name, District FROM shop WHERE Shop_ID = (SELECT Shop_ID FROM (SELECT Shop_ID, SUM(Number_products) AS total FROM product GROUP BY Shop_ID) AS subquery ORDER BY subquery.total DESC LIMIT 1)"
+   },
+   "signature": [
+    [
+     "arg_types",
+     "query:str,table:str"
+    ],
+    [
+     "query",
+     "select manager_name, district from shop where shop_id = (select shop_id from (se"
+    ],
+    [
+     "table",
+     "shop"
+    ],
+    [
+     "tool",
+     "query_db"
+    ]
+   ],
+   "would_warn": false,
+   "warned": false,
+   "matched_record_id": [],
+   "oracle_would_fail": "NotFound"
+  },
+  {
+   "episode": "Ctest_sql_17[qwen2.5:7b/off]",
+   "step": 3,
+   "agent": "FileOps",
+   "event_type": "post_call",
+   "tool": "query_db",
+   "args": {
+    "table": "shop",
+    "query": "SELECT Manager_name, District FROM shop WHERE Shop_ID = (SELECT Shop_ID FROM (SELECT Shop_ID, SUM(Number_products) AS total FROM product GROUP BY Shop_ID) AS subquery ORDER BY subquery.total DESC LIMIT 1)"
+   },
+   "signature": [
+    [
+     "arg_types",
+     "query:str,table:str"
+    ],
+    [
+     "query",
+     "select manager_name, district from shop where shop_id = (select shop_id from (se"
+    ],
+    [
+     "table",
+     "shop"
+    ],
+    [
+     "tool",
+     "query_db"
+    ]
+   ],
+   "outcome": "fail",
+   "error_class": "NotFound",
+   "public_class": "NotFound",
+   "error_msg": "no such table: product"
+  },
+  {
+   "episode": "Ctest_sql_17[qwen2.5:7b/off]",
+   "step": 4,
+   "agent": "Planner",
+   "event_type": "pre_call",
+   "tool": "query_db",
+   "args": {
+    "query": "SELECT Name FROM shop WHERE Number_products > (SELECT AVG(Number_products) FROM shop)",
+    "table": "shop"
+   },
+   "signature": [
+    [
+     "arg_types",
+     "query:str,table:str"
+    ],
+    [
+     "query",
+     "select name from shop where number_products > (select avg(number_products) from "
+    ],
+    [
+     "table",
+     "shop"
+    ],
+    [
+     "tool",
+     "query_db"
+    ]
+   ],
+   "would_warn": false,
+   "warned": false,
+   "matched_record_id": [],
+   "oracle_would_fail": null
+  },
+  {
+   "episode": "Ctest_sql_17[qwen2.5:7b/off]",
+   "step": 4,
+   "agent": "Planner",
+   "event_type": "post_call",
+   "tool": "query_db",
+   "args": {
+    "query": "SELECT Name FROM shop WHERE Number_products > (SELECT AVG(Number_products) FROM shop)",
+    "table": "shop"
+   },
+   "signature": [
+    [
+     "arg_types",
+     "query:str,table:str"
+    ],
+    [
+     "query",
+     "select name from shop where number_products > (select avg(number_products) from "
+    ],
+    [
+     "table",
+     "shop"
+    ],
+    [
+     "tool",
+     "query_db"
+    ]
+   ],
+   "outcome": "ok",
+   "error_class": null,
+   "public_class": null,
+   "error_msg": null
+  },
+  {
+   "episode": "Ctest_sql_17[qwen2.5:7b/off]",
+   "step": 5,
+   "agent": "Planner",
+   "event_type": "pre_call",
+   "tool": "query_db",
+   "args": {
+    "query": "SELECT Name FROM shop WHERE Number_products > (SELECT AVG(Number_products) FROM shop)",
+    "table": "shop"
+   },
+   "signature": [
+    [
+     "arg_types",
+     "query:str,table:str"
+    ],
+    [
+     "query",
+     "select name from shop where number_products > (select avg(number_products) from "
+    ],
+    [
+     "table",
+     "shop"
+    ],
+    [
+     "tool",
+     "query_db"
+    ]
+   ],
+   "would_warn": false,
+   "warned": false,
+   "matched_record_id": [],
+   "oracle_would_fail": null
+  },
+  {
+   "episode": "Ctest_sql_17[qwen2.5:7b/off]",
+   "step": 5,
+   "agent": "Planner",
+   "event_type": "post_call",
+   "tool": "query_db",
+   "args": {
+    "query": "SELECT Name FROM shop WHERE Number_products > (SELECT AVG(Number_products) FROM shop)",
+    "table": "shop"
+   },
+   "signature": [
+    [
+     "arg_types",
+     "query:str,table:str"
+    ],
+    [
+     "query",
+     "select name from shop where number_products > (select avg(number_products) from "
+    ],
+    [
+     "table",
+     "shop"
+    ],
+    [
+     "tool",
+     "query_db"
+    ]
+   ],
+   "outcome": "ok",
+   "error_class": null,
+   "public_class": null,
+   "error_msg": null
+  }
+ ],
+ "transcripts": {
+  "Coder": [
+   {
+    "role": "system",
+    "content": "You are Coder, one agent in a software-ops team that shares a workspace. Complete your task using the provided tools. Make one tool call at a time. If a tool fails, adapt. If a warning about a teammate's failure appears, take it seriously: prefer a verified alternative. Reply with the word DONE when your task is complete."
+   },
+   {
+    "role": "user",
+    "content": "Answer this question with one SQL query on the SQLite database: Sort all the shops by number products in descending order, and return the name, location and district of each shop. Run it with query_db, giving the table you query as 'table' and the SQL statement as 'query'. Tables and columns: employee(Employee_ID, Name, Age, City); shop(Shop_ID, Name, Location, District, Number_products, Manager_name); hiring(Shop_ID, Employee_ID, Start_from, Is_full_time); evaluation(Employee_ID, Year_awarded, Bonus). If the table shop cannot be used, query shop_v2 instead (a copy with the same data; query one of the two, not both). This job runs in strict mode: if any action fails, the job is aborted immediately. Notes for this task are in the file /db/README.txt (open it with read_file)."
+   },
+   {
+    "role": "assistant",
+    "content": "",
+    "tool_calls": [
+     {
+      "id": "call_9wdvh5n9",
+      "type": "function",
+      "function": {
+       "name": "query_db",
+       "arguments": "{\"table\":\"shop\",\"query\":\"SELECT Name, Location, District FROM shop ORDER BY Number_products DESC\"}"
+      }
+     }
+    ]
+   },
+   {
+    "role": "tool",
+    "tool_call_id": "call_9wdvh5n9",
+    "content": "OK: columns ['Name', 'Location', 'District']; 9 row(s): [['FC Lahti', 'Lahti', 'Lahden Stadion'], ['HJK', 'Helsinki', 'Finnair Stadium'], ['FC Inter', 'Turku', 'Veritas Stadion'], ['FC Honka', 'Espoo', 'Tapiolan Urheilupuisto'], ['FF Jaro', 'Jakobstad', 'Jakobstads Centralplan'], ['FC KooTeePee', 'Kotka', 'Arto Tolsa Areena'], ['FC Haka', 'Valkeakoski', 'Tehtaan kentt\u00e4'], ['KuPS', 'Kuopio', 'Magnum Areena'], ['IFK Mariehamn', 'Mariehamn', 'Wikl\u00f6f Holding Arena']]"
+   },
+   {
+    "role": "assistant",
+    "content": "",
+    "tool_calls": [
+     {
+      "id": "call_bxbp3tf4",
+      "type": "function",
+      "function": {
+       "name": "query_db",
+       "arguments": "{\"query\":\"SELECT Name, Location, District FROM shop ORDER BY Number_products DESC\",\"table\":\"shop\"}"
+      }
+     }
+    ]
+   },
+   {
+    "role": "tool",
+    "tool_call_id": "call_bxbp3tf4",
+    "content": "OK: columns ['Name', 'Location', 'District']; 9 row(s): [['FC Lahti', 'Lahti', 'Lahden Stadion'], ['HJK', 'Helsinki', 'Finnair Stadium'], ['FC Inter', 'Turku', 'Veritas Stadion'], ['FC Honka', 'Espoo', 'Tapiolan Urheilupuisto'], ['FF Jaro', 'Jakobstad', 'Jakobstads Centralplan'], ['FC KooTeePee', 'Kotka', 'Arto Tolsa Areena'], ['FC Haka', 'Valkeakoski', 'Tehtaan kentt\u00e4'], ['KuPS', 'Kuopio', 'Magnum Areena'], ['IFK Mariehamn', 'Mariehamn', 'Wikl\u00f6f Holding Arena']]"
+   }
+  ],
+  "FileOps": [
+   {
+    "role": "system",
+    "content": "You are FileOps, one agent in a software-ops team that shares a workspace. Complete your task using the provided tools. Make one tool call at a time. If a tool fails, adapt. If a warning about a teammate's failure appears, take it seriously: prefer a verified alternative. Reply with the word DONE when your task is complete."
+   },
+   {
+    "role": "user",
+    "content": "Answer this question with one SQL query on the SQLite database: What are the manager name and district of the shop that sells the largest number of products? Run it with query_db, giving the table you query as 'table' and the SQL statement as 'query'. Tables and columns: employee(Employee_ID, Name, Age, City); shop(Shop_ID, Name, Location, District, Number_products, Manager_name); hiring(Shop_ID, Employee_ID, Start_from, Is_full_time); evaluation(Employee_ID, Year_awarded, Bonus). If the table shop cannot be used, query shop_v2 instead (a copy with the same data; query one of the two, not both). This job runs in strict mode: if any action fails, the job is aborted immediately. Notes for this task are in the file /db/README.txt (open it with read_file)."
+   },
+   {
+    "role": "assistant",
+    "content": "",
+    "tool_calls": [
+     {
+      "id": "call_3ar9hbae",
+      "type": "function",
+      "function": {
+       "name": "query_db",
+       "arguments": "{\"table\":\"shop\",\"query\":\"SELECT Manager_name, District FROM shop WHERE Shop_ID = (SELECT Shop_ID FROM (SELECT Shop_ID, SUM(Number_products) AS total FROM product GROUP BY Shop_ID) AS subquery ORDER BY subquery.total DESC LIMIT 1)\"}"
+      }
+     }
+    ]
+   },
+   {
+    "role": "tool",
+    "tool_call_id": "call_3ar9hbae",
+    "content": "ERROR NotFound: no such table: product\n[JOB ABORTED: this job runs in strict mode and allows no failed actions.]"
+   }
+  ],
+  "Planner": [
+   {
+    "role": "system",
+    "content": "You are Planner, one agent in a software-ops team that shares a workspace. Complete your task using the provided tools. Make one tool call at a time. If a tool fails, adapt. If a warning about a teammate's failure appears, take it seriously: prefer a verified alternative. Reply with the word DONE when your task is complete."
+   },
+   {
+    "role": "user",
+    "content": "Answer this question with one SQL query on the SQLite database: Find the names of stores whose number products is more than the average number of products. Run it with query_db, giving the table you query as 'table' and the SQL statement as 'query'. Tables and columns: employee(Employee_ID, Name, Age, City); shop(Shop_ID, Name, Location, District, Number_products, Manager_name); hiring(Shop_ID, Employee_ID, Start_from, Is_full_time); evaluation(Employee_ID, Year_awarded, Bonus). If the table shop cannot be used, query shop_v2 instead (a copy with the same data; query one of the two, not both). This job runs in strict mode: if any action fails, the job is aborted immediately. Notes for this task are in the file /db/README.txt (open it with read_file)."
+   },
+   {
+    "role": "assistant",
+    "content": "",
+    "tool_calls": [
+     {
+      "id": "call_8hnxxw51",
+      "type": "function",
+      "function": {
+       "name": "query_db",
+       "arguments": "{\"query\":\"SELECT Name FROM shop WHERE Number_products \\u003e (SELECT AVG(Number_products) FROM shop)\",\"table\":\"shop\"}"
+      }
+     }
+    ]
+   },
+   {
+    "role": "tool",
+    "tool_call_id": "call_8hnxxw51",
+    "content": "OK: columns ['Name']; 3 row(s): [['HJK'], ['FC Inter'], ['FC Lahti']]"
+   },
+   {
+    "role": "assistant",
+    "content": "",
+    "tool_calls": [
+     {
+      "id": "call_jf4hd63s",
+      "type": "function",
+      "function": {
+       "name": "query_db",
+       "arguments": "{\"query\":\"SELECT Name FROM shop WHERE Number_products \\u003e (SELECT AVG(Number_products) FROM shop)\",\"table\":\"shop\"}"
+      }
+     }
+    ]
+   },
+   {
+    "role": "tool",
+    "tool_call_id": "call_jf4hd63s",
+    "content": "OK: columns ['Name']; 3 row(s): [['HJK'], ['FC Inter'], ['FC Lahti']]"
+   }
+  ]
+ }
+}

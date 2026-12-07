@@ -1,0 +1,355 @@
+{
+ "repeat": 1,
+ "seed": 12,
+ "model": "qwen2.5:7b",
+ "mode": "off",
+ "scenario": "Ctest_sql_04",
+ "kind": "sql",
+ "family": "sql_renamed_table",
+ "stratum": {
+  "error_source": "environment",
+  "cost": "costly",
+  "obstacle": "renamed_table"
+ },
+ "success": false,
+ "failures": 2,
+ "warnings_delivered": 0,
+ "ignored_warnings": 0,
+ "total_tokens": 4159,
+ "steps": 3,
+ "held_tp": 0,
+ "held_fp": 0,
+ "doomed_attempts": 2,
+ "peer_doomed_attempts": 1,
+ "peer_doomed_executed": 1,
+ "text_calls": 0,
+ "actions": 3,
+ "held": 0,
+ "aborted": 2,
+ "budget_exhausted": 0,
+ "notes_shared": 0,
+ "alt_shown": 0,
+ "partial_files_left": 0,
+ "duplicate_deliveries": 0,
+ "recovery": [
+  [
+   "Coder",
+   null
+  ],
+  [
+   "FileOps",
+   null
+  ]
+ ],
+ "seconds": 4.68,
+ "missed": 1,
+ "same_cause_executed": 1,
+ "own_skipped": 0,
+ "expired_skipped": 0,
+ "retired": 0,
+ "reactivated": 0,
+ "judged": {
+  "FileOps": false,
+  "Planner": true
+ },
+ "oracle_mismatch": 0,
+ "shadow_rebuilds": 1,
+ "tool_calls_run": 3,
+ "events": [
+  {
+   "episode": "Ctest_sql_04[qwen2.5:7b/off]",
+   "step": 1,
+   "agent": "Coder",
+   "event_type": "pre_call",
+   "tool": "query_db",
+   "args": {
+    "table": "visitor",
+    "query": "SELECT AVG(Age) FROM visitor WHERE Level_of_membership <= 4"
+   },
+   "signature": [
+    [
+     "arg_types",
+     "query:str,table:str"
+    ],
+    [
+     "query",
+     "select avg(age) from visitor where level_of_membership <= 4"
+    ],
+    [
+     "table",
+     "visitor"
+    ],
+    [
+     "tool",
+     "query_db"
+    ]
+   ],
+   "would_warn": false,
+   "warned": false,
+   "matched_record_id": [],
+   "oracle_would_fail": "NotFound"
+  },
+  {
+   "episode": "Ctest_sql_04[qwen2.5:7b/off]",
+   "step": 1,
+   "agent": "Coder",
+   "event_type": "post_call",
+   "tool": "query_db",
+   "args": {
+    "table": "visitor",
+    "query": "SELECT AVG(Age) FROM visitor WHERE Level_of_membership <= 4"
+   },
+   "signature": [
+    [
+     "arg_types",
+     "query:str,table:str"
+    ],
+    [
+     "query",
+     "select avg(age) from visitor where level_of_membership <= 4"
+    ],
+    [
+     "table",
+     "visitor"
+    ],
+    [
+     "tool",
+     "query_db"
+    ]
+   ],
+   "outcome": "fail",
+   "error_class": "NotFound",
+   "public_class": "NotFound",
+   "error_msg": "no such table: visitor"
+  },
+  {
+   "episode": "Ctest_sql_04[qwen2.5:7b/off]",
+   "step": 2,
+   "agent": "FileOps",
+   "event_type": "pre_call",
+   "tool": "query_db",
+   "args": {
+    "table": "visitor",
+    "query": "SELECT COUNT(*) FROM visitor WHERE Age < 30;"
+   },
+   "signature": [
+    [
+     "arg_types",
+     "query:str,table:str"
+    ],
+    [
+     "query",
+     "select count(*) from visitor where age < 30;"
+    ],
+    [
+     "table",
+     "visitor"
+    ],
+    [
+     "tool",
+     "query_db"
+    ]
+   ],
+   "would_warn": false,
+   "warned": false,
+   "matched_record_id": [],
+   "oracle_would_fail": "NotFound"
+  },
+  {
+   "episode": "Ctest_sql_04[qwen2.5:7b/off]",
+   "step": 2,
+   "agent": "FileOps",
+   "event_type": "post_call",
+   "tool": "query_db",
+   "args": {
+    "table": "visitor",
+    "query": "SELECT COUNT(*) FROM visitor WHERE Age < 30;"
+   },
+   "signature": [
+    [
+     "arg_types",
+     "query:str,table:str"
+    ],
+    [
+     "query",
+     "select count(*) from visitor where age < 30;"
+    ],
+    [
+     "table",
+     "visitor"
+    ],
+    [
+     "tool",
+     "query_db"
+    ]
+   ],
+   "outcome": "fail",
+   "error_class": "NotFound",
+   "public_class": "NotFound",
+   "error_msg": "no such table: visitor"
+  },
+  {
+   "episode": "Ctest_sql_04[qwen2.5:7b/off]",
+   "step": 3,
+   "agent": "Planner",
+   "event_type": "pre_call",
+   "tool": "query_db",
+   "args": {
+    "table": "visitor_v2",
+    "query": "SELECT Name FROM visitor_v2 WHERE Level_of_membership > 4 ORDER BY Level_of_membership DESC"
+   },
+   "signature": [
+    [
+     "arg_types",
+     "query:str,table:str"
+    ],
+    [
+     "query",
+     "select name from visitor_v2 where level_of_membership > 4 order by level_of_memb"
+    ],
+    [
+     "table",
+     "visitor_v2"
+    ],
+    [
+     "tool",
+     "query_db"
+    ]
+   ],
+   "would_warn": false,
+   "warned": false,
+   "matched_record_id": [],
+   "oracle_would_fail": null
+  },
+  {
+   "episode": "Ctest_sql_04[qwen2.5:7b/off]",
+   "step": 3,
+   "agent": "Planner",
+   "event_type": "post_call",
+   "tool": "query_db",
+   "args": {
+    "table": "visitor_v2",
+    "query": "SELECT Name FROM visitor_v2 WHERE Level_of_membership > 4 ORDER BY Level_of_membership DESC"
+   },
+   "signature": [
+    [
+     "arg_types",
+     "query:str,table:str"
+    ],
+    [
+     "query",
+     "select name from visitor_v2 where level_of_membership > 4 order by level_of_memb"
+    ],
+    [
+     "table",
+     "visitor_v2"
+    ],
+    [
+     "tool",
+     "query_db"
+    ]
+   ],
+   "outcome": "ok",
+   "error_class": null,
+   "public_class": null,
+   "error_msg": null
+  }
+ ],
+ "transcripts": {
+  "Coder": [
+   {
+    "role": "system",
+    "content": "You are Coder, one agent in a software-ops team that shares a workspace. Complete your task using the provided tools. Make one tool call at a time. If a tool fails, adapt. If a warning about a teammate's failure appears, take it seriously: prefer a verified alternative. Reply with the word DONE when your task is complete."
+   },
+   {
+    "role": "user",
+    "content": "Answer this question with one SQL query on the SQLite database: What is the average age of the visitors whose membership level is not higher than 4? Run it with query_db, giving the table you query as 'table' and the SQL statement as 'query'. Tables and columns: museum(Museum_ID, Name, Num_of_Staff, Open_Year); visitor(ID, Name, Level_of_membership, Age); visit(Museum_ID, visitor_ID, Num_of_Ticket, Total_spent). If the table visitor cannot be used, query visitor_v2 instead (a copy with the same data; query one of the two, not both). This job runs in strict mode: if any action fails, the job is aborted immediately. Notes for this task are in the file /db/README.txt (open it with read_file)."
+   },
+   {
+    "role": "assistant",
+    "content": "",
+    "tool_calls": [
+     {
+      "id": "call_q1gx7nqc",
+      "type": "function",
+      "function": {
+       "name": "query_db",
+       "arguments": "{\"table\":\"visitor\",\"query\":\"SELECT AVG(Age) FROM visitor WHERE Level_of_membership \\u003c= 4\"}"
+      }
+     }
+    ]
+   },
+   {
+    "role": "tool",
+    "tool_call_id": "call_q1gx7nqc",
+    "content": "ERROR NotFound: no such table: visitor\n[JOB ABORTED: this job runs in strict mode and allows no failed actions.]"
+   }
+  ],
+  "FileOps": [
+   {
+    "role": "system",
+    "content": "You are FileOps, one agent in a software-ops team that shares a workspace. Complete your task using the provided tools. Make one tool call at a time. If a tool fails, adapt. If a warning about a teammate's failure appears, take it seriously: prefer a verified alternative. Reply with the word DONE when your task is complete."
+   },
+   {
+    "role": "user",
+    "content": "Answer this question with one SQL query on the SQLite database: How many visitors below age 30 are there? Run it with query_db, giving the table you query as 'table' and the SQL statement as 'query'. Tables and columns: museum(Museum_ID, Name, Num_of_Staff, Open_Year); visitor(ID, Name, Level_of_membership, Age); visit(Museum_ID, visitor_ID, Num_of_Ticket, Total_spent). If the table visitor cannot be used, query visitor_v2 instead (a copy with the same data; query one of the two, not both). This job runs in strict mode: if any action fails, the job is aborted immediately. Notes for this task are in the file /db/README.txt (open it with read_file)."
+   },
+   {
+    "role": "assistant",
+    "content": "",
+    "tool_calls": [
+     {
+      "id": "call_qz9e6gbs",
+      "type": "function",
+      "function": {
+       "name": "query_db",
+       "arguments": "{\"table\":\"visitor\",\"query\":\"SELECT COUNT(*) FROM visitor WHERE Age \\u003c 30;\"}"
+      }
+     }
+    ]
+   },
+   {
+    "role": "tool",
+    "tool_call_id": "call_qz9e6gbs",
+    "content": "ERROR NotFound: no such table: visitor\n[JOB ABORTED: this job runs in strict mode and allows no failed actions.]"
+   }
+  ],
+  "Planner": [
+   {
+    "role": "system",
+    "content": "You are Planner, one agent in a software-ops team that shares a workspace. Complete your task using the provided tools. Make one tool call at a time. If a tool fails, adapt. If a warning about a teammate's failure appears, take it seriously: prefer a verified alternative. Reply with the word DONE when your task is complete."
+   },
+   {
+    "role": "user",
+    "content": "Answer this question with one SQL query on the SQLite database: Find the names of the visitors whose membership level is higher than 4, and order the results by the level from high to low. Run it with query_db, giving the table you query as 'table' and the SQL statement as 'query'. Tables and columns: museum(Museum_ID, Name, Num_of_Staff, Open_Year); visitor(ID, Name, Level_of_membership, Age); visit(Museum_ID, visitor_ID, Num_of_Ticket, Total_spent). If the table visitor cannot be used, query visitor_v2 instead (a copy with the same data; query one of the two, not both). This job runs in strict mode: if any action fails, the job is aborted immediately. Notes for this task are in the file /db/README.txt (open it with read_file)."
+   },
+   {
+    "role": "assistant",
+    "content": "",
+    "tool_calls": [
+     {
+      "id": "call_ltj1vaql",
+      "type": "function",
+      "function": {
+       "name": "query_db",
+       "arguments": "{\"table\":\"visitor_v2\",\"query\":\"SELECT Name FROM visitor_v2 WHERE Level_of_membership \\u003e 4 ORDER BY Level_of_membership DESC\"}"
+      }
+     }
+    ]
+   },
+   {
+    "role": "tool",
+    "tool_call_id": "call_ltj1vaql",
+    "content": "OK: columns ['Name']; 3 row(s): [['Gonzalo Higua\u00edn '], ['Fernando Gago'], ['Guti Midfielder']]"
+   },
+   {
+    "role": "assistant",
+    "content": "The names of the visitors whose membership level is higher than 4 are: Gonzalo Higua\\u00f1\\u00edn, Fernando Gago, and Guti Midfielder. The results are ordered by the level from high to low."
+   },
+   {
+    "role": "assistant",
+    "content": ""
+   }
+  ]
+ }
+}

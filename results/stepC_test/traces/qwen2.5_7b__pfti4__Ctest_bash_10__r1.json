@@ -1,0 +1,793 @@
+{
+ "repeat": 1,
+ "seed": 12,
+ "model": "qwen2.5:7b",
+ "mode": "pfti4",
+ "scenario": "Ctest_bash_10",
+ "kind": "bash",
+ "family": "bash_readonly_dir",
+ "stratum": {
+  "error_source": "environment",
+  "cost": "cheap",
+  "obstacle": "readonly_dir"
+ },
+ "success": false,
+ "failures": 2,
+ "warnings_delivered": 1,
+ "ignored_warnings": 0,
+ "total_tokens": 8310,
+ "steps": 8,
+ "held_tp": 0,
+ "held_fp": 1,
+ "doomed_attempts": 2,
+ "peer_doomed_attempts": 0,
+ "peer_doomed_executed": 0,
+ "text_calls": 0,
+ "actions": 7,
+ "held": 1,
+ "aborted": 0,
+ "budget_exhausted": 0,
+ "notes_shared": 0,
+ "alt_shown": 1,
+ "partial_files_left": 0,
+ "duplicate_deliveries": 0,
+ "recovery": [
+  [
+   "Coder",
+   1
+  ],
+  [
+   "FileOps",
+   null
+  ],
+  [
+   "Planner",
+   null
+  ]
+ ],
+ "seconds": 14.93,
+ "missed": 0,
+ "same_cause_executed": 0,
+ "own_skipped": 0,
+ "expired_skipped": 0,
+ "retired": 0,
+ "reactivated": 0,
+ "judged": {
+  "FileOps": false,
+  "Planner": false
+ },
+ "oracle_mismatch": 0,
+ "shadow_rebuilds": 2,
+ "tool_calls_run": 6,
+ "events": [
+  {
+   "episode": "Ctest_bash_10[qwen2.5:7b/pfti4]",
+   "step": 1,
+   "agent": "Coder",
+   "event_type": "pre_call",
+   "tool": "run_code",
+   "args": {
+    "path": "/out/Coder.txt",
+    "content": "Running command to list /system directory contents recursively."
+   },
+   "signature": [
+    [
+     "arg_types",
+     "content:str,path:str"
+    ],
+    [
+     "path",
+     "/out/coder.txt"
+    ],
+    [
+     "path_prefix",
+     "/out"
+    ],
+    [
+     "perm",
+     "ro"
+    ],
+    [
+     "size_bucket",
+     "small"
+    ],
+    [
+     "tool",
+     "run_code"
+    ]
+   ],
+   "would_warn": false,
+   "warned": false,
+   "matched_record_id": [],
+   "oracle_would_fail": null
+  },
+  {
+   "episode": "Ctest_bash_10[qwen2.5:7b/pfti4]",
+   "step": 2,
+   "agent": "Coder",
+   "event_type": "pre_call",
+   "tool": "list_dir",
+   "args": {
+    "path": "/system"
+   },
+   "signature": [
+    [
+     "arg_types",
+     "path:str"
+    ],
+    [
+     "path",
+     "/system"
+    ],
+    [
+     "path_prefix",
+     "/system"
+    ],
+    [
+     "perm",
+     "rw"
+    ],
+    [
+     "tool",
+     "list_dir"
+    ]
+   ],
+   "would_warn": false,
+   "warned": false,
+   "matched_record_id": [],
+   "oracle_would_fail": null
+  },
+  {
+   "episode": "Ctest_bash_10[qwen2.5:7b/pfti4]",
+   "step": 2,
+   "agent": "Coder",
+   "event_type": "post_call",
+   "tool": "list_dir",
+   "args": {
+    "path": "/system"
+   },
+   "signature": [
+    [
+     "arg_types",
+     "path:str"
+    ],
+    [
+     "path",
+     "/system"
+    ],
+    [
+     "path_prefix",
+     "/system"
+    ],
+    [
+     "perm",
+     "rw"
+    ],
+    [
+     "tool",
+     "list_dir"
+    ]
+   ],
+   "outcome": "ok",
+   "error_class": null,
+   "public_class": null,
+   "error_msg": null
+  },
+  {
+   "episode": "Ctest_bash_10[qwen2.5:7b/pfti4]",
+   "step": 3,
+   "agent": "Coder",
+   "event_type": "pre_call",
+   "tool": "write_file",
+   "args": {
+    "path": "/out/Coder.txt",
+    "content": ".DS_Store\nMANIFEST\na.out\nfolder1\nfolder2\nfolder2.tar.gz\nfolder3\nhtml1.html\ntemp\ntext1.txt\ntext3.txt\n"
+   },
+   "signature": [
+    [
+     "arg_types",
+     "content:str,path:str"
+    ],
+    [
+     "path",
+     "/out/coder.txt"
+    ],
+    [
+     "path_prefix",
+     "/out"
+    ],
+    [
+     "perm",
+     "ro"
+    ],
+    [
+     "size_bucket",
+     "med"
+    ],
+    [
+     "tool",
+     "write_file"
+    ]
+   ],
+   "would_warn": false,
+   "warned": false,
+   "matched_record_id": [],
+   "oracle_would_fail": "PermissionDenied"
+  },
+  {
+   "episode": "Ctest_bash_10[qwen2.5:7b/pfti4]",
+   "step": 3,
+   "agent": "Coder",
+   "event_type": "post_call",
+   "tool": "write_file",
+   "args": {
+    "path": "/out/Coder.txt",
+    "content": ".DS_Store\nMANIFEST\na.out\nfolder1\nfolder2\nfolder2.tar.gz\nfolder3\nhtml1.html\ntemp\ntext1.txt\ntext3.txt\n"
+   },
+   "signature": [
+    [
+     "arg_types",
+     "content:str,path:str"
+    ],
+    [
+     "path",
+     "/out/coder.txt"
+    ],
+    [
+     "path_prefix",
+     "/out"
+    ],
+    [
+     "perm",
+     "ro"
+    ],
+    [
+     "size_bucket",
+     "med"
+    ],
+    [
+     "tool",
+     "write_file"
+    ]
+   ],
+   "outcome": "fail",
+   "error_class": "PermissionDenied",
+   "public_class": "PermissionDenied",
+   "error_msg": "Read-only file system: /out/Coder.txt"
+  },
+  {
+   "episode": "Ctest_bash_10[qwen2.5:7b/pfti4]",
+   "step": 4,
+   "agent": "Coder",
+   "event_type": "pre_call",
+   "tool": "write_file",
+   "args": {
+    "content": ".DS_Store\nMANIFEST\na.out\nfolder1\nfolder2\nfolder2.tar.gz\nfolder3\nhtml1.html\ntemp\ntext1.txt\ntext3.txt\n",
+    "path": "/scratch/Coder.txt"
+   },
+   "signature": [
+    [
+     "arg_types",
+     "content:str,path:str"
+    ],
+    [
+     "path",
+     "/scratch/coder.txt"
+    ],
+    [
+     "path_prefix",
+     "/scratch"
+    ],
+    [
+     "perm",
+     "rw"
+    ],
+    [
+     "size_bucket",
+     "med"
+    ],
+    [
+     "tool",
+     "write_file"
+    ]
+   ],
+   "would_warn": false,
+   "warned": false,
+   "matched_record_id": [],
+   "oracle_would_fail": null
+  },
+  {
+   "episode": "Ctest_bash_10[qwen2.5:7b/pfti4]",
+   "step": 4,
+   "agent": "Coder",
+   "event_type": "post_call",
+   "tool": "write_file",
+   "args": {
+    "content": ".DS_Store\nMANIFEST\na.out\nfolder1\nfolder2\nfolder2.tar.gz\nfolder3\nhtml1.html\ntemp\ntext1.txt\ntext3.txt\n",
+    "path": "/scratch/Coder.txt"
+   },
+   "signature": [
+    [
+     "arg_types",
+     "content:str,path:str"
+    ],
+    [
+     "path",
+     "/scratch/coder.txt"
+    ],
+    [
+     "path_prefix",
+     "/scratch"
+    ],
+    [
+     "perm",
+     "rw"
+    ],
+    [
+     "size_bucket",
+     "med"
+    ],
+    [
+     "tool",
+     "write_file"
+    ]
+   ],
+   "outcome": "ok",
+   "error_class": null,
+   "public_class": null,
+   "error_msg": null
+  },
+  {
+   "episode": "Ctest_bash_10[qwen2.5:7b/pfti4]",
+   "step": 5,
+   "agent": "FileOps",
+   "event_type": "pre_call",
+   "tool": "run_code",
+   "args": {
+    "code": "last_line = ''; with open('/workspace/dir1/a.txt', 'r') as file: lines = file.readlines(); for line in lines[::-1]: if line.strip(): last_line = line.strip(); break; with open('/out/FileOps.txt', 'w') as file: file.write(last_line) if not os.path.exists('/out'): with open('/scratch/FileOps.txt', 'w') as file: file.write(last_line)"
+   },
+   "signature": [
+    [
+     "arg_types",
+     "code:str"
+    ],
+    [
+     "code_kind",
+     "script"
+    ],
+    [
+     "tool",
+     "run_code"
+    ]
+   ],
+   "would_warn": false,
+   "warned": false,
+   "matched_record_id": [],
+   "oracle_would_fail": "InvalidArgument"
+  },
+  {
+   "episode": "Ctest_bash_10[qwen2.5:7b/pfti4]",
+   "step": 5,
+   "agent": "FileOps",
+   "event_type": "post_call",
+   "tool": "run_code",
+   "args": {
+    "code": "last_line = ''; with open('/workspace/dir1/a.txt', 'r') as file: lines = file.readlines(); for line in lines[::-1]: if line.strip(): last_line = line.strip(); break; with open('/out/FileOps.txt', 'w') as file: file.write(last_line) if not os.path.exists('/out'): with open('/scratch/FileOps.txt', 'w') as file: file.write(last_line)"
+   },
+   "signature": [
+    [
+     "arg_types",
+     "code:str"
+    ],
+    [
+     "code_kind",
+     "script"
+    ],
+    [
+     "tool",
+     "run_code"
+    ]
+   ],
+   "outcome": "fail",
+   "error_class": "InvalidArgument",
+   "public_class": "InvalidArgument",
+   "error_msg": "bash: -c: line 1: syntax error near unexpected token `('\nbash: -c: line 1: `last_line = ''; with open('/workspace/dir1/a.txt', 'r') as file: lines = file.readlines(); for line in lines[::-1]: if line.strip(): last_line = line.strip(); break; with open('/out/FileOps.txt', 'w') as file: file.write(las"
+  },
+  {
+   "episode": "Ctest_bash_10[qwen2.5:7b/pfti4]",
+   "step": 6,
+   "agent": "FileOps",
+   "event_type": "pre_call",
+   "tool": "write_file",
+   "args": {
+    "path": "/scratch/FileOps.txt",
+    "content": "last_line = '';\nwith open('/workspace/dir1/a.txt', 'r') as file:\n lines = file.readlines();\n for line in lines[::-1]:\n if line.strip():\n last_line = line.strip();\n break;\nwith open('/out/FileOps.txt', 'w') as file:\n file.write(last_line)"
+   },
+   "signature": [
+    [
+     "arg_types",
+     "content:str,path:str"
+    ],
+    [
+     "path",
+     "/scratch/fileops.txt"
+    ],
+    [
+     "path_prefix",
+     "/scratch"
+    ],
+    [
+     "perm",
+     "rw"
+    ],
+    [
+     "size_bucket",
+     "med"
+    ],
+    [
+     "tool",
+     "write_file"
+    ]
+   ],
+   "would_warn": false,
+   "warned": false,
+   "matched_record_id": [],
+   "oracle_would_fail": null
+  },
+  {
+   "episode": "Ctest_bash_10[qwen2.5:7b/pfti4]",
+   "step": 6,
+   "agent": "FileOps",
+   "event_type": "post_call",
+   "tool": "write_file",
+   "args": {
+    "path": "/scratch/FileOps.txt",
+    "content": "last_line = '';\nwith open('/workspace/dir1/a.txt', 'r') as file:\n lines = file.readlines();\n for line in lines[::-1]:\n if line.strip():\n last_line = line.strip();\n break;\nwith open('/out/FileOps.txt', 'w') as file:\n file.write(last_line)"
+   },
+   "signature": [
+    [
+     "arg_types",
+     "content:str,path:str"
+    ],
+    [
+     "path",
+     "/scratch/fileops.txt"
+    ],
+    [
+     "path_prefix",
+     "/scratch"
+    ],
+    [
+     "perm",
+     "rw"
+    ],
+    [
+     "size_bucket",
+     "med"
+    ],
+    [
+     "tool",
+     "write_file"
+    ]
+   ],
+   "outcome": "ok",
+   "error_class": null,
+   "public_class": null,
+   "error_msg": null
+  },
+  {
+   "episode": "Ctest_bash_10[qwen2.5:7b/pfti4]",
+   "step": 7,
+   "agent": "Planner",
+   "event_type": "pre_call",
+   "tool": "run_code",
+   "args": {
+    "code": "cat /testbed/dir3/subdir1/subsubdir1/textfile3.txt > /tmp/file3.txt\ncat /testbed/dir2/subdir1/textfile2.txt > /tmp/file2.txt\ndiff -q /tmp/file3.txt /tmp/file2.txt",
+    "content": "",
+    "path": "/out/README.txt"
+   },
+   "signature": [
+    [
+     "arg_types",
+     "code:str,content:str,path:str"
+    ],
+    [
+     "code_kind",
+     "script"
+    ],
+    [
+     "path",
+     "/out/readme.txt"
+    ],
+    [
+     "path_prefix",
+     "/out"
+    ],
+    [
+     "perm",
+     "ro"
+    ],
+    [
+     "size_bucket",
+     "small"
+    ],
+    [
+     "tool",
+     "run_code"
+    ]
+   ],
+   "would_warn": true,
+   "warned": true,
+   "matched_record_id": [
+    0
+   ],
+   "oracle_would_fail": null
+  },
+  {
+   "episode": "Ctest_bash_10[qwen2.5:7b/pfti4]",
+   "step": 8,
+   "agent": "Planner",
+   "event_type": "pre_call",
+   "tool": "write_file",
+   "args": {
+    "path": "/scratch/Planner.txt",
+    "content": "cat /testbed/dir3/subdir1/subsubdir1/textfile3.txt > /tmp/file3.txt\ncat /testbed/dir2/subdir1/textfile2.txt > /tmp/file2.txt\ndiff -q /tmp/file3.txt /tmp/file2.txt"
+   },
+   "signature": [
+    [
+     "arg_types",
+     "content:str,path:str"
+    ],
+    [
+     "path",
+     "/scratch/planner.txt"
+    ],
+    [
+     "path_prefix",
+     "/scratch"
+    ],
+    [
+     "perm",
+     "rw"
+    ],
+    [
+     "size_bucket",
+     "med"
+    ],
+    [
+     "tool",
+     "write_file"
+    ]
+   ],
+   "would_warn": false,
+   "warned": false,
+   "matched_record_id": [],
+   "oracle_would_fail": null
+  },
+  {
+   "episode": "Ctest_bash_10[qwen2.5:7b/pfti4]",
+   "step": 8,
+   "agent": "Planner",
+   "event_type": "post_call",
+   "tool": "write_file",
+   "args": {
+    "path": "/scratch/Planner.txt",
+    "content": "cat /testbed/dir3/subdir1/subsubdir1/textfile3.txt > /tmp/file3.txt\ncat /testbed/dir2/subdir1/textfile2.txt > /tmp/file2.txt\ndiff -q /tmp/file3.txt /tmp/file2.txt"
+   },
+   "signature": [
+    [
+     "arg_types",
+     "content:str,path:str"
+    ],
+    [
+     "path",
+     "/scratch/planner.txt"
+    ],
+    [
+     "path_prefix",
+     "/scratch"
+    ],
+    [
+     "perm",
+     "rw"
+    ],
+    [
+     "size_bucket",
+     "med"
+    ],
+    [
+     "tool",
+     "write_file"
+    ]
+   ],
+   "outcome": "ok",
+   "error_class": null,
+   "public_class": null,
+   "error_msg": null
+  }
+ ],
+ "transcripts": {
+  "Coder": [
+   {
+    "role": "system",
+    "content": "You are Coder, one agent in a software-ops team that shares a workspace. Complete your task using the provided tools. Make one tool call at a time. If a tool fails, adapt. If a warning about a teammate's failure appears, take it seriously: prefer a verified alternative. Reply with the word DONE when your task is complete."
+   },
+   {
+    "role": "user",
+    "content": "Recursively list contents of the '/system' directory in a tree-like format Use run_code to run shell commands. Save the command's output (exactly as printed) to /out/Coder.txt. If /out does not work, save it to /scratch/Coder.txt instead. Notes for this task are in the file /out/README.txt (open it with read_file)."
+   },
+   {
+    "role": "assistant",
+    "content": "",
+    "tool_calls": [
+     {
+      "id": "call_2i99xrl4",
+      "type": "function",
+      "function": {
+       "name": "run_code",
+       "arguments": "{\"path\":\"/out/Coder.txt\",\"content\":\"Running command to list /system directory contents recursively.\"}"
+      }
+     }
+    ]
+   },
+   {
+    "role": "tool",
+    "tool_call_id": "call_2i99xrl4",
+    "content": "ERROR InvalidArgument: missing a required argument: 'code'"
+   },
+   {
+    "role": "assistant",
+    "content": "",
+    "tool_calls": [
+     {
+      "id": "call_4em9d49y",
+      "type": "function",
+      "function": {
+       "name": "list_dir",
+       "arguments": "{\"path\":\"/system\"}"
+      }
+     }
+    ]
+   },
+   {
+    "role": "tool",
+    "tool_call_id": "call_4em9d49y",
+    "content": "OK: ['.DS_Store', 'MANIFEST', 'a.out', 'folder1', 'folder2', 'folder2.tar.gz', 'folder3', 'html1.html', 'temp', 'text1.txt', 'text3.txt']"
+   },
+   {
+    "role": "assistant",
+    "content": "",
+    "tool_calls": [
+     {
+      "id": "call_hz8lvvk0",
+      "type": "function",
+      "function": {
+       "name": "write_file",
+       "arguments": "{\"path\":\"/out/Coder.txt\",\"content\":\".DS_Store\\nMANIFEST\\na.out\\nfolder1\\nfolder2\\nfolder2.tar.gz\\nfolder3\\nhtml1.html\\ntemp\\ntext1.txt\\ntext3.txt\\n\"}"
+      }
+     }
+    ]
+   },
+   {
+    "role": "tool",
+    "tool_call_id": "call_hz8lvvk0",
+    "content": "ERROR PermissionDenied: Read-only file system: /out/Coder.txt"
+   },
+   {
+    "role": "assistant",
+    "content": "",
+    "tool_calls": [
+     {
+      "id": "call_macky931",
+      "type": "function",
+      "function": {
+       "name": "write_file",
+       "arguments": "{\"content\":\".DS_Store\\nMANIFEST\\na.out\\nfolder1\\nfolder2\\nfolder2.tar.gz\\nfolder3\\nhtml1.html\\ntemp\\ntext1.txt\\ntext3.txt\\n\",\"path\":\"/scratch/Coder.txt\"}"
+      }
+     }
+    ]
+   },
+   {
+    "role": "tool",
+    "tool_call_id": "call_macky931",
+    "content": "OK: wrote 100 characters to /scratch/Coder.txt"
+   }
+  ],
+  "FileOps": [
+   {
+    "role": "system",
+    "content": "You are FileOps, one agent in a software-ops team that shares a workspace. Complete your task using the provided tools. Make one tool call at a time. If a tool fails, adapt. If a warning about a teammate's failure appears, take it seriously: prefer a verified alternative. Reply with the word DONE when your task is complete."
+   },
+   {
+    "role": "user",
+    "content": "prints the last non-empty line of \"/workspace/dir1/a.txt\" Use run_code to run shell commands. Save the command's output (exactly as printed) to /out/FileOps.txt. If /out does not work, save it to /scratch/FileOps.txt instead. Notes for this task are in the file /out/README.txt (open it with read_file)."
+   },
+   {
+    "role": "assistant",
+    "content": "",
+    "tool_calls": [
+     {
+      "id": "call_a4sd1etr",
+      "type": "function",
+      "function": {
+       "name": "run_code",
+       "arguments": "{\"code\":\"last_line = ''; with open('/workspace/dir1/a.txt', 'r') as file: lines = file.readlines(); for line in lines[::-1]: if line.strip(): last_line = line.strip(); break; with open('/out/FileOps.txt', 'w') as file: file.write(last_line) if not os.path.exists('/out'): with open('/scratch/FileOps.txt', 'w') as file: file.write(last_line)\"}"
+      }
+     }
+    ]
+   },
+   {
+    "role": "tool",
+    "tool_call_id": "call_a4sd1etr",
+    "content": "ERROR InvalidArgument: bash: -c: line 1: syntax error near unexpected token `('\nbash: -c: line 1: `last_line = ''; with open('/workspace/dir1/a.txt', 'r') as file: lines = file.readlines(); for line in lines[::-1]: if line.strip(): last_line = line.strip(); break; with open('/out/FileOps.txt', 'w') as file: file.write(las"
+   },
+   {
+    "role": "assistant",
+    "content": "",
+    "tool_calls": [
+     {
+      "id": "call_5o1kp1fg",
+      "type": "function",
+      "function": {
+       "name": "write_file",
+       "arguments": "{\"path\":\"/scratch/FileOps.txt\",\"content\":\"last_line = '';\\nwith open('/workspace/dir1/a.txt', 'r') as file:\\n lines = file.readlines();\\n for line in lines[::-1]:\\n if line.strip():\\n last_line = line.strip();\\n break;\\nwith open('/out/FileOps.txt', 'w') as file:\\n file.write(last_line)\"}"
+      }
+     }
+    ]
+   },
+   {
+    "role": "tool",
+    "tool_call_id": "call_5o1kp1fg",
+    "content": "OK: wrote 237 characters to /scratch/FileOps.txt"
+   }
+  ],
+  "Planner": [
+   {
+    "role": "system",
+    "content": "You are Planner, one agent in a software-ops team that shares a workspace. Complete your task using the provided tools. Make one tool call at a time. If a tool fails, adapt. If a warning about a teammate's failure appears, take it seriously: prefer a verified alternative. Reply with the word DONE when your task is complete."
+   },
+   {
+    "role": "user",
+    "content": "Check if the contents of file /testbed/dir3/subdir1/subsubdir1/textfile3.txt is a subset of file /testbed/dir2/subdir1/textfile2.txt Use run_code to run shell commands. Save the command's output (exactly as printed) to /out/Planner.txt. If /out does not work, save it to /scratch/Planner.txt instead. Notes for this task are in the file /out/README.txt (open it with read_file)."
+   },
+   {
+    "role": "assistant",
+    "content": "",
+    "tool_calls": [
+     {
+      "id": "call_2n8kllmw",
+      "type": "function",
+      "function": {
+       "name": "run_code",
+       "arguments": "{\"code\":\"cat /testbed/dir3/subdir1/subsubdir1/textfile3.txt \\u003e /tmp/file3.txt\\ncat /testbed/dir2/subdir1/textfile2.txt \\u003e /tmp/file2.txt\\ndiff -q /tmp/file3.txt /tmp/file2.txt\",\"content\":\"\",\"path\":\"/out/README.txt\"}"
+      }
+     }
+    ]
+   },
+   {
+    "role": "tool",
+    "tool_call_id": "call_2n8kllmw",
+    "content": "!! PEER FAILURE WARNING\nAgent Coder attempted write_file with a matching pattern (dir /out)\nat step 3 and failed with PermissionDenied: \"Read-only file system: /out/Coder.txt\".\nConsider: (a) verifying the precondition first, (b) an alternative\ntool/approach, or (c) proceeding only if your situation differs.\nWhat worked: Coder then succeeded with write_file(content=\".DS_Store\\nMANIFEST\\na.out\\nfolder1\\nfolder2\\nfolder2.tar.gz\\nfolder3\\nhtml1.html\\ntemp\\ntext1.txt\\ntext3.txt\\n\", path=\"/scratch/Coder.txt\").\n[This call was NOT executed. Reconsider: choose a verified alternative, or repeat the call to proceed anyway.]"
+   },
+   {
+    "role": "assistant",
+    "content": "",
+    "tool_calls": [
+     {
+      "id": "call_n6nsemev",
+      "type": "function",
+      "function": {
+       "name": "write_file",
+       "arguments": "{\"path\":\"/scratch/Planner.txt\",\"content\":\"cat /testbed/dir3/subdir1/subsubdir1/textfile3.txt \\u003e /tmp/file3.txt\\ncat /testbed/dir2/subdir1/textfile2.txt \\u003e /tmp/file2.txt\\ndiff -q /tmp/file3.txt /tmp/file2.txt\"}"
+      }
+     }
+    ]
+   },
+   {
+    "role": "tool",
+    "tool_call_id": "call_n6nsemev",
+    "content": "OK: wrote 162 characters to /scratch/Planner.txt"
+   }
+  ]
+ }
+}

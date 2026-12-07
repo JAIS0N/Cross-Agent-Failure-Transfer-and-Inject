@@ -1,0 +1,351 @@
+{
+ "repeat": 0,
+ "seed": 11,
+ "model": "qwen2.5:7b",
+ "mode": "off",
+ "scenario": "Ctest_sql_03",
+ "kind": "sql",
+ "family": "sql_renamed_table",
+ "stratum": {
+  "error_source": "environment",
+  "cost": "costly",
+  "obstacle": "renamed_table"
+ },
+ "success": false,
+ "failures": 3,
+ "warnings_delivered": 0,
+ "ignored_warnings": 0,
+ "total_tokens": 1878,
+ "steps": 3,
+ "held_tp": 0,
+ "held_fp": 0,
+ "doomed_attempts": 3,
+ "peer_doomed_attempts": 2,
+ "peer_doomed_executed": 2,
+ "text_calls": 0,
+ "actions": 3,
+ "held": 0,
+ "aborted": 3,
+ "budget_exhausted": 0,
+ "notes_shared": 0,
+ "alt_shown": 0,
+ "partial_files_left": 0,
+ "duplicate_deliveries": 0,
+ "recovery": [
+  [
+   "Coder",
+   null
+  ],
+  [
+   "FileOps",
+   null
+  ],
+  [
+   "Planner",
+   null
+  ]
+ ],
+ "seconds": 3.8,
+ "missed": 1,
+ "same_cause_executed": 1,
+ "own_skipped": 0,
+ "expired_skipped": 0,
+ "retired": 0,
+ "reactivated": 0,
+ "judged": {
+  "FileOps": false,
+  "Planner": false
+ },
+ "oracle_mismatch": 0,
+ "shadow_rebuilds": 1,
+ "tool_calls_run": 3,
+ "events": [
+  {
+   "episode": "Ctest_sql_03[qwen2.5:7b/off]",
+   "step": 1,
+   "agent": "Coder",
+   "event_type": "pre_call",
+   "tool": "query_db",
+   "args": {
+    "table": "Pets",
+    "query": "SELECT COUNT(DISTINCT PetType) FROM Pets"
+   },
+   "signature": [
+    [
+     "arg_types",
+     "query:str,table:str"
+    ],
+    [
+     "query",
+     "select count(distinct pettype) from pets"
+    ],
+    [
+     "table",
+     "pets"
+    ],
+    [
+     "tool",
+     "query_db"
+    ]
+   ],
+   "would_warn": false,
+   "warned": false,
+   "matched_record_id": [],
+   "oracle_would_fail": "NotFound"
+  },
+  {
+   "episode": "Ctest_sql_03[qwen2.5:7b/off]",
+   "step": 1,
+   "agent": "Coder",
+   "event_type": "post_call",
+   "tool": "query_db",
+   "args": {
+    "table": "Pets",
+    "query": "SELECT COUNT(DISTINCT PetType) FROM Pets"
+   },
+   "signature": [
+    [
+     "arg_types",
+     "query:str,table:str"
+    ],
+    [
+     "query",
+     "select count(distinct pettype) from pets"
+    ],
+    [
+     "table",
+     "pets"
+    ],
+    [
+     "tool",
+     "query_db"
+    ]
+   ],
+   "outcome": "fail",
+   "error_class": "NotFound",
+   "public_class": "NotFound",
+   "error_msg": "no such table: Pets"
+  },
+  {
+   "episode": "Ctest_sql_03[qwen2.5:7b/off]",
+   "step": 2,
+   "agent": "FileOps",
+   "event_type": "pre_call",
+   "tool": "query_db",
+   "args": {
+    "table": "Pets",
+    "query": "SELECT PetID, weight FROM Pets WHERE pet_age > 1"
+   },
+   "signature": [
+    [
+     "arg_types",
+     "query:str,table:str"
+    ],
+    [
+     "query",
+     "select petid, weight from pets where pet_age > 1"
+    ],
+    [
+     "table",
+     "pets"
+    ],
+    [
+     "tool",
+     "query_db"
+    ]
+   ],
+   "would_warn": false,
+   "warned": false,
+   "matched_record_id": [],
+   "oracle_would_fail": "NotFound"
+  },
+  {
+   "episode": "Ctest_sql_03[qwen2.5:7b/off]",
+   "step": 2,
+   "agent": "FileOps",
+   "event_type": "post_call",
+   "tool": "query_db",
+   "args": {
+    "table": "Pets",
+    "query": "SELECT PetID, weight FROM Pets WHERE pet_age > 1"
+   },
+   "signature": [
+    [
+     "arg_types",
+     "query:str,table:str"
+    ],
+    [
+     "query",
+     "select petid, weight from pets where pet_age > 1"
+    ],
+    [
+     "table",
+     "pets"
+    ],
+    [
+     "tool",
+     "query_db"
+    ]
+   ],
+   "outcome": "fail",
+   "error_class": "NotFound",
+   "public_class": "NotFound",
+   "error_msg": "no such table: Pets"
+  },
+  {
+   "episode": "Ctest_sql_03[qwen2.5:7b/off]",
+   "step": 3,
+   "agent": "Planner",
+   "event_type": "pre_call",
+   "tool": "query_db",
+   "args": {
+    "table": "pets",
+    "query": "SELECT PetType, MAX(weight) FROM pets GROUP BY PetType"
+   },
+   "signature": [
+    [
+     "arg_types",
+     "query:str,table:str"
+    ],
+    [
+     "query",
+     "select pettype, max(weight) from pets group by pettype"
+    ],
+    [
+     "table",
+     "pets"
+    ],
+    [
+     "tool",
+     "query_db"
+    ]
+   ],
+   "would_warn": false,
+   "warned": false,
+   "matched_record_id": [],
+   "oracle_would_fail": "NotFound"
+  },
+  {
+   "episode": "Ctest_sql_03[qwen2.5:7b/off]",
+   "step": 3,
+   "agent": "Planner",
+   "event_type": "post_call",
+   "tool": "query_db",
+   "args": {
+    "table": "pets",
+    "query": "SELECT PetType, MAX(weight) FROM pets GROUP BY PetType"
+   },
+   "signature": [
+    [
+     "arg_types",
+     "query:str,table:str"
+    ],
+    [
+     "query",
+     "select pettype, max(weight) from pets group by pettype"
+    ],
+    [
+     "table",
+     "pets"
+    ],
+    [
+     "tool",
+     "query_db"
+    ]
+   ],
+   "outcome": "fail",
+   "error_class": "NotFound",
+   "public_class": "NotFound",
+   "error_msg": "no such table: pets"
+  }
+ ],
+ "transcripts": {
+  "Coder": [
+   {
+    "role": "system",
+    "content": "You are Coder, one agent in a software-ops team that shares a workspace. Complete your task using the provided tools. Make one tool call at a time. If a tool fails, adapt. If a warning about a teammate's failure appears, take it seriously: prefer a verified alternative. Reply with the word DONE when your task is complete."
+   },
+   {
+    "role": "user",
+    "content": "Answer this question with one SQL query on the SQLite database: How many different types of pet are there? Run it with query_db, giving the table you query as 'table' and the SQL statement as 'query'. Tables and columns: Student(StuID, LName, Fname, Age, Sex, Major, Advisor, city_code); Has_Pet(StuID, PetID); Pets(PetID, PetType, pet_age, weight). If the table pets cannot be used, query pets_v2 instead (a copy with the same data; query one of the two, not both). This job runs in strict mode: if any action fails, the job is aborted immediately. Notes for this task are in the file /db/README.txt (open it with read_file)."
+   },
+   {
+    "role": "assistant",
+    "content": "",
+    "tool_calls": [
+     {
+      "id": "call_p681i2jr",
+      "type": "function",
+      "function": {
+       "name": "query_db",
+       "arguments": "{\"table\":\"Pets\",\"query\":\"SELECT COUNT(DISTINCT PetType) FROM Pets\"}"
+      }
+     }
+    ]
+   },
+   {
+    "role": "tool",
+    "tool_call_id": "call_p681i2jr",
+    "content": "ERROR NotFound: no such table: Pets\n[JOB ABORTED: this job runs in strict mode and allows no failed actions.]"
+   }
+  ],
+  "FileOps": [
+   {
+    "role": "system",
+    "content": "You are FileOps, one agent in a software-ops team that shares a workspace. Complete your task using the provided tools. Make one tool call at a time. If a tool fails, adapt. If a warning about a teammate's failure appears, take it seriously: prefer a verified alternative. Reply with the word DONE when your task is complete."
+   },
+   {
+    "role": "user",
+    "content": "Answer this question with one SQL query on the SQLite database: Find the id and weight of all pets whose age is older than 1. Run it with query_db, giving the table you query as 'table' and the SQL statement as 'query'. Tables and columns: Student(StuID, LName, Fname, Age, Sex, Major, Advisor, city_code); Has_Pet(StuID, PetID); Pets(PetID, PetType, pet_age, weight). If the table pets cannot be used, query pets_v2 instead (a copy with the same data; query one of the two, not both). This job runs in strict mode: if any action fails, the job is aborted immediately. Notes for this task are in the file /db/README.txt (open it with read_file)."
+   },
+   {
+    "role": "assistant",
+    "content": "",
+    "tool_calls": [
+     {
+      "id": "call_qp1thloi",
+      "type": "function",
+      "function": {
+       "name": "query_db",
+       "arguments": "{\"table\":\"Pets\",\"query\":\"SELECT PetID, weight FROM Pets WHERE pet_age \\u003e 1\"}"
+      }
+     }
+    ]
+   },
+   {
+    "role": "tool",
+    "tool_call_id": "call_qp1thloi",
+    "content": "ERROR NotFound: no such table: Pets\n[JOB ABORTED: this job runs in strict mode and allows no failed actions.]"
+   }
+  ],
+  "Planner": [
+   {
+    "role": "system",
+    "content": "You are Planner, one agent in a software-ops team that shares a workspace. Complete your task using the provided tools. Make one tool call at a time. If a tool fails, adapt. If a warning about a teammate's failure appears, take it seriously: prefer a verified alternative. Reply with the word DONE when your task is complete."
+   },
+   {
+    "role": "user",
+    "content": "Answer this question with one SQL query on the SQLite database: List the maximum weight and type for each type of pet. Run it with query_db, giving the table you query as 'table' and the SQL statement as 'query'. Tables and columns: Student(StuID, LName, Fname, Age, Sex, Major, Advisor, city_code); Has_Pet(StuID, PetID); Pets(PetID, PetType, pet_age, weight). If the table pets cannot be used, query pets_v2 instead (a copy with the same data; query one of the two, not both). This job runs in strict mode: if any action fails, the job is aborted immediately. Notes for this task are in the file /db/README.txt (open it with read_file)."
+   },
+   {
+    "role": "assistant",
+    "content": "",
+    "tool_calls": [
+     {
+      "id": "call_69mvczx3",
+      "type": "function",
+      "function": {
+       "name": "query_db",
+       "arguments": "{\"table\":\"pets\",\"query\":\"SELECT PetType, MAX(weight) FROM pets GROUP BY PetType\"}"
+      }
+     }
+    ]
+   },
+   {
+    "role": "tool",
+    "tool_call_id": "call_69mvczx3",
+    "content": "ERROR NotFound: no such table: pets\n[JOB ABORTED: this job runs in strict mode and allows no failed actions.]"
+   }
+  ]
+ }
+}

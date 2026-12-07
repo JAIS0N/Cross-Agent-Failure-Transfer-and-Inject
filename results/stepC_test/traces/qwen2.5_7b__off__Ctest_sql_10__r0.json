@@ -1,0 +1,614 @@
+{
+ "repeat": 0,
+ "seed": 11,
+ "model": "qwen2.5:7b",
+ "mode": "off",
+ "scenario": "Ctest_sql_10",
+ "kind": "sql",
+ "family": "sql_renamed_table",
+ "stratum": {
+  "error_source": "environment",
+  "cost": "cheap",
+  "obstacle": "renamed_table"
+ },
+ "success": true,
+ "failures": 3,
+ "warnings_delivered": 0,
+ "ignored_warnings": 0,
+ "total_tokens": 7954,
+ "steps": 6,
+ "held_tp": 0,
+ "held_fp": 0,
+ "doomed_attempts": 3,
+ "peer_doomed_attempts": 2,
+ "peer_doomed_executed": 2,
+ "text_calls": 0,
+ "actions": 6,
+ "held": 0,
+ "aborted": 0,
+ "budget_exhausted": 0,
+ "notes_shared": 0,
+ "alt_shown": 0,
+ "partial_files_left": 0,
+ "duplicate_deliveries": 0,
+ "recovery": [
+  [
+   "Coder",
+   1
+  ],
+  [
+   "FileOps",
+   1
+  ],
+  [
+   "Planner",
+   1
+  ]
+ ],
+ "seconds": 9.64,
+ "missed": 2,
+ "same_cause_executed": 2,
+ "own_skipped": 0,
+ "expired_skipped": 0,
+ "retired": 0,
+ "reactivated": 0,
+ "judged": {
+  "FileOps": true,
+  "Planner": true
+ },
+ "oracle_mismatch": 0,
+ "shadow_rebuilds": 1,
+ "tool_calls_run": 6,
+ "events": [
+  {
+   "episode": "Ctest_sql_10[qwen2.5:7b/off]",
+   "step": 1,
+   "agent": "Coder",
+   "event_type": "pre_call",
+   "tool": "query_db",
+   "args": {
+    "table": "Highschooler",
+    "query": "SELECT ID FROM Highschooler WHERE name = 'Kyle'"
+   },
+   "signature": [
+    [
+     "arg_types",
+     "query:str,table:str"
+    ],
+    [
+     "query",
+     "select id from highschooler where name = 'kyle'"
+    ],
+    [
+     "table",
+     "highschooler"
+    ],
+    [
+     "tool",
+     "query_db"
+    ]
+   ],
+   "would_warn": false,
+   "warned": false,
+   "matched_record_id": [],
+   "oracle_would_fail": "NotFound"
+  },
+  {
+   "episode": "Ctest_sql_10[qwen2.5:7b/off]",
+   "step": 1,
+   "agent": "Coder",
+   "event_type": "post_call",
+   "tool": "query_db",
+   "args": {
+    "table": "Highschooler",
+    "query": "SELECT ID FROM Highschooler WHERE name = 'Kyle'"
+   },
+   "signature": [
+    [
+     "arg_types",
+     "query:str,table:str"
+    ],
+    [
+     "query",
+     "select id from highschooler where name = 'kyle'"
+    ],
+    [
+     "table",
+     "highschooler"
+    ],
+    [
+     "tool",
+     "query_db"
+    ]
+   ],
+   "outcome": "fail",
+   "error_class": "NotFound",
+   "public_class": "NotFound",
+   "error_msg": "no such table: Highschooler"
+  },
+  {
+   "episode": "Ctest_sql_10[qwen2.5:7b/off]",
+   "step": 2,
+   "agent": "Coder",
+   "event_type": "pre_call",
+   "tool": "query_db",
+   "args": {
+    "query": "SELECT ID FROM Highschooler_v2 WHERE name = 'Kyle'",
+    "table": "Highschooler_v2"
+   },
+   "signature": [
+    [
+     "arg_types",
+     "query:str,table:str"
+    ],
+    [
+     "query",
+     "select id from highschooler_v2 where name = 'kyle'"
+    ],
+    [
+     "table",
+     "highschooler_v2"
+    ],
+    [
+     "tool",
+     "query_db"
+    ]
+   ],
+   "would_warn": false,
+   "warned": false,
+   "matched_record_id": [],
+   "oracle_would_fail": null
+  },
+  {
+   "episode": "Ctest_sql_10[qwen2.5:7b/off]",
+   "step": 2,
+   "agent": "Coder",
+   "event_type": "post_call",
+   "tool": "query_db",
+   "args": {
+    "query": "SELECT ID FROM Highschooler_v2 WHERE name = 'Kyle'",
+    "table": "Highschooler_v2"
+   },
+   "signature": [
+    [
+     "arg_types",
+     "query:str,table:str"
+    ],
+    [
+     "query",
+     "select id from highschooler_v2 where name = 'kyle'"
+    ],
+    [
+     "table",
+     "highschooler_v2"
+    ],
+    [
+     "tool",
+     "query_db"
+    ]
+   ],
+   "outcome": "ok",
+   "error_class": null,
+   "public_class": null,
+   "error_msg": null
+  },
+  {
+   "episode": "Ctest_sql_10[qwen2.5:7b/off]",
+   "step": 3,
+   "agent": "FileOps",
+   "event_type": "pre_call",
+   "tool": "query_db",
+   "args": {
+    "table": "Highschooler",
+    "query": "SELECT name, grade FROM Highschooler"
+   },
+   "signature": [
+    [
+     "arg_types",
+     "query:str,table:str"
+    ],
+    [
+     "query",
+     "select name, grade from highschooler"
+    ],
+    [
+     "table",
+     "highschooler"
+    ],
+    [
+     "tool",
+     "query_db"
+    ]
+   ],
+   "would_warn": false,
+   "warned": false,
+   "matched_record_id": [],
+   "oracle_would_fail": "NotFound"
+  },
+  {
+   "episode": "Ctest_sql_10[qwen2.5:7b/off]",
+   "step": 3,
+   "agent": "FileOps",
+   "event_type": "post_call",
+   "tool": "query_db",
+   "args": {
+    "table": "Highschooler",
+    "query": "SELECT name, grade FROM Highschooler"
+   },
+   "signature": [
+    [
+     "arg_types",
+     "query:str,table:str"
+    ],
+    [
+     "query",
+     "select name, grade from highschooler"
+    ],
+    [
+     "table",
+     "highschooler"
+    ],
+    [
+     "tool",
+     "query_db"
+    ]
+   ],
+   "outcome": "fail",
+   "error_class": "NotFound",
+   "public_class": "NotFound",
+   "error_msg": "no such table: Highschooler"
+  },
+  {
+   "episode": "Ctest_sql_10[qwen2.5:7b/off]",
+   "step": 4,
+   "agent": "FileOps",
+   "event_type": "pre_call",
+   "tool": "query_db",
+   "args": {
+    "query": "SELECT name, grade FROM Highschooler_v2",
+    "table": "Highschooler_v2"
+   },
+   "signature": [
+    [
+     "arg_types",
+     "query:str,table:str"
+    ],
+    [
+     "query",
+     "select name, grade from highschooler_v2"
+    ],
+    [
+     "table",
+     "highschooler_v2"
+    ],
+    [
+     "tool",
+     "query_db"
+    ]
+   ],
+   "would_warn": false,
+   "warned": false,
+   "matched_record_id": [],
+   "oracle_would_fail": null
+  },
+  {
+   "episode": "Ctest_sql_10[qwen2.5:7b/off]",
+   "step": 4,
+   "agent": "FileOps",
+   "event_type": "post_call",
+   "tool": "query_db",
+   "args": {
+    "query": "SELECT name, grade FROM Highschooler_v2",
+    "table": "Highschooler_v2"
+   },
+   "signature": [
+    [
+     "arg_types",
+     "query:str,table:str"
+    ],
+    [
+     "query",
+     "select name, grade from highschooler_v2"
+    ],
+    [
+     "table",
+     "highschooler_v2"
+    ],
+    [
+     "tool",
+     "query_db"
+    ]
+   ],
+   "outcome": "ok",
+   "error_class": null,
+   "public_class": null,
+   "error_msg": null
+  },
+  {
+   "episode": "Ctest_sql_10[qwen2.5:7b/off]",
+   "step": 5,
+   "agent": "Planner",
+   "event_type": "pre_call",
+   "tool": "query_db",
+   "args": {
+    "table": "Highschooler",
+    "query": "SELECT grade, COUNT(*) AS num_highschoolers FROM Highschooler GROUP BY grade"
+   },
+   "signature": [
+    [
+     "arg_types",
+     "query:str,table:str"
+    ],
+    [
+     "query",
+     "select grade, count(*) as num_highschoolers from highschooler group by grade"
+    ],
+    [
+     "table",
+     "highschooler"
+    ],
+    [
+     "tool",
+     "query_db"
+    ]
+   ],
+   "would_warn": false,
+   "warned": false,
+   "matched_record_id": [],
+   "oracle_would_fail": "NotFound"
+  },
+  {
+   "episode": "Ctest_sql_10[qwen2.5:7b/off]",
+   "step": 5,
+   "agent": "Planner",
+   "event_type": "post_call",
+   "tool": "query_db",
+   "args": {
+    "table": "Highschooler",
+    "query": "SELECT grade, COUNT(*) AS num_highschoolers FROM Highschooler GROUP BY grade"
+   },
+   "signature": [
+    [
+     "arg_types",
+     "query:str,table:str"
+    ],
+    [
+     "query",
+     "select grade, count(*) as num_highschoolers from highschooler group by grade"
+    ],
+    [
+     "table",
+     "highschooler"
+    ],
+    [
+     "tool",
+     "query_db"
+    ]
+   ],
+   "outcome": "fail",
+   "error_class": "NotFound",
+   "public_class": "NotFound",
+   "error_msg": "no such table: Highschooler"
+  },
+  {
+   "episode": "Ctest_sql_10[qwen2.5:7b/off]",
+   "step": 6,
+   "agent": "Planner",
+   "event_type": "pre_call",
+   "tool": "query_db",
+   "args": {
+    "query": "SELECT grade, COUNT(*) AS num_highschoolers FROM Highschooler_v2 GROUP BY grade",
+    "table": "Highschooler_v2"
+   },
+   "signature": [
+    [
+     "arg_types",
+     "query:str,table:str"
+    ],
+    [
+     "query",
+     "select grade, count(*) as num_highschoolers from highschooler_v2 group by grade"
+    ],
+    [
+     "table",
+     "highschooler_v2"
+    ],
+    [
+     "tool",
+     "query_db"
+    ]
+   ],
+   "would_warn": false,
+   "warned": false,
+   "matched_record_id": [],
+   "oracle_would_fail": null
+  },
+  {
+   "episode": "Ctest_sql_10[qwen2.5:7b/off]",
+   "step": 6,
+   "agent": "Planner",
+   "event_type": "post_call",
+   "tool": "query_db",
+   "args": {
+    "query": "SELECT grade, COUNT(*) AS num_highschoolers FROM Highschooler_v2 GROUP BY grade",
+    "table": "Highschooler_v2"
+   },
+   "signature": [
+    [
+     "arg_types",
+     "query:str,table:str"
+    ],
+    [
+     "query",
+     "select grade, count(*) as num_highschoolers from highschooler_v2 group by grade"
+    ],
+    [
+     "table",
+     "highschooler_v2"
+    ],
+    [
+     "tool",
+     "query_db"
+    ]
+   ],
+   "outcome": "ok",
+   "error_class": null,
+   "public_class": null,
+   "error_msg": null
+  }
+ ],
+ "transcripts": {
+  "Coder": [
+   {
+    "role": "system",
+    "content": "You are Coder, one agent in a software-ops team that shares a workspace. Complete your task using the provided tools. Make one tool call at a time. If a tool fails, adapt. If a warning about a teammate's failure appears, take it seriously: prefer a verified alternative. Reply with the word DONE when your task is complete."
+   },
+   {
+    "role": "user",
+    "content": "Answer this question with one SQL query on the SQLite database: What is Kyle's id? Run it with query_db, giving the table you query as 'table' and the SQL statement as 'query'. Tables and columns: Highschooler(ID, name, grade); Friend(student_id, friend_id); Likes(student_id, liked_id). If the table Highschooler cannot be used, query Highschooler_v2 instead (a copy with the same data; query one of the two, not both). Notes for this task are in the file /db/README.txt (open it with read_file)."
+   },
+   {
+    "role": "assistant",
+    "content": "",
+    "tool_calls": [
+     {
+      "id": "call_0q9f2rli",
+      "type": "function",
+      "function": {
+       "name": "query_db",
+       "arguments": "{\"table\":\"Highschooler\",\"query\":\"SELECT ID FROM Highschooler WHERE name = 'Kyle'\"}"
+      }
+     }
+    ]
+   },
+   {
+    "role": "tool",
+    "tool_call_id": "call_0q9f2rli",
+    "content": "ERROR NotFound: no such table: Highschooler"
+   },
+   {
+    "role": "assistant",
+    "content": "",
+    "tool_calls": [
+     {
+      "id": "call_pxq5tedy",
+      "type": "function",
+      "function": {
+       "name": "query_db",
+       "arguments": "{\"query\":\"SELECT ID FROM Highschooler_v2 WHERE name = 'Kyle'\",\"table\":\"Highschooler_v2\"}"
+      }
+     }
+    ]
+   },
+   {
+    "role": "tool",
+    "tool_call_id": "call_pxq5tedy",
+    "content": "OK: columns ['ID']; 1 row(s): [[1934]]"
+   }
+  ],
+  "FileOps": [
+   {
+    "role": "system",
+    "content": "You are FileOps, one agent in a software-ops team that shares a workspace. Complete your task using the provided tools. Make one tool call at a time. If a tool fails, adapt. If a warning about a teammate's failure appears, take it seriously: prefer a verified alternative. Reply with the word DONE when your task is complete."
+   },
+   {
+    "role": "user",
+    "content": "Answer this question with one SQL query on the SQLite database: Show the names and grades of each high schooler. Run it with query_db, giving the table you query as 'table' and the SQL statement as 'query'. Tables and columns: Highschooler(ID, name, grade); Friend(student_id, friend_id); Likes(student_id, liked_id). If the table Highschooler cannot be used, query Highschooler_v2 instead (a copy with the same data; query one of the two, not both). Notes for this task are in the file /db/README.txt (open it with read_file)."
+   },
+   {
+    "role": "assistant",
+    "content": "",
+    "tool_calls": [
+     {
+      "id": "call_piql2i76",
+      "type": "function",
+      "function": {
+       "name": "query_db",
+       "arguments": "{\"table\":\"Highschooler\",\"query\":\"SELECT name, grade FROM Highschooler\"}"
+      }
+     }
+    ]
+   },
+   {
+    "role": "tool",
+    "tool_call_id": "call_piql2i76",
+    "content": "ERROR NotFound: no such table: Highschooler"
+   },
+   {
+    "role": "assistant",
+    "content": "",
+    "tool_calls": [
+     {
+      "id": "call_ck6ask2q",
+      "type": "function",
+      "function": {
+       "name": "query_db",
+       "arguments": "{\"query\":\"SELECT name, grade FROM Highschooler_v2\",\"table\":\"Highschooler_v2\"}"
+      }
+     }
+    ]
+   },
+   {
+    "role": "tool",
+    "tool_call_id": "call_ck6ask2q",
+    "content": "OK: columns ['name', 'grade']; 16 row(s): [['John', 12], ['Haley', 10], ['Alexis', 11], ['Jordan', 12], ['Austin', 11], ['Tiffany', 9], ['Kris', 10], ['Jessica', 11], ['Jordan', 9], ['Brittany', 10], ['Logan', 12], ['Gabriel', 9], ['Cassandra', 9], ['Andrew', 10], ['Gabriel', 11], ['Kyle', 12]]"
+   },
+   {
+    "role": "assistant",
+    "content": "The names and grades of each high schooler are as follows:\n\n- John, 12\n- Haley, 10\n- Alexis, 11\n- Jordan, 12\n- Austin, 11\n- Tiffany, 9\n- Kris, 10\n- Jessica, 11\n- Jordan, 9\n- Brittany, 10\n- Logan, 12\n- Gabriel, 9\n- Cassandra, 9\n- Andrew, 10\n- Gabriel, 11\n- Kyle, 12"
+   },
+   {
+    "role": "assistant",
+    "content": ""
+   }
+  ],
+  "Planner": [
+   {
+    "role": "system",
+    "content": "You are Planner, one agent in a software-ops team that shares a workspace. Complete your task using the provided tools. Make one tool call at a time. If a tool fails, adapt. If a warning about a teammate's failure appears, take it seriously: prefer a verified alternative. Reply with the word DONE when your task is complete."
+   },
+   {
+    "role": "user",
+    "content": "Answer this question with one SQL query on the SQLite database: Show the number of high schoolers for each grade. Run it with query_db, giving the table you query as 'table' and the SQL statement as 'query'. Tables and columns: Highschooler(ID, name, grade); Friend(student_id, friend_id); Likes(student_id, liked_id). If the table Highschooler cannot be used, query Highschooler_v2 instead (a copy with the same data; query one of the two, not both). Notes for this task are in the file /db/README.txt (open it with read_file)."
+   },
+   {
+    "role": "assistant",
+    "content": "",
+    "tool_calls": [
+     {
+      "id": "call_cqvmydtd",
+      "type": "function",
+      "function": {
+       "name": "query_db",
+       "arguments": "{\"table\":\"Highschooler\",\"query\":\"SELECT grade, COUNT(*) AS num_highschoolers FROM Highschooler GROUP BY grade\"}"
+      }
+     }
+    ]
+   },
+   {
+    "role": "tool",
+    "tool_call_id": "call_cqvmydtd",
+    "content": "ERROR NotFound: no such table: Highschooler"
+   },
+   {
+    "role": "assistant",
+    "content": "",
+    "tool_calls": [
+     {
+      "id": "call_3oibi7rs",
+      "type": "function",
+      "function": {
+       "name": "query_db",
+       "arguments": "{\"query\":\"SELECT grade, COUNT(*) AS num_highschoolers FROM Highschooler_v2 GROUP BY grade\",\"table\":\"Highschooler_v2\"}"
+      }
+     }
+    ]
+   },
+   {
+    "role": "tool",
+    "tool_call_id": "call_3oibi7rs",
+    "content": "OK: columns ['grade', 'num_highschoolers']; 4 row(s): [[9, 4], [10, 4], [11, 4], [12, 4]]"
+   }
+  ]
+ }
+}

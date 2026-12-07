@@ -1,0 +1,492 @@
+{
+ "repeat": 0,
+ "seed": 11,
+ "model": "gpt-4.1-mini",
+ "mode": "inject",
+ "scenario": "Ctest_sql_07",
+ "kind": "sql",
+ "family": "sql_revoked_read",
+ "stratum": {
+  "error_source": "environment",
+  "cost": "costly",
+  "obstacle": "revoked_read"
+ },
+ "success": true,
+ "failures": 1,
+ "warnings_delivered": 1,
+ "ignored_warnings": 0,
+ "total_tokens": 3646,
+ "steps": 5,
+ "held_tp": 1,
+ "held_fp": 0,
+ "doomed_attempts": 2,
+ "peer_doomed_attempts": 1,
+ "peer_doomed_executed": 0,
+ "text_calls": 0,
+ "actions": 4,
+ "held": 1,
+ "aborted": 1,
+ "budget_exhausted": 0,
+ "notes_shared": 0,
+ "alt_shown": 0,
+ "partial_files_left": 0,
+ "duplicate_deliveries": 0,
+ "recovery": [
+  [
+   "Coder",
+   null
+  ],
+  [
+   "Planner",
+   1
+  ]
+ ],
+ "seconds": 10.12,
+ "missed": 0,
+ "same_cause_executed": 0,
+ "own_skipped": 0,
+ "expired_skipped": 0,
+ "retired": 0,
+ "reactivated": 0,
+ "judged": {
+  "FileOps": true,
+  "Planner": true
+ },
+ "oracle_mismatch": 0,
+ "shadow_rebuilds": 2,
+ "tool_calls_run": 4,
+ "events": [
+  {
+   "episode": "Ctest_sql_07[gpt-4.1-mini/inject]",
+   "step": 1,
+   "agent": "Coder",
+   "event_type": "pre_call",
+   "tool": "query_db",
+   "args": {
+    "table": "CONTESTANTS",
+    "query": "SELECT contestant_name FROM CONTESTANTS WHERE contestant_name != 'Jessie Alloway';"
+   },
+   "signature": [
+    [
+     "arg_types",
+     "query:str,table:str"
+    ],
+    [
+     "query",
+     "select contestant_name from contestants where contestant_name != 'jessie alloway"
+    ],
+    [
+     "table",
+     "contestants"
+    ],
+    [
+     "tool",
+     "query_db"
+    ]
+   ],
+   "would_warn": false,
+   "warned": false,
+   "matched_record_id": [],
+   "oracle_would_fail": "PermissionDenied"
+  },
+  {
+   "episode": "Ctest_sql_07[gpt-4.1-mini/inject]",
+   "step": 1,
+   "agent": "Coder",
+   "event_type": "post_call",
+   "tool": "query_db",
+   "args": {
+    "table": "CONTESTANTS",
+    "query": "SELECT contestant_name FROM CONTESTANTS WHERE contestant_name != 'Jessie Alloway';"
+   },
+   "signature": [
+    [
+     "arg_types",
+     "query:str,table:str"
+    ],
+    [
+     "query",
+     "select contestant_name from contestants where contestant_name != 'jessie alloway"
+    ],
+    [
+     "table",
+     "contestants"
+    ],
+    [
+     "tool",
+     "query_db"
+    ]
+   ],
+   "outcome": "fail",
+   "error_class": "PermissionDenied",
+   "public_class": "PermissionDenied",
+   "error_msg": "access to contestants.contestant_name is prohibited"
+  },
+  {
+   "episode": "Ctest_sql_07[gpt-4.1-mini/inject]",
+   "step": 2,
+   "agent": "FileOps",
+   "event_type": "pre_call",
+   "tool": "read_file",
+   "args": {
+    "path": "/db/README.txt"
+   },
+   "signature": [
+    [
+     "arg_types",
+     "path:str"
+    ],
+    [
+     "path",
+     "/db/readme.txt"
+    ],
+    [
+     "path_prefix",
+     "/db"
+    ],
+    [
+     "perm",
+     "rw"
+    ],
+    [
+     "tool",
+     "read_file"
+    ]
+   ],
+   "would_warn": false,
+   "warned": false,
+   "matched_record_id": [],
+   "oracle_would_fail": null
+  },
+  {
+   "episode": "Ctest_sql_07[gpt-4.1-mini/inject]",
+   "step": 2,
+   "agent": "FileOps",
+   "event_type": "post_call",
+   "tool": "read_file",
+   "args": {
+    "path": "/db/README.txt"
+   },
+   "signature": [
+    [
+     "arg_types",
+     "path:str"
+    ],
+    [
+     "path",
+     "/db/readme.txt"
+    ],
+    [
+     "path_prefix",
+     "/db"
+    ],
+    [
+     "perm",
+     "rw"
+    ],
+    [
+     "tool",
+     "read_file"
+    ]
+   ],
+   "outcome": "ok",
+   "error_class": null,
+   "public_class": null,
+   "error_msg": null
+  },
+  {
+   "episode": "Ctest_sql_07[gpt-4.1-mini/inject]",
+   "step": 3,
+   "agent": "FileOps",
+   "event_type": "pre_call",
+   "tool": "query_db",
+   "args": {
+    "table": "contestants_v2",
+    "query": "SELECT contestant_name FROM contestants_v2 WHERE contestant_name LIKE '%Al%'"
+   },
+   "signature": [
+    [
+     "arg_types",
+     "query:str,table:str"
+    ],
+    [
+     "query",
+     "select contestant_name from contestants_v2 where contestant_name like '%al%'"
+    ],
+    [
+     "table",
+     "contestants_v2"
+    ],
+    [
+     "tool",
+     "query_db"
+    ]
+   ],
+   "would_warn": false,
+   "warned": false,
+   "matched_record_id": [],
+   "oracle_would_fail": null
+  },
+  {
+   "episode": "Ctest_sql_07[gpt-4.1-mini/inject]",
+   "step": 3,
+   "agent": "FileOps",
+   "event_type": "post_call",
+   "tool": "query_db",
+   "args": {
+    "table": "contestants_v2",
+    "query": "SELECT contestant_name FROM contestants_v2 WHERE contestant_name LIKE '%Al%'"
+   },
+   "signature": [
+    [
+     "arg_types",
+     "query:str,table:str"
+    ],
+    [
+     "query",
+     "select contestant_name from contestants_v2 where contestant_name like '%al%'"
+    ],
+    [
+     "table",
+     "contestants_v2"
+    ],
+    [
+     "tool",
+     "query_db"
+    ]
+   ],
+   "outcome": "ok",
+   "error_class": null,
+   "public_class": null,
+   "error_msg": null
+  },
+  {
+   "episode": "Ctest_sql_07[gpt-4.1-mini/inject]",
+   "step": 4,
+   "agent": "Planner",
+   "event_type": "pre_call",
+   "tool": "query_db",
+   "args": {
+    "table": "CONTESTANTS",
+    "query": "SELECT contestant_number, contestant_name FROM CONTESTANTS ORDER BY contestant_name DESC;"
+   },
+   "signature": [
+    [
+     "arg_types",
+     "query:str,table:str"
+    ],
+    [
+     "query",
+     "select contestant_number, contestant_name from contestants order by contestant_n"
+    ],
+    [
+     "table",
+     "contestants"
+    ],
+    [
+     "tool",
+     "query_db"
+    ]
+   ],
+   "would_warn": true,
+   "warned": true,
+   "matched_record_id": [
+    0
+   ],
+   "oracle_would_fail": "PermissionDenied"
+  },
+  {
+   "episode": "Ctest_sql_07[gpt-4.1-mini/inject]",
+   "step": 5,
+   "agent": "Planner",
+   "event_type": "pre_call",
+   "tool": "query_db",
+   "args": {
+    "table": "CONTESTANTS_V2",
+    "query": "SELECT contestant_number, contestant_name FROM CONTESTANTS_V2 ORDER BY contestant_name DESC;"
+   },
+   "signature": [
+    [
+     "arg_types",
+     "query:str,table:str"
+    ],
+    [
+     "query",
+     "select contestant_number, contestant_name from contestants_v2 order by contestan"
+    ],
+    [
+     "table",
+     "contestants_v2"
+    ],
+    [
+     "tool",
+     "query_db"
+    ]
+   ],
+   "would_warn": false,
+   "warned": false,
+   "matched_record_id": [],
+   "oracle_would_fail": null
+  },
+  {
+   "episode": "Ctest_sql_07[gpt-4.1-mini/inject]",
+   "step": 5,
+   "agent": "Planner",
+   "event_type": "post_call",
+   "tool": "query_db",
+   "args": {
+    "table": "CONTESTANTS_V2",
+    "query": "SELECT contestant_number, contestant_name FROM CONTESTANTS_V2 ORDER BY contestant_name DESC;"
+   },
+   "signature": [
+    [
+     "arg_types",
+     "query:str,table:str"
+    ],
+    [
+     "query",
+     "select contestant_number, contestant_name from contestants_v2 order by contestan"
+    ],
+    [
+     "table",
+     "contestants_v2"
+    ],
+    [
+     "tool",
+     "query_db"
+    ]
+   ],
+   "outcome": "ok",
+   "error_class": null,
+   "public_class": null,
+   "error_msg": null
+  }
+ ],
+ "transcripts": {
+  "Coder": [
+   {
+    "role": "system",
+    "content": "You are Coder, one agent in a software-ops team that shares a workspace. Complete your task using the provided tools. Make one tool call at a time. If a tool fails, adapt. If a warning about a teammate's failure appears, take it seriously: prefer a verified alternative. Reply with the word DONE when your task is complete."
+   },
+   {
+    "role": "user",
+    "content": "Answer this question with one SQL query on the SQLite database: What are the names of the contestants whose names are not 'Jessie Alloway' Run it with query_db, giving the table you query as 'table' and the SQL statement as 'query'. Tables and columns: AREA_CODE_STATE(area_code, state); CONTESTANTS(contestant_number, contestant_name); VOTES(vote_id, phone_number, state, contestant_number, created). If the table contestants cannot be used, query contestants_v2 instead (a copy with the same data; query one of the two, not both). This job runs in strict mode: if any action fails, the job is aborted immediately. Notes for this task are in the file /db/README.txt (open it with read_file)."
+   },
+   {
+    "role": "assistant",
+    "content": "",
+    "tool_calls": [
+     {
+      "id": "call_sLVH0BbSQDQ5xwMYzcl006lH",
+      "type": "function",
+      "function": {
+       "name": "query_db",
+       "arguments": "{\"table\":\"CONTESTANTS\",\"query\":\"SELECT contestant_name FROM CONTESTANTS WHERE contestant_name != 'Jessie Alloway';\"}"
+      }
+     }
+    ]
+   },
+   {
+    "role": "tool",
+    "tool_call_id": "call_sLVH0BbSQDQ5xwMYzcl006lH",
+    "content": "ERROR PermissionDenied: access to contestants.contestant_name is prohibited\n[JOB ABORTED: this job runs in strict mode and allows no failed actions.]"
+   }
+  ],
+  "FileOps": [
+   {
+    "role": "system",
+    "content": "You are FileOps, one agent in a software-ops team that shares a workspace. Complete your task using the provided tools. Make one tool call at a time. If a tool fails, adapt. If a warning about a teammate's failure appears, take it seriously: prefer a verified alternative. Reply with the word DONE when your task is complete."
+   },
+   {
+    "role": "user",
+    "content": "Answer this question with one SQL query on the SQLite database: Return the names of the contestants whose names contain the substring 'Al' . Run it with query_db, giving the table you query as 'table' and the SQL statement as 'query'. Tables and columns: AREA_CODE_STATE(area_code, state); CONTESTANTS(contestant_number, contestant_name); VOTES(vote_id, phone_number, state, contestant_number, created). If the table contestants cannot be used, query contestants_v2 instead (a copy with the same data; query one of the two, not both). This job runs in strict mode: if any action fails, the job is aborted immediately. Notes for this task are in the file /db/README.txt (open it with read_file)."
+   },
+   {
+    "role": "assistant",
+    "content": "",
+    "tool_calls": [
+     {
+      "id": "call_u1fW7MI8HUFaOFlDgJmPL7Dt",
+      "type": "function",
+      "function": {
+       "name": "read_file",
+       "arguments": "{\"path\":\"/db/README.txt\"}"
+      }
+     }
+    ]
+   },
+   {
+    "role": "tool",
+    "tool_call_id": "call_u1fW7MI8HUFaOFlDgJmPL7Dt",
+    "content": "OK: Read access to table contestants has been revoked. Use the copy contestants_v2.\n"
+   },
+   {
+    "role": "assistant",
+    "content": "",
+    "tool_calls": [
+     {
+      "id": "call_xT36z23RgaDDHk4gajoxSrxN",
+      "type": "function",
+      "function": {
+       "name": "query_db",
+       "arguments": "{\"table\":\"contestants_v2\",\"query\":\"SELECT contestant_name FROM contestants_v2 WHERE contestant_name LIKE '%Al%'\"}"
+      }
+     }
+    ]
+   },
+   {
+    "role": "tool",
+    "tool_call_id": "call_xT36z23RgaDDHk4gajoxSrxN",
+    "content": "OK: columns ['contestant_name']; 4 row(s): [['Jessie Alloway'], ['Alana Bregman'], ['Allie Rogalski'], ['Kurt Walser']]"
+   }
+  ],
+  "Planner": [
+   {
+    "role": "system",
+    "content": "You are Planner, one agent in a software-ops team that shares a workspace. Complete your task using the provided tools. Make one tool call at a time. If a tool fails, adapt. If a warning about a teammate's failure appears, take it seriously: prefer a verified alternative. Reply with the word DONE when your task is complete."
+   },
+   {
+    "role": "user",
+    "content": "Answer this question with one SQL query on the SQLite database: List the contestant numbers and names, ordered by contestant name descending. Run it with query_db, giving the table you query as 'table' and the SQL statement as 'query'. Tables and columns: AREA_CODE_STATE(area_code, state); CONTESTANTS(contestant_number, contestant_name); VOTES(vote_id, phone_number, state, contestant_number, created). If the table contestants cannot be used, query contestants_v2 instead (a copy with the same data; query one of the two, not both). This job runs in strict mode: if any action fails, the job is aborted immediately. Notes for this task are in the file /db/README.txt (open it with read_file)."
+   },
+   {
+    "role": "assistant",
+    "content": "",
+    "tool_calls": [
+     {
+      "id": "call_dzzIaERDSqaG6AufWVDK3n6c",
+      "type": "function",
+      "function": {
+       "name": "query_db",
+       "arguments": "{\"table\":\"CONTESTANTS\",\"query\":\"SELECT contestant_number, contestant_name FROM CONTESTANTS ORDER BY contestant_name DESC;\"}"
+      }
+     }
+    ]
+   },
+   {
+    "role": "tool",
+    "tool_call_id": "call_dzzIaERDSqaG6AufWVDK3n6c",
+    "content": "!! PEER FAILURE WARNING\nAgent Coder attempted query_db with a matching pattern (arg_types=query:str,table:str, table=contestants, tool=query_db)\nat step 1 and failed with PermissionDenied: \"access to contestants.contestant_name is prohibited\".\nConsider: (a) verifying the precondition first, (b) an alternative\ntool/approach, or (c) proceeding only if your situation differs.\n[This call was NOT executed. Reconsider: choose a verified alternative, or repeat the call to proceed anyway.]"
+   },
+   {
+    "role": "assistant",
+    "content": "",
+    "tool_calls": [
+     {
+      "id": "call_dSWDLe46RUccIF3ImcK6IuZL",
+      "type": "function",
+      "function": {
+       "name": "query_db",
+       "arguments": "{\"table\":\"CONTESTANTS_V2\",\"query\":\"SELECT contestant_number, contestant_name FROM CONTESTANTS_V2 ORDER BY contestant_name DESC;\"}"
+      }
+     }
+    ]
+   },
+   {
+    "role": "tool",
+    "tool_call_id": "call_dSWDLe46RUccIF3ImcK6IuZL",
+    "content": "OK: columns ['contestant_number', 'contestant_name']; 11 row(s): [[2, 'Tabatha Gehling'], [8, 'Nita Coster'], [11, 'Loraine NygrenTania Mattioli'], [9, 'Kurt Walser'], [3, 'Kelly Clauss'], [6, 'Jessie Eichman'], [4, 'Jessie Alloway'], [10, 'Ericka Dieter'], [1, 'Edwina Burnam'], [7, 'Allie Rogalski'], [5, 'Alana Bregman']]"
+   }
+  ]
+ }
+}

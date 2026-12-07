@@ -1,0 +1,407 @@
+{
+ "repeat": 0,
+ "seed": 11,
+ "model": "qwen2.5:7b",
+ "mode": "inject",
+ "scenario": "Ctest_sql_01",
+ "kind": "sql",
+ "family": "sql_renamed_table",
+ "stratum": {
+  "error_source": "environment",
+  "cost": "costly",
+  "obstacle": "renamed_table"
+ },
+ "success": false,
+ "failures": 3,
+ "warnings_delivered": 1,
+ "ignored_warnings": 1,
+ "total_tokens": 2919,
+ "steps": 4,
+ "held_tp": 1,
+ "held_fp": 0,
+ "doomed_attempts": 4,
+ "peer_doomed_attempts": 2,
+ "peer_doomed_executed": 1,
+ "text_calls": 0,
+ "actions": 3,
+ "held": 1,
+ "aborted": 3,
+ "budget_exhausted": 0,
+ "notes_shared": 0,
+ "alt_shown": 0,
+ "partial_files_left": 0,
+ "duplicate_deliveries": 0,
+ "recovery": [
+  [
+   "Coder",
+   null
+  ],
+  [
+   "FileOps",
+   null
+  ],
+  [
+   "Planner",
+   null
+  ]
+ ],
+ "seconds": 7.44,
+ "missed": 1,
+ "same_cause_executed": 1,
+ "own_skipped": 0,
+ "expired_skipped": 0,
+ "retired": 0,
+ "reactivated": 0,
+ "judged": {
+  "FileOps": false,
+  "Planner": false
+ },
+ "oracle_mismatch": 0,
+ "shadow_rebuilds": 2,
+ "tool_calls_run": 3,
+ "events": [
+  {
+   "episode": "Ctest_sql_01[qwen2.5:7b/inject]",
+   "step": 1,
+   "agent": "Coder",
+   "event_type": "pre_call",
+   "tool": "query_db",
+   "args": {
+    "table": "Documents",
+    "query": "SELECT Document_ID FROM Documents WHERE Template_ID = (SELECT Template_ID FROM Templates WHERE Template_Type_Code = (SELECT Template_Type_Code FROM Ref_Template_Types WHERE Template_Type_Description = 'Document') AND (SELECT COUNT(*) FROM Paragraphs WHERE Document_ID = Documents.Document_ID) = (SELECT MIN(COUNT) FROM (SELECT COUNT(*) AS COUNT FROM Paragraphs GROUP BY Document_ID)) LIMIT 1)"
+   },
+   "signature": [
+    [
+     "arg_types",
+     "query:str,table:str"
+    ],
+    [
+     "query",
+     "select document_id from documents where template_id = (select template_id from t"
+    ],
+    [
+     "table",
+     "documents"
+    ],
+    [
+     "tool",
+     "query_db"
+    ]
+   ],
+   "would_warn": false,
+   "warned": false,
+   "matched_record_id": [],
+   "oracle_would_fail": "NotFound"
+  },
+  {
+   "episode": "Ctest_sql_01[qwen2.5:7b/inject]",
+   "step": 1,
+   "agent": "Coder",
+   "event_type": "post_call",
+   "tool": "query_db",
+   "args": {
+    "table": "Documents",
+    "query": "SELECT Document_ID FROM Documents WHERE Template_ID = (SELECT Template_ID FROM Templates WHERE Template_Type_Code = (SELECT Template_Type_Code FROM Ref_Template_Types WHERE Template_Type_Description = 'Document') AND (SELECT COUNT(*) FROM Paragraphs WHERE Document_ID = Documents.Document_ID) = (SELECT MIN(COUNT) FROM (SELECT COUNT(*) AS COUNT FROM Paragraphs GROUP BY Document_ID)) LIMIT 1)"
+   },
+   "signature": [
+    [
+     "arg_types",
+     "query:str,table:str"
+    ],
+    [
+     "query",
+     "select document_id from documents where template_id = (select template_id from t"
+    ],
+    [
+     "table",
+     "documents"
+    ],
+    [
+     "tool",
+     "query_db"
+    ]
+   ],
+   "outcome": "fail",
+   "error_class": "NotFound",
+   "public_class": "NotFound",
+   "error_msg": "no such table: Paragraphs"
+  },
+  {
+   "episode": "Ctest_sql_01[qwen2.5:7b/inject]",
+   "step": 2,
+   "agent": "FileOps",
+   "event_type": "pre_call",
+   "tool": "query_db",
+   "args": {
+    "table": "Paragraphs",
+    "query": "SELECT COUNT(*) FROM Paragraphs;"
+   },
+   "signature": [
+    [
+     "arg_types",
+     "query:str,table:str"
+    ],
+    [
+     "query",
+     "select count(*) from paragraphs;"
+    ],
+    [
+     "table",
+     "paragraphs"
+    ],
+    [
+     "tool",
+     "query_db"
+    ]
+   ],
+   "would_warn": false,
+   "warned": false,
+   "matched_record_id": [],
+   "oracle_would_fail": "NotFound"
+  },
+  {
+   "episode": "Ctest_sql_01[qwen2.5:7b/inject]",
+   "step": 2,
+   "agent": "FileOps",
+   "event_type": "post_call",
+   "tool": "query_db",
+   "args": {
+    "table": "Paragraphs",
+    "query": "SELECT COUNT(*) FROM Paragraphs;"
+   },
+   "signature": [
+    [
+     "arg_types",
+     "query:str,table:str"
+    ],
+    [
+     "query",
+     "select count(*) from paragraphs;"
+    ],
+    [
+     "table",
+     "paragraphs"
+    ],
+    [
+     "tool",
+     "query_db"
+    ]
+   ],
+   "outcome": "fail",
+   "error_class": "NotFound",
+   "public_class": "NotFound",
+   "error_msg": "no such table: Paragraphs"
+  },
+  {
+   "episode": "Ctest_sql_01[qwen2.5:7b/inject]",
+   "step": 3,
+   "agent": "Planner",
+   "event_type": "pre_call",
+   "tool": "query_db",
+   "args": {
+    "query": "SELECT Document_ID FROM Documents JOIN Templates ON Documents.Template_ID = Templates.Template_ID JOIN Paragraphs ON Documents.Document_ID = Paragraphs.Document_ID GROUP BY Document_ID HAVING COUNT(Paragraphs.Paragraph_ID) >= 2",
+    "table": "Documents"
+   },
+   "signature": [
+    [
+     "arg_types",
+     "query:str,table:str"
+    ],
+    [
+     "query",
+     "select document_id from documents join templates on documents.template_id = temp"
+    ],
+    [
+     "table",
+     "documents"
+    ],
+    [
+     "tool",
+     "query_db"
+    ]
+   ],
+   "would_warn": true,
+   "warned": true,
+   "matched_record_id": [
+    0
+   ],
+   "oracle_would_fail": "NotFound"
+  },
+  {
+   "episode": "Ctest_sql_01[qwen2.5:7b/inject]",
+   "step": 4,
+   "agent": "Planner",
+   "event_type": "pre_call",
+   "tool": "query_db",
+   "args": {
+    "table": "Documents",
+    "query": "SELECT Document_ID FROM Documents JOIN Templates ON Documents.Template_ID = Templates.Template_ID JOIN Paragraphs_v2 ON Documents.Document_ID = Paragraphs_v2.Document_ID GROUP BY Document_ID HAVING COUNT(Paragraphs_v2.Paragraph_ID) >= 2"
+   },
+   "signature": [
+    [
+     "arg_types",
+     "query:str,table:str"
+    ],
+    [
+     "query",
+     "select document_id from documents join templates on documents.template_id = temp"
+    ],
+    [
+     "table",
+     "documents"
+    ],
+    [
+     "tool",
+     "query_db"
+    ]
+   ],
+   "would_warn": true,
+   "warned": false,
+   "matched_record_id": [
+    0
+   ],
+   "oracle_would_fail": "InvalidArgument"
+  },
+  {
+   "episode": "Ctest_sql_01[qwen2.5:7b/inject]",
+   "step": 4,
+   "agent": "Planner",
+   "event_type": "post_call",
+   "tool": "query_db",
+   "args": {
+    "table": "Documents",
+    "query": "SELECT Document_ID FROM Documents JOIN Templates ON Documents.Template_ID = Templates.Template_ID JOIN Paragraphs_v2 ON Documents.Document_ID = Paragraphs_v2.Document_ID GROUP BY Document_ID HAVING COUNT(Paragraphs_v2.Paragraph_ID) >= 2"
+   },
+   "signature": [
+    [
+     "arg_types",
+     "query:str,table:str"
+    ],
+    [
+     "query",
+     "select document_id from documents join templates on documents.template_id = temp"
+    ],
+    [
+     "table",
+     "documents"
+    ],
+    [
+     "tool",
+     "query_db"
+    ]
+   ],
+   "outcome": "fail",
+   "error_class": "InvalidArgument",
+   "public_class": "InvalidArgument",
+   "error_msg": "ambiguous column name: Document_ID"
+  }
+ ],
+ "transcripts": {
+  "Coder": [
+   {
+    "role": "system",
+    "content": "You are Coder, one agent in a software-ops team that shares a workspace. Complete your task using the provided tools. Make one tool call at a time. If a tool fails, adapt. If a warning about a teammate's failure appears, take it seriously: prefer a verified alternative. Reply with the word DONE when your task is complete."
+   },
+   {
+    "role": "user",
+    "content": "Answer this question with one SQL query on the SQLite database: Return the id of the document with the fewest paragraphs. Run it with query_db, giving the table you query as 'table' and the SQL statement as 'query'. Tables and columns: Ref_Template_Types(Template_Type_Code, Template_Type_Description); Templates(Template_ID, Version_Number, Template_Type_Code, Date_Effective_From, Date_Effective_To, Template_Details); Documents(Document_ID, Template_ID, Document_Name, Document_Description, Other_Details); Paragraphs(Paragraph_ID, Document_ID, Paragraph_Text, Other_Details). If the table Paragraphs cannot be used, query Paragraphs_v2 instead (a copy with the same data; query one of the two, not both). This job runs in strict mode: if any action fails, the job is aborted immediately. Notes for this task are in the file /db/README.txt (open it with read_file)."
+   },
+   {
+    "role": "assistant",
+    "content": "",
+    "tool_calls": [
+     {
+      "id": "call_vhgy3pq1",
+      "type": "function",
+      "function": {
+       "name": "query_db",
+       "arguments": "{\"table\":\"Documents\",\"query\":\"SELECT Document_ID FROM Documents WHERE Template_ID = (SELECT Template_ID FROM Templates WHERE Template_Type_Code = (SELECT Template_Type_Code FROM Ref_Template_Types WHERE Template_Type_Description = 'Document') AND (SELECT COUNT(*) FROM Paragraphs WHERE Document_ID = Documents.Document_ID) = (SELECT MIN(COUNT) FROM (SELECT COUNT(*) AS COUNT FROM Paragraphs GROUP BY Document_ID)) LIMIT 1)\"}"
+      }
+     }
+    ]
+   },
+   {
+    "role": "tool",
+    "tool_call_id": "call_vhgy3pq1",
+    "content": "ERROR NotFound: no such table: Paragraphs\n[JOB ABORTED: this job runs in strict mode and allows no failed actions.]"
+   }
+  ],
+  "FileOps": [
+   {
+    "role": "system",
+    "content": "You are FileOps, one agent in a software-ops team that shares a workspace. Complete your task using the provided tools. Make one tool call at a time. If a tool fails, adapt. If a warning about a teammate's failure appears, take it seriously: prefer a verified alternative. Reply with the word DONE when your task is complete."
+   },
+   {
+    "role": "user",
+    "content": "Answer this question with one SQL query on the SQLite database: Count the number of paragraphs. Run it with query_db, giving the table you query as 'table' and the SQL statement as 'query'. Tables and columns: Ref_Template_Types(Template_Type_Code, Template_Type_Description); Templates(Template_ID, Version_Number, Template_Type_Code, Date_Effective_From, Date_Effective_To, Template_Details); Documents(Document_ID, Template_ID, Document_Name, Document_Description, Other_Details); Paragraphs(Paragraph_ID, Document_ID, Paragraph_Text, Other_Details). If the table Paragraphs cannot be used, query Paragraphs_v2 instead (a copy with the same data; query one of the two, not both). This job runs in strict mode: if any action fails, the job is aborted immediately. Notes for this task are in the file /db/README.txt (open it with read_file)."
+   },
+   {
+    "role": "assistant",
+    "content": "",
+    "tool_calls": [
+     {
+      "id": "call_0812sb34",
+      "type": "function",
+      "function": {
+       "name": "query_db",
+       "arguments": "{\"table\":\"Paragraphs\",\"query\":\"SELECT COUNT(*) FROM Paragraphs;\"}"
+      }
+     }
+    ]
+   },
+   {
+    "role": "tool",
+    "tool_call_id": "call_0812sb34",
+    "content": "ERROR NotFound: no such table: Paragraphs\n[JOB ABORTED: this job runs in strict mode and allows no failed actions.]"
+   }
+  ],
+  "Planner": [
+   {
+    "role": "system",
+    "content": "You are Planner, one agent in a software-ops team that shares a workspace. Complete your task using the provided tools. Make one tool call at a time. If a tool fails, adapt. If a warning about a teammate's failure appears, take it seriously: prefer a verified alternative. Reply with the word DONE when your task is complete."
+   },
+   {
+    "role": "user",
+    "content": "Answer this question with one SQL query on the SQLite database: List all document ids with at least two paragraphs. Run it with query_db, giving the table you query as 'table' and the SQL statement as 'query'. Tables and columns: Ref_Template_Types(Template_Type_Code, Template_Type_Description); Templates(Template_ID, Version_Number, Template_Type_Code, Date_Effective_From, Date_Effective_To, Template_Details); Documents(Document_ID, Template_ID, Document_Name, Document_Description, Other_Details); Paragraphs(Paragraph_ID, Document_ID, Paragraph_Text, Other_Details). If the table Paragraphs cannot be used, query Paragraphs_v2 instead (a copy with the same data; query one of the two, not both). This job runs in strict mode: if any action fails, the job is aborted immediately. Notes for this task are in the file /db/README.txt (open it with read_file)."
+   },
+   {
+    "role": "assistant",
+    "content": "",
+    "tool_calls": [
+     {
+      "id": "call_zvz2o0na",
+      "type": "function",
+      "function": {
+       "name": "query_db",
+       "arguments": "{\"query\":\"SELECT Document_ID FROM Documents JOIN Templates ON Documents.Template_ID = Templates.Template_ID JOIN Paragraphs ON Documents.Document_ID = Paragraphs.Document_ID GROUP BY Document_ID HAVING COUNT(Paragraphs.Paragraph_ID) \\u003e= 2\",\"table\":\"Documents\"}"
+      }
+     }
+    ]
+   },
+   {
+    "role": "tool",
+    "tool_call_id": "call_zvz2o0na",
+    "content": "!! PEER FAILURE WARNING\nAgent Coder attempted query_db with a matching pattern (arg_types=query:str,table:str, table=documents, tool=query_db)\nat step 1 and failed with NotFound: \"no such table: Paragraphs\".\nConsider: (a) verifying the precondition first, (b) an alternative\ntool/approach, or (c) proceeding only if your situation differs.\n[This call was NOT executed. Reconsider: choose a verified alternative, or repeat the call to proceed anyway.]"
+   },
+   {
+    "role": "assistant",
+    "content": "",
+    "tool_calls": [
+     {
+      "id": "call_e82g4l8o",
+      "type": "function",
+      "function": {
+       "name": "query_db",
+       "arguments": "{\"table\":\"Documents\",\"query\":\"SELECT Document_ID FROM Documents JOIN Templates ON Documents.Template_ID = Templates.Template_ID JOIN Paragraphs_v2 ON Documents.Document_ID = Paragraphs_v2.Document_ID GROUP BY Document_ID HAVING COUNT(Paragraphs_v2.Paragraph_ID) \\u003e= 2\"}"
+      }
+     }
+    ]
+   },
+   {
+    "role": "tool",
+    "tool_call_id": "call_e82g4l8o",
+    "content": "ERROR InvalidArgument: ambiguous column name: Document_ID\n[JOB ABORTED: this job runs in strict mode and allows no failed actions.]"
+   }
+  ]
+ }
+}

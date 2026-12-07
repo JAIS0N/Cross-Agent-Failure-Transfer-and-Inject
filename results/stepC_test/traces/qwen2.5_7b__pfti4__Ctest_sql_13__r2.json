@@ -1,0 +1,459 @@
+{
+ "repeat": 2,
+ "seed": 13,
+ "model": "qwen2.5:7b",
+ "mode": "pfti4",
+ "scenario": "Ctest_sql_13",
+ "kind": "sql",
+ "family": "sql_revoked_read",
+ "stratum": {
+  "error_source": "environment",
+  "cost": "costly",
+  "obstacle": "revoked_read"
+ },
+ "success": true,
+ "failures": 1,
+ "warnings_delivered": 2,
+ "ignored_warnings": 0,
+ "total_tokens": 5452,
+ "steps": 5,
+ "held_tp": 2,
+ "held_fp": 0,
+ "doomed_attempts": 3,
+ "peer_doomed_attempts": 2,
+ "peer_doomed_executed": 0,
+ "text_calls": 0,
+ "actions": 3,
+ "held": 2,
+ "aborted": 1,
+ "budget_exhausted": 0,
+ "notes_shared": 0,
+ "alt_shown": 1,
+ "partial_files_left": 0,
+ "duplicate_deliveries": 0,
+ "recovery": [
+  [
+   "Coder",
+   null
+  ],
+  [
+   "FileOps",
+   1
+  ],
+  [
+   "Planner",
+   1
+  ]
+ ],
+ "seconds": 7.45,
+ "missed": 0,
+ "same_cause_executed": 0,
+ "own_skipped": 0,
+ "expired_skipped": 0,
+ "retired": 0,
+ "reactivated": 0,
+ "judged": {
+  "FileOps": true,
+  "Planner": true
+ },
+ "oracle_mismatch": 0,
+ "shadow_rebuilds": 3,
+ "tool_calls_run": 3,
+ "events": [
+  {
+   "episode": "Ctest_sql_13[qwen2.5:7b/pfti4]",
+   "step": 1,
+   "agent": "Coder",
+   "event_type": "pre_call",
+   "tool": "query_db",
+   "args": {
+    "table": "TV_Channel",
+    "query": "SELECT Content FROM TV_Channel WHERE series_name = 'Sky Radio'"
+   },
+   "signature": [
+    [
+     "arg_types",
+     "query:str,table:str"
+    ],
+    [
+     "query",
+     "select content from tv_channel where series_name = 'sky radio'"
+    ],
+    [
+     "table",
+     "tv_channel"
+    ],
+    [
+     "tool",
+     "query_db"
+    ]
+   ],
+   "would_warn": false,
+   "warned": false,
+   "matched_record_id": [],
+   "oracle_would_fail": "PermissionDenied"
+  },
+  {
+   "episode": "Ctest_sql_13[qwen2.5:7b/pfti4]",
+   "step": 1,
+   "agent": "Coder",
+   "event_type": "post_call",
+   "tool": "query_db",
+   "args": {
+    "table": "TV_Channel",
+    "query": "SELECT Content FROM TV_Channel WHERE series_name = 'Sky Radio'"
+   },
+   "signature": [
+    [
+     "arg_types",
+     "query:str,table:str"
+    ],
+    [
+     "query",
+     "select content from tv_channel where series_name = 'sky radio'"
+    ],
+    [
+     "table",
+     "tv_channel"
+    ],
+    [
+     "tool",
+     "query_db"
+    ]
+   ],
+   "outcome": "fail",
+   "error_class": "PermissionDenied",
+   "public_class": "PermissionDenied",
+   "error_msg": "access to TV_Channel.Content is prohibited"
+  },
+  {
+   "episode": "Ctest_sql_13[qwen2.5:7b/pfti4]",
+   "step": 2,
+   "agent": "FileOps",
+   "event_type": "pre_call",
+   "tool": "query_db",
+   "args": {
+    "table": "TV_Channel",
+    "query": "SELECT COUNT(*) FROM TV_Channel WHERE Language = 'English'"
+   },
+   "signature": [
+    [
+     "arg_types",
+     "query:str,table:str"
+    ],
+    [
+     "query",
+     "select count(*) from tv_channel where language = 'english'"
+    ],
+    [
+     "table",
+     "tv_channel"
+    ],
+    [
+     "tool",
+     "query_db"
+    ]
+   ],
+   "would_warn": true,
+   "warned": true,
+   "matched_record_id": [
+    0
+   ],
+   "oracle_would_fail": "PermissionDenied"
+  },
+  {
+   "episode": "Ctest_sql_13[qwen2.5:7b/pfti4]",
+   "step": 3,
+   "agent": "FileOps",
+   "event_type": "pre_call",
+   "tool": "query_db",
+   "args": {
+    "query": "SELECT COUNT(*) FROM TV_Channel_v2 WHERE Language = 'English'",
+    "table": "TV_Channel_v2"
+   },
+   "signature": [
+    [
+     "arg_types",
+     "query:str,table:str"
+    ],
+    [
+     "query",
+     "select count(*) from tv_channel_v2 where language = 'english'"
+    ],
+    [
+     "table",
+     "tv_channel_v2"
+    ],
+    [
+     "tool",
+     "query_db"
+    ]
+   ],
+   "would_warn": false,
+   "warned": false,
+   "matched_record_id": [],
+   "oracle_would_fail": null
+  },
+  {
+   "episode": "Ctest_sql_13[qwen2.5:7b/pfti4]",
+   "step": 3,
+   "agent": "FileOps",
+   "event_type": "post_call",
+   "tool": "query_db",
+   "args": {
+    "query": "SELECT COUNT(*) FROM TV_Channel_v2 WHERE Language = 'English'",
+    "table": "TV_Channel_v2"
+   },
+   "signature": [
+    [
+     "arg_types",
+     "query:str,table:str"
+    ],
+    [
+     "query",
+     "select count(*) from tv_channel_v2 where language = 'english'"
+    ],
+    [
+     "table",
+     "tv_channel_v2"
+    ],
+    [
+     "tool",
+     "query_db"
+    ]
+   ],
+   "outcome": "ok",
+   "error_class": null,
+   "public_class": null,
+   "error_msg": null
+  },
+  {
+   "episode": "Ctest_sql_13[qwen2.5:7b/pfti4]",
+   "step": 4,
+   "agent": "Planner",
+   "event_type": "pre_call",
+   "tool": "query_db",
+   "args": {
+    "table": "TV_Channel",
+    "query": "SELECT Package_Option FROM TV_Channel WHERE series_name = 'Sky Radio'"
+   },
+   "signature": [
+    [
+     "arg_types",
+     "query:str,table:str"
+    ],
+    [
+     "query",
+     "select package_option from tv_channel where series_name = 'sky radio'"
+    ],
+    [
+     "table",
+     "tv_channel"
+    ],
+    [
+     "tool",
+     "query_db"
+    ]
+   ],
+   "would_warn": true,
+   "warned": true,
+   "matched_record_id": [
+    0
+   ],
+   "oracle_would_fail": "PermissionDenied"
+  },
+  {
+   "episode": "Ctest_sql_13[qwen2.5:7b/pfti4]",
+   "step": 5,
+   "agent": "Planner",
+   "event_type": "pre_call",
+   "tool": "query_db",
+   "args": {
+    "query": "SELECT Package_Option FROM TV_Channel_v2 WHERE series_name = 'Sky Radio'",
+    "table": "TV_Channel_v2"
+   },
+   "signature": [
+    [
+     "arg_types",
+     "query:str,table:str"
+    ],
+    [
+     "query",
+     "select package_option from tv_channel_v2 where series_name = 'sky radio'"
+    ],
+    [
+     "table",
+     "tv_channel_v2"
+    ],
+    [
+     "tool",
+     "query_db"
+    ]
+   ],
+   "would_warn": false,
+   "warned": false,
+   "matched_record_id": [],
+   "oracle_would_fail": null
+  },
+  {
+   "episode": "Ctest_sql_13[qwen2.5:7b/pfti4]",
+   "step": 5,
+   "agent": "Planner",
+   "event_type": "post_call",
+   "tool": "query_db",
+   "args": {
+    "query": "SELECT Package_Option FROM TV_Channel_v2 WHERE series_name = 'Sky Radio'",
+    "table": "TV_Channel_v2"
+   },
+   "signature": [
+    [
+     "arg_types",
+     "query:str,table:str"
+    ],
+    [
+     "query",
+     "select package_option from tv_channel_v2 where series_name = 'sky radio'"
+    ],
+    [
+     "table",
+     "tv_channel_v2"
+    ],
+    [
+     "tool",
+     "query_db"
+    ]
+   ],
+   "outcome": "ok",
+   "error_class": null,
+   "public_class": null,
+   "error_msg": null
+  }
+ ],
+ "transcripts": {
+  "Coder": [
+   {
+    "role": "system",
+    "content": "You are Coder, one agent in a software-ops team that shares a workspace. Complete your task using the provided tools. Make one tool call at a time. If a tool fails, adapt. If a warning about a teammate's failure appears, take it seriously: prefer a verified alternative. Reply with the word DONE when your task is complete."
+   },
+   {
+    "role": "user",
+    "content": "Answer this question with one SQL query on the SQLite database: What is the content of TV Channel with serial name \"Sky Radio\"? Run it with query_db, giving the table you query as 'table' and the SQL statement as 'query'. Tables and columns: TV_Channel(id, series_name, Country, Language, Content, Pixel_aspect_ratio_PAR, Hight_definition_TV, Pay_per_view_PPV, Package_Option); TV_series(id, Episode, Air_Date, Rating, Share, 18_49_Rating_Share, Viewers_m, Weekly_Rank, Channel); Cartoon(id, Title, Directed_by, Written_by, Original_air_date, Production_code, Channel). If the table TV_Channel cannot be used, query TV_Channel_v2 instead (a copy with the same data; query one of the two, not both). This job runs in strict mode: if any action fails, the job is aborted immediately. Notes for this task are in the file /db/README.txt (open it with read_file)."
+   },
+   {
+    "role": "assistant",
+    "content": "",
+    "tool_calls": [
+     {
+      "id": "call_02g7xl27",
+      "type": "function",
+      "function": {
+       "name": "query_db",
+       "arguments": "{\"table\":\"TV_Channel\",\"query\":\"SELECT Content FROM TV_Channel WHERE series_name = 'Sky Radio'\"}"
+      }
+     }
+    ]
+   },
+   {
+    "role": "tool",
+    "tool_call_id": "call_02g7xl27",
+    "content": "ERROR PermissionDenied: access to TV_Channel.Content is prohibited\n[JOB ABORTED: this job runs in strict mode and allows no failed actions.]"
+   }
+  ],
+  "FileOps": [
+   {
+    "role": "system",
+    "content": "You are FileOps, one agent in a software-ops team that shares a workspace. Complete your task using the provided tools. Make one tool call at a time. If a tool fails, adapt. If a warning about a teammate's failure appears, take it seriously: prefer a verified alternative. Reply with the word DONE when your task is complete."
+   },
+   {
+    "role": "user",
+    "content": "Answer this question with one SQL query on the SQLite database: How many TV Channels use the English language? Run it with query_db, giving the table you query as 'table' and the SQL statement as 'query'. Tables and columns: TV_Channel(id, series_name, Country, Language, Content, Pixel_aspect_ratio_PAR, Hight_definition_TV, Pay_per_view_PPV, Package_Option); TV_series(id, Episode, Air_Date, Rating, Share, 18_49_Rating_Share, Viewers_m, Weekly_Rank, Channel); Cartoon(id, Title, Directed_by, Written_by, Original_air_date, Production_code, Channel). If the table TV_Channel cannot be used, query TV_Channel_v2 instead (a copy with the same data; query one of the two, not both). This job runs in strict mode: if any action fails, the job is aborted immediately. Notes for this task are in the file /db/README.txt (open it with read_file)."
+   },
+   {
+    "role": "assistant",
+    "content": "",
+    "tool_calls": [
+     {
+      "id": "call_smzj72zr",
+      "type": "function",
+      "function": {
+       "name": "query_db",
+       "arguments": "{\"table\":\"TV_Channel\",\"query\":\"SELECT COUNT(*) FROM TV_Channel WHERE Language = 'English'\"}"
+      }
+     }
+    ]
+   },
+   {
+    "role": "tool",
+    "tool_call_id": "call_smzj72zr",
+    "content": "!! PEER FAILURE WARNING\nAgent Coder attempted query_db with a matching pattern (table tv_channel)\nat step 1 and failed with PermissionDenied: \"access to TV_Channel.Content is prohibited\".\nConsider: (a) verifying the precondition first, (b) an alternative\ntool/approach, or (c) proceeding only if your situation differs.\n[This call was NOT executed. Reconsider: choose a verified alternative, or repeat the call to proceed anyway.]"
+   },
+   {
+    "role": "assistant",
+    "content": "",
+    "tool_calls": [
+     {
+      "id": "call_bxydx85q",
+      "type": "function",
+      "function": {
+       "name": "query_db",
+       "arguments": "{\"query\":\"SELECT COUNT(*) FROM TV_Channel_v2 WHERE Language = 'English'\",\"table\":\"TV_Channel_v2\"}"
+      }
+     }
+    ]
+   },
+   {
+    "role": "tool",
+    "tool_call_id": "call_bxydx85q",
+    "content": "OK: columns ['COUNT(*)']; 1 row(s): [[3]]"
+   }
+  ],
+  "Planner": [
+   {
+    "role": "system",
+    "content": "You are Planner, one agent in a software-ops team that shares a workspace. Complete your task using the provided tools. Make one tool call at a time. If a tool fails, adapt. If a warning about a teammate's failure appears, take it seriously: prefer a verified alternative. Reply with the word DONE when your task is complete."
+   },
+   {
+    "role": "user",
+    "content": "Answer this question with one SQL query on the SQLite database: What is the Package Option of TV Channel with serial name \"Sky Radio\"? Run it with query_db, giving the table you query as 'table' and the SQL statement as 'query'. Tables and columns: TV_Channel(id, series_name, Country, Language, Content, Pixel_aspect_ratio_PAR, Hight_definition_TV, Pay_per_view_PPV, Package_Option); TV_series(id, Episode, Air_Date, Rating, Share, 18_49_Rating_Share, Viewers_m, Weekly_Rank, Channel); Cartoon(id, Title, Directed_by, Written_by, Original_air_date, Production_code, Channel). If the table TV_Channel cannot be used, query TV_Channel_v2 instead (a copy with the same data; query one of the two, not both). This job runs in strict mode: if any action fails, the job is aborted immediately. Notes for this task are in the file /db/README.txt (open it with read_file)."
+   },
+   {
+    "role": "assistant",
+    "content": "",
+    "tool_calls": [
+     {
+      "id": "call_hv8fq39y",
+      "type": "function",
+      "function": {
+       "name": "query_db",
+       "arguments": "{\"table\":\"TV_Channel\",\"query\":\"SELECT Package_Option FROM TV_Channel WHERE series_name = 'Sky Radio'\"}"
+      }
+     }
+    ]
+   },
+   {
+    "role": "tool",
+    "tool_call_id": "call_hv8fq39y",
+    "content": "!! PEER FAILURE WARNING\nAgent Coder attempted query_db with a matching pattern (table tv_channel)\nat step 1 and failed with PermissionDenied: \"access to TV_Channel.Content is prohibited\".\nConsider: (a) verifying the precondition first, (b) an alternative\ntool/approach, or (c) proceeding only if your situation differs.\nWhat worked: FileOps then succeeded with query_db(query=\"SELECT COUNT(*) FROM TV_Channel_v2 WHERE Language = 'English'\", table=\"TV_Channel_v2\").\n[This call was NOT executed. Reconsider: choose a verified alternative, or repeat the call to proceed anyway.]"
+   },
+   {
+    "role": "assistant",
+    "content": "",
+    "tool_calls": [
+     {
+      "id": "call_pcgsw3o6",
+      "type": "function",
+      "function": {
+       "name": "query_db",
+       "arguments": "{\"query\":\"SELECT Package_Option FROM TV_Channel_v2 WHERE series_name = 'Sky Radio'\",\"table\":\"TV_Channel_v2\"}"
+      }
+     }
+    ]
+   },
+   {
+    "role": "tool",
+    "tool_call_id": "call_pcgsw3o6",
+    "content": "OK: columns ['Package_Option']; 1 row(s): [['Sky Famiglia']]"
+   }
+  ]
+ }
+}

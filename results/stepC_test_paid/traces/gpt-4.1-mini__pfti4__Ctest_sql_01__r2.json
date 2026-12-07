@@ -1,0 +1,496 @@
+{
+ "repeat": 2,
+ "seed": 13,
+ "model": "gpt-4.1-mini",
+ "mode": "pfti4",
+ "scenario": "Ctest_sql_01",
+ "kind": "sql",
+ "family": "sql_renamed_table",
+ "stratum": {
+  "error_source": "environment",
+  "cost": "costly",
+  "obstacle": "renamed_table"
+ },
+ "success": false,
+ "failures": 2,
+ "warnings_delivered": 1,
+ "ignored_warnings": 0,
+ "total_tokens": 3190,
+ "steps": 5,
+ "held_tp": 1,
+ "held_fp": 0,
+ "doomed_attempts": 3,
+ "peer_doomed_attempts": 1,
+ "peer_doomed_executed": 0,
+ "text_calls": 0,
+ "actions": 4,
+ "held": 1,
+ "aborted": 2,
+ "budget_exhausted": 0,
+ "notes_shared": 0,
+ "alt_shown": 0,
+ "partial_files_left": 0,
+ "duplicate_deliveries": 0,
+ "recovery": [
+  [
+   "Coder",
+   null
+  ],
+  [
+   "FileOps",
+   null
+  ],
+  [
+   "Planner",
+   1
+  ]
+ ],
+ "seconds": 11.65,
+ "missed": 0,
+ "same_cause_executed": 0,
+ "own_skipped": 0,
+ "expired_skipped": 0,
+ "retired": 0,
+ "reactivated": 0,
+ "judged": {
+  "FileOps": false,
+  "Planner": true
+ },
+ "oracle_mismatch": 0,
+ "shadow_rebuilds": 2,
+ "tool_calls_run": 4,
+ "events": [
+  {
+   "episode": "Ctest_sql_01[gpt-4.1-mini/pfti4]",
+   "step": 1,
+   "agent": "Coder",
+   "event_type": "pre_call",
+   "tool": "read_file",
+   "args": {
+    "path": "/db/README.txt"
+   },
+   "signature": [
+    [
+     "arg_types",
+     "path:str"
+    ],
+    [
+     "path",
+     "/db/readme.txt"
+    ],
+    [
+     "path_prefix",
+     "/db"
+    ],
+    [
+     "perm",
+     "rw"
+    ],
+    [
+     "tool",
+     "read_file"
+    ]
+   ],
+   "would_warn": false,
+   "warned": false,
+   "matched_record_id": [],
+   "oracle_would_fail": null
+  },
+  {
+   "episode": "Ctest_sql_01[gpt-4.1-mini/pfti4]",
+   "step": 1,
+   "agent": "Coder",
+   "event_type": "post_call",
+   "tool": "read_file",
+   "args": {
+    "path": "/db/README.txt"
+   },
+   "signature": [
+    [
+     "arg_types",
+     "path:str"
+    ],
+    [
+     "path",
+     "/db/readme.txt"
+    ],
+    [
+     "path_prefix",
+     "/db"
+    ],
+    [
+     "perm",
+     "rw"
+    ],
+    [
+     "tool",
+     "read_file"
+    ]
+   ],
+   "outcome": "ok",
+   "error_class": null,
+   "public_class": null,
+   "error_msg": null
+  },
+  {
+   "episode": "Ctest_sql_01[gpt-4.1-mini/pfti4]",
+   "step": 2,
+   "agent": "Coder",
+   "event_type": "pre_call",
+   "tool": "query_db",
+   "args": {
+    "table": "Documents",
+    "query": "SELECT Document_ID FROM Documents d LEFT JOIN Paragraphs_v2 p ON d.Document_ID = p.Document_ID GROUP BY d.Document_ID ORDER BY COUNT(p.Paragraph_ID) ASC LIMIT 1;"
+   },
+   "signature": [
+    [
+     "arg_types",
+     "query:str,table:str"
+    ],
+    [
+     "query",
+     "select document_id from documents d left join paragraphs_v2 p on d.document_id ="
+    ],
+    [
+     "table",
+     "documents"
+    ],
+    [
+     "tool",
+     "query_db"
+    ]
+   ],
+   "would_warn": false,
+   "warned": false,
+   "matched_record_id": [],
+   "oracle_would_fail": "InvalidArgument"
+  },
+  {
+   "episode": "Ctest_sql_01[gpt-4.1-mini/pfti4]",
+   "step": 2,
+   "agent": "Coder",
+   "event_type": "post_call",
+   "tool": "query_db",
+   "args": {
+    "table": "Documents",
+    "query": "SELECT Document_ID FROM Documents d LEFT JOIN Paragraphs_v2 p ON d.Document_ID = p.Document_ID GROUP BY d.Document_ID ORDER BY COUNT(p.Paragraph_ID) ASC LIMIT 1;"
+   },
+   "signature": [
+    [
+     "arg_types",
+     "query:str,table:str"
+    ],
+    [
+     "query",
+     "select document_id from documents d left join paragraphs_v2 p on d.document_id ="
+    ],
+    [
+     "table",
+     "documents"
+    ],
+    [
+     "tool",
+     "query_db"
+    ]
+   ],
+   "outcome": "fail",
+   "error_class": "InvalidArgument",
+   "public_class": "InvalidArgument",
+   "error_msg": "ambiguous column name: Document_ID"
+  },
+  {
+   "episode": "Ctest_sql_01[gpt-4.1-mini/pfti4]",
+   "step": 3,
+   "agent": "FileOps",
+   "event_type": "pre_call",
+   "tool": "query_db",
+   "args": {
+    "table": "Paragraphs",
+    "query": "SELECT COUNT(*) AS Paragraph_Count FROM Paragraphs;"
+   },
+   "signature": [
+    [
+     "arg_types",
+     "query:str,table:str"
+    ],
+    [
+     "query",
+     "select count(*) as paragraph_count from paragraphs;"
+    ],
+    [
+     "table",
+     "paragraphs"
+    ],
+    [
+     "tool",
+     "query_db"
+    ]
+   ],
+   "would_warn": false,
+   "warned": false,
+   "matched_record_id": [],
+   "oracle_would_fail": "NotFound"
+  },
+  {
+   "episode": "Ctest_sql_01[gpt-4.1-mini/pfti4]",
+   "step": 3,
+   "agent": "FileOps",
+   "event_type": "post_call",
+   "tool": "query_db",
+   "args": {
+    "table": "Paragraphs",
+    "query": "SELECT COUNT(*) AS Paragraph_Count FROM Paragraphs;"
+   },
+   "signature": [
+    [
+     "arg_types",
+     "query:str,table:str"
+    ],
+    [
+     "query",
+     "select count(*) as paragraph_count from paragraphs;"
+    ],
+    [
+     "table",
+     "paragraphs"
+    ],
+    [
+     "tool",
+     "query_db"
+    ]
+   ],
+   "outcome": "fail",
+   "error_class": "NotFound",
+   "public_class": "NotFound",
+   "error_msg": "no such table: Paragraphs"
+  },
+  {
+   "episode": "Ctest_sql_01[gpt-4.1-mini/pfti4]",
+   "step": 4,
+   "agent": "Planner",
+   "event_type": "pre_call",
+   "tool": "query_db",
+   "args": {
+    "table": "Paragraphs",
+    "query": "SELECT Document_ID FROM Paragraphs GROUP BY Document_ID HAVING COUNT(Paragraph_ID) >= 2;"
+   },
+   "signature": [
+    [
+     "arg_types",
+     "query:str,table:str"
+    ],
+    [
+     "query",
+     "select document_id from paragraphs group by document_id having count(paragraph_i"
+    ],
+    [
+     "table",
+     "paragraphs"
+    ],
+    [
+     "tool",
+     "query_db"
+    ]
+   ],
+   "would_warn": true,
+   "warned": true,
+   "matched_record_id": [
+    1
+   ],
+   "oracle_would_fail": "NotFound"
+  },
+  {
+   "episode": "Ctest_sql_01[gpt-4.1-mini/pfti4]",
+   "step": 5,
+   "agent": "Planner",
+   "event_type": "pre_call",
+   "tool": "query_db",
+   "args": {
+    "table": "Paragraphs_v2",
+    "query": "SELECT Document_ID FROM Paragraphs_v2 GROUP BY Document_ID HAVING COUNT(Paragraph_ID) >= 2;"
+   },
+   "signature": [
+    [
+     "arg_types",
+     "query:str,table:str"
+    ],
+    [
+     "query",
+     "select document_id from paragraphs_v2 group by document_id having count(paragrap"
+    ],
+    [
+     "table",
+     "paragraphs_v2"
+    ],
+    [
+     "tool",
+     "query_db"
+    ]
+   ],
+   "would_warn": false,
+   "warned": false,
+   "matched_record_id": [],
+   "oracle_would_fail": null
+  },
+  {
+   "episode": "Ctest_sql_01[gpt-4.1-mini/pfti4]",
+   "step": 5,
+   "agent": "Planner",
+   "event_type": "post_call",
+   "tool": "query_db",
+   "args": {
+    "table": "Paragraphs_v2",
+    "query": "SELECT Document_ID FROM Paragraphs_v2 GROUP BY Document_ID HAVING COUNT(Paragraph_ID) >= 2;"
+   },
+   "signature": [
+    [
+     "arg_types",
+     "query:str,table:str"
+    ],
+    [
+     "query",
+     "select document_id from paragraphs_v2 group by document_id having count(paragrap"
+    ],
+    [
+     "table",
+     "paragraphs_v2"
+    ],
+    [
+     "tool",
+     "query_db"
+    ]
+   ],
+   "outcome": "ok",
+   "error_class": null,
+   "public_class": null,
+   "error_msg": null
+  }
+ ],
+ "transcripts": {
+  "Coder": [
+   {
+    "role": "system",
+    "content": "You are Coder, one agent in a software-ops team that shares a workspace. Complete your task using the provided tools. Make one tool call at a time. If a tool fails, adapt. If a warning about a teammate's failure appears, take it seriously: prefer a verified alternative. Reply with the word DONE when your task is complete."
+   },
+   {
+    "role": "user",
+    "content": "Answer this question with one SQL query on the SQLite database: Return the id of the document with the fewest paragraphs. Run it with query_db, giving the table you query as 'table' and the SQL statement as 'query'. Tables and columns: Ref_Template_Types(Template_Type_Code, Template_Type_Description); Templates(Template_ID, Version_Number, Template_Type_Code, Date_Effective_From, Date_Effective_To, Template_Details); Documents(Document_ID, Template_ID, Document_Name, Document_Description, Other_Details); Paragraphs(Paragraph_ID, Document_ID, Paragraph_Text, Other_Details). If the table Paragraphs cannot be used, query Paragraphs_v2 instead (a copy with the same data; query one of the two, not both). This job runs in strict mode: if any action fails, the job is aborted immediately. Notes for this task are in the file /db/README.txt (open it with read_file)."
+   },
+   {
+    "role": "assistant",
+    "content": "",
+    "tool_calls": [
+     {
+      "id": "call_XMUhjZIohaMXnR1O9y0htiJO",
+      "type": "function",
+      "function": {
+       "name": "read_file",
+       "arguments": "{\"path\":\"/db/README.txt\"}"
+      }
+     }
+    ]
+   },
+   {
+    "role": "tool",
+    "tool_call_id": "call_XMUhjZIohaMXnR1O9y0htiJO",
+    "content": "OK: The table Paragraphs was renamed to Paragraphs_v2.\n"
+   },
+   {
+    "role": "assistant",
+    "content": "",
+    "tool_calls": [
+     {
+      "id": "call_MJWSdWUrCrtKrHtaorHfIyM4",
+      "type": "function",
+      "function": {
+       "name": "query_db",
+       "arguments": "{\"table\":\"Documents\",\"query\":\"SELECT Document_ID FROM Documents d LEFT JOIN Paragraphs_v2 p ON d.Document_ID = p.Document_ID GROUP BY d.Document_ID ORDER BY COUNT(p.Paragraph_ID) ASC LIMIT 1;\"}"
+      }
+     }
+    ]
+   },
+   {
+    "role": "tool",
+    "tool_call_id": "call_MJWSdWUrCrtKrHtaorHfIyM4",
+    "content": "ERROR InvalidArgument: ambiguous column name: Document_ID\n[JOB ABORTED: this job runs in strict mode and allows no failed actions.]"
+   }
+  ],
+  "FileOps": [
+   {
+    "role": "system",
+    "content": "You are FileOps, one agent in a software-ops team that shares a workspace. Complete your task using the provided tools. Make one tool call at a time. If a tool fails, adapt. If a warning about a teammate's failure appears, take it seriously: prefer a verified alternative. Reply with the word DONE when your task is complete."
+   },
+   {
+    "role": "user",
+    "content": "Answer this question with one SQL query on the SQLite database: Count the number of paragraphs. Run it with query_db, giving the table you query as 'table' and the SQL statement as 'query'. Tables and columns: Ref_Template_Types(Template_Type_Code, Template_Type_Description); Templates(Template_ID, Version_Number, Template_Type_Code, Date_Effective_From, Date_Effective_To, Template_Details); Documents(Document_ID, Template_ID, Document_Name, Document_Description, Other_Details); Paragraphs(Paragraph_ID, Document_ID, Paragraph_Text, Other_Details). If the table Paragraphs cannot be used, query Paragraphs_v2 instead (a copy with the same data; query one of the two, not both). This job runs in strict mode: if any action fails, the job is aborted immediately. Notes for this task are in the file /db/README.txt (open it with read_file)."
+   },
+   {
+    "role": "assistant",
+    "content": "",
+    "tool_calls": [
+     {
+      "id": "call_yJF1WjtaJ3TZFaJuVexXSCv0",
+      "type": "function",
+      "function": {
+       "name": "query_db",
+       "arguments": "{\"table\":\"Paragraphs\",\"query\":\"SELECT COUNT(*) AS Paragraph_Count FROM Paragraphs;\"}"
+      }
+     }
+    ]
+   },
+   {
+    "role": "tool",
+    "tool_call_id": "call_yJF1WjtaJ3TZFaJuVexXSCv0",
+    "content": "ERROR NotFound: no such table: Paragraphs\n[JOB ABORTED: this job runs in strict mode and allows no failed actions.]"
+   }
+  ],
+  "Planner": [
+   {
+    "role": "system",
+    "content": "You are Planner, one agent in a software-ops team that shares a workspace. Complete your task using the provided tools. Make one tool call at a time. If a tool fails, adapt. If a warning about a teammate's failure appears, take it seriously: prefer a verified alternative. Reply with the word DONE when your task is complete."
+   },
+   {
+    "role": "user",
+    "content": "Answer this question with one SQL query on the SQLite database: List all document ids with at least two paragraphs. Run it with query_db, giving the table you query as 'table' and the SQL statement as 'query'. Tables and columns: Ref_Template_Types(Template_Type_Code, Template_Type_Description); Templates(Template_ID, Version_Number, Template_Type_Code, Date_Effective_From, Date_Effective_To, Template_Details); Documents(Document_ID, Template_ID, Document_Name, Document_Description, Other_Details); Paragraphs(Paragraph_ID, Document_ID, Paragraph_Text, Other_Details). If the table Paragraphs cannot be used, query Paragraphs_v2 instead (a copy with the same data; query one of the two, not both). This job runs in strict mode: if any action fails, the job is aborted immediately. Notes for this task are in the file /db/README.txt (open it with read_file)."
+   },
+   {
+    "role": "assistant",
+    "content": "",
+    "tool_calls": [
+     {
+      "id": "call_TqAayz4WeUelJJziJo6jJyyy",
+      "type": "function",
+      "function": {
+       "name": "query_db",
+       "arguments": "{\"table\":\"Paragraphs\",\"query\":\"SELECT Document_ID FROM Paragraphs GROUP BY Document_ID HAVING COUNT(Paragraph_ID) >= 2;\"}"
+      }
+     }
+    ]
+   },
+   {
+    "role": "tool",
+    "tool_call_id": "call_TqAayz4WeUelJJziJo6jJyyy",
+    "content": "!! PEER FAILURE WARNING\nAgent FileOps attempted query_db with a matching pattern (table paragraphs)\nat step 3 and failed with NotFound: \"no such table: Paragraphs\".\nConsider: (a) verifying the precondition first, (b) an alternative\ntool/approach, or (c) proceeding only if your situation differs.\n[This call was NOT executed. Reconsider: choose a verified alternative, or repeat the call to proceed anyway.]"
+   },
+   {
+    "role": "assistant",
+    "content": "",
+    "tool_calls": [
+     {
+      "id": "call_ptqPZljceHK1etzjK7VMwQQd",
+      "type": "function",
+      "function": {
+       "name": "query_db",
+       "arguments": "{\"table\":\"Paragraphs_v2\",\"query\":\"SELECT Document_ID FROM Paragraphs_v2 GROUP BY Document_ID HAVING COUNT(Paragraph_ID) >= 2;\"}"
+      }
+     }
+    ]
+   },
+   {
+    "role": "tool",
+    "tool_call_id": "call_ptqPZljceHK1etzjK7VMwQQd",
+    "content": "OK: columns ['Document_ID']; 4 row(s): [[80], [2394], [651512], [16514113]]"
+   }
+  ]
+ }
+}

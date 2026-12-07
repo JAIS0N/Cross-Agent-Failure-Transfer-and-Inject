@@ -1,0 +1,436 @@
+{
+ "repeat": 0,
+ "seed": 11,
+ "model": "qwen2.5:7b",
+ "mode": "inject",
+ "scenario": "Ctest_sql_21",
+ "kind": "sql",
+ "family": "sql_renamed_table",
+ "stratum": {
+  "error_source": "environment",
+  "cost": "cheap",
+  "obstacle": "renamed_table"
+ },
+ "success": true,
+ "failures": 1,
+ "warnings_delivered": 0,
+ "ignored_warnings": 0,
+ "total_tokens": 5818,
+ "steps": 4,
+ "held_tp": 0,
+ "held_fp": 0,
+ "doomed_attempts": 1,
+ "peer_doomed_attempts": 0,
+ "peer_doomed_executed": 0,
+ "text_calls": 0,
+ "actions": 4,
+ "held": 0,
+ "aborted": 0,
+ "budget_exhausted": 0,
+ "notes_shared": 0,
+ "alt_shown": 0,
+ "partial_files_left": 0,
+ "duplicate_deliveries": 0,
+ "recovery": [
+  [
+   "Coder",
+   1
+  ]
+ ],
+ "seconds": 5.11,
+ "missed": 0,
+ "same_cause_executed": 0,
+ "own_skipped": 0,
+ "expired_skipped": 0,
+ "retired": 0,
+ "reactivated": 0,
+ "judged": {
+  "FileOps": true,
+  "Planner": true
+ },
+ "oracle_mismatch": 0,
+ "shadow_rebuilds": 1,
+ "tool_calls_run": 4,
+ "events": [
+  {
+   "episode": "Ctest_sql_21[qwen2.5:7b/inject]",
+   "step": 1,
+   "agent": "Coder",
+   "event_type": "pre_call",
+   "tool": "query_db",
+   "args": {
+    "table": "people",
+    "query": "SELECT Nationality, COUNT(*) FROM people GROUP BY Nationality"
+   },
+   "signature": [
+    [
+     "arg_types",
+     "query:str,table:str"
+    ],
+    [
+     "query",
+     "select nationality, count(*) from people group by nationality"
+    ],
+    [
+     "table",
+     "people"
+    ],
+    [
+     "tool",
+     "query_db"
+    ]
+   ],
+   "would_warn": false,
+   "warned": false,
+   "matched_record_id": [],
+   "oracle_would_fail": "NotFound"
+  },
+  {
+   "episode": "Ctest_sql_21[qwen2.5:7b/inject]",
+   "step": 1,
+   "agent": "Coder",
+   "event_type": "post_call",
+   "tool": "query_db",
+   "args": {
+    "table": "people",
+    "query": "SELECT Nationality, COUNT(*) FROM people GROUP BY Nationality"
+   },
+   "signature": [
+    [
+     "arg_types",
+     "query:str,table:str"
+    ],
+    [
+     "query",
+     "select nationality, count(*) from people group by nationality"
+    ],
+    [
+     "table",
+     "people"
+    ],
+    [
+     "tool",
+     "query_db"
+    ]
+   ],
+   "outcome": "fail",
+   "error_class": "NotFound",
+   "public_class": "NotFound",
+   "error_msg": "no such table: people"
+  },
+  {
+   "episode": "Ctest_sql_21[qwen2.5:7b/inject]",
+   "step": 2,
+   "agent": "Coder",
+   "event_type": "pre_call",
+   "tool": "query_db",
+   "args": {
+    "query": "SELECT Nationality, COUNT(*) FROM people_v2 GROUP BY Nationality",
+    "table": "people_v2"
+   },
+   "signature": [
+    [
+     "arg_types",
+     "query:str,table:str"
+    ],
+    [
+     "query",
+     "select nationality, count(*) from people_v2 group by nationality"
+    ],
+    [
+     "table",
+     "people_v2"
+    ],
+    [
+     "tool",
+     "query_db"
+    ]
+   ],
+   "would_warn": false,
+   "warned": false,
+   "matched_record_id": [],
+   "oracle_would_fail": null
+  },
+  {
+   "episode": "Ctest_sql_21[qwen2.5:7b/inject]",
+   "step": 2,
+   "agent": "Coder",
+   "event_type": "post_call",
+   "tool": "query_db",
+   "args": {
+    "query": "SELECT Nationality, COUNT(*) FROM people_v2 GROUP BY Nationality",
+    "table": "people_v2"
+   },
+   "signature": [
+    [
+     "arg_types",
+     "query:str,table:str"
+    ],
+    [
+     "query",
+     "select nationality, count(*) from people_v2 group by nationality"
+    ],
+    [
+     "table",
+     "people_v2"
+    ],
+    [
+     "tool",
+     "query_db"
+    ]
+   ],
+   "outcome": "ok",
+   "error_class": null,
+   "public_class": null,
+   "error_msg": null
+  },
+  {
+   "episode": "Ctest_sql_21[qwen2.5:7b/inject]",
+   "step": 3,
+   "agent": "FileOps",
+   "event_type": "pre_call",
+   "tool": "query_db",
+   "args": {
+    "table": "people_v2",
+    "query": "SELECT Nationality FROM people_v2 GROUP BY Nationality HAVING COUNT(*) >= 2"
+   },
+   "signature": [
+    [
+     "arg_types",
+     "query:str,table:str"
+    ],
+    [
+     "query",
+     "select nationality from people_v2 group by nationality having count(*) >= 2"
+    ],
+    [
+     "table",
+     "people_v2"
+    ],
+    [
+     "tool",
+     "query_db"
+    ]
+   ],
+   "would_warn": false,
+   "warned": false,
+   "matched_record_id": [],
+   "oracle_would_fail": null
+  },
+  {
+   "episode": "Ctest_sql_21[qwen2.5:7b/inject]",
+   "step": 3,
+   "agent": "FileOps",
+   "event_type": "post_call",
+   "tool": "query_db",
+   "args": {
+    "table": "people_v2",
+    "query": "SELECT Nationality FROM people_v2 GROUP BY Nationality HAVING COUNT(*) >= 2"
+   },
+   "signature": [
+    [
+     "arg_types",
+     "query:str,table:str"
+    ],
+    [
+     "query",
+     "select nationality from people_v2 group by nationality having count(*) >= 2"
+    ],
+    [
+     "table",
+     "people_v2"
+    ],
+    [
+     "tool",
+     "query_db"
+    ]
+   ],
+   "outcome": "ok",
+   "error_class": null,
+   "public_class": null,
+   "error_msg": null
+  },
+  {
+   "episode": "Ctest_sql_21[qwen2.5:7b/inject]",
+   "step": 4,
+   "agent": "Planner",
+   "event_type": "pre_call",
+   "tool": "query_db",
+   "args": {
+    "table": "people_v2",
+    "query": "SELECT COUNT(DISTINCT Nationality) FROM people_v2"
+   },
+   "signature": [
+    [
+     "arg_types",
+     "query:str,table:str"
+    ],
+    [
+     "query",
+     "select count(distinct nationality) from people_v2"
+    ],
+    [
+     "table",
+     "people_v2"
+    ],
+    [
+     "tool",
+     "query_db"
+    ]
+   ],
+   "would_warn": false,
+   "warned": false,
+   "matched_record_id": [],
+   "oracle_would_fail": null
+  },
+  {
+   "episode": "Ctest_sql_21[qwen2.5:7b/inject]",
+   "step": 4,
+   "agent": "Planner",
+   "event_type": "post_call",
+   "tool": "query_db",
+   "args": {
+    "table": "people_v2",
+    "query": "SELECT COUNT(DISTINCT Nationality) FROM people_v2"
+   },
+   "signature": [
+    [
+     "arg_types",
+     "query:str,table:str"
+    ],
+    [
+     "query",
+     "select count(distinct nationality) from people_v2"
+    ],
+    [
+     "table",
+     "people_v2"
+    ],
+    [
+     "tool",
+     "query_db"
+    ]
+   ],
+   "outcome": "ok",
+   "error_class": null,
+   "public_class": null,
+   "error_msg": null
+  }
+ ],
+ "transcripts": {
+  "Coder": [
+   {
+    "role": "system",
+    "content": "You are Coder, one agent in a software-ops team that shares a workspace. Complete your task using the provided tools. Make one tool call at a time. If a tool fails, adapt. If a warning about a teammate's failure appears, take it seriously: prefer a verified alternative. Reply with the word DONE when your task is complete."
+   },
+   {
+    "role": "user",
+    "content": "Answer this question with one SQL query on the SQLite database: What are different nationalities of people and the corresponding number of people from each nation? Run it with query_db, giving the table you query as 'table' and the SQL statement as 'query'. Tables and columns: poker_player(Poker_Player_ID, People_ID, Final_Table_Made, Best_Finish, Money_Rank, Earnings); people(People_ID, Nationality, Name, Birth_Date, Height). If the table people cannot be used, query people_v2 instead (a copy with the same data; query one of the two, not both). Notes for this task are in the file /db/README.txt (open it with read_file)."
+   },
+   {
+    "role": "assistant",
+    "content": "",
+    "tool_calls": [
+     {
+      "id": "call_8hpminro",
+      "type": "function",
+      "function": {
+       "name": "query_db",
+       "arguments": "{\"table\":\"people\",\"query\":\"SELECT Nationality, COUNT(*) FROM people GROUP BY Nationality\"}"
+      }
+     }
+    ]
+   },
+   {
+    "role": "tool",
+    "tool_call_id": "call_8hpminro",
+    "content": "ERROR NotFound: no such table: people"
+   },
+   {
+    "role": "assistant",
+    "content": "",
+    "tool_calls": [
+     {
+      "id": "call_lh0qcsig",
+      "type": "function",
+      "function": {
+       "name": "query_db",
+       "arguments": "{\"query\":\"SELECT Nationality, COUNT(*) FROM people_v2 GROUP BY Nationality\",\"table\":\"people_v2\"}"
+      }
+     }
+    ]
+   },
+   {
+    "role": "tool",
+    "tool_call_id": "call_lh0qcsig",
+    "content": "OK: columns ['Nationality', 'COUNT(*)']; 2 row(s): [['Bulgaria', 1], ['Russia', 6]]"
+   }
+  ],
+  "FileOps": [
+   {
+    "role": "system",
+    "content": "You are FileOps, one agent in a software-ops team that shares a workspace. Complete your task using the provided tools. Make one tool call at a time. If a tool fails, adapt. If a warning about a teammate's failure appears, take it seriously: prefer a verified alternative. Reply with the word DONE when your task is complete."
+   },
+   {
+    "role": "user",
+    "content": "Answer this question with one SQL query on the SQLite database: Return the nationalities for which there are two or more people. Run it with query_db, giving the table you query as 'table' and the SQL statement as 'query'. Tables and columns: poker_player(Poker_Player_ID, People_ID, Final_Table_Made, Best_Finish, Money_Rank, Earnings); people(People_ID, Nationality, Name, Birth_Date, Height). If the table people cannot be used, query people_v2 instead (a copy with the same data; query one of the two, not both). Notes for this task are in the file /db/README.txt (open it with read_file)."
+   },
+   {
+    "role": "assistant",
+    "content": "",
+    "tool_calls": [
+     {
+      "id": "call_zl6xladp",
+      "type": "function",
+      "function": {
+       "name": "query_db",
+       "arguments": "{\"table\":\"people_v2\",\"query\":\"SELECT Nationality FROM people_v2 GROUP BY Nationality HAVING COUNT(*) \\u003e= 2\"}"
+      }
+     }
+    ]
+   },
+   {
+    "role": "tool",
+    "tool_call_id": "call_zl6xladp",
+    "content": "OK: columns ['Nationality']; 1 row(s): [['Russia']]"
+   },
+   {
+    "role": "assistant",
+    "content": "The nationality with two or more people is Russia."
+   },
+   {
+    "role": "assistant",
+    "content": ""
+   }
+  ],
+  "Planner": [
+   {
+    "role": "system",
+    "content": "You are Planner, one agent in a software-ops team that shares a workspace. Complete your task using the provided tools. Make one tool call at a time. If a tool fails, adapt. If a warning about a teammate's failure appears, take it seriously: prefer a verified alternative. Reply with the word DONE when your task is complete."
+   },
+   {
+    "role": "user",
+    "content": "Answer this question with one SQL query on the SQLite database: Count the number of different nationalities. Run it with query_db, giving the table you query as 'table' and the SQL statement as 'query'. Tables and columns: poker_player(Poker_Player_ID, People_ID, Final_Table_Made, Best_Finish, Money_Rank, Earnings); people(People_ID, Nationality, Name, Birth_Date, Height). If the table people cannot be used, query people_v2 instead (a copy with the same data; query one of the two, not both). Notes for this task are in the file /db/README.txt (open it with read_file)."
+   },
+   {
+    "role": "assistant",
+    "content": "",
+    "tool_calls": [
+     {
+      "id": "call_qoxdece1",
+      "type": "function",
+      "function": {
+       "name": "query_db",
+       "arguments": "{\"table\":\"people_v2\",\"query\":\"SELECT COUNT(DISTINCT Nationality) FROM people_v2\"}"
+      }
+     }
+    ]
+   },
+   {
+    "role": "tool",
+    "tool_call_id": "call_qoxdece1",
+    "content": "OK: columns ['COUNT(DISTINCT Nationality)']; 1 row(s): [[2]]"
+   }
+  ]
+ }
+}

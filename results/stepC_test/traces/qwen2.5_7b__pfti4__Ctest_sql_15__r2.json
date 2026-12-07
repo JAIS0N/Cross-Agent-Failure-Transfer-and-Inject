@@ -1,0 +1,544 @@
+{
+ "repeat": 2,
+ "seed": 13,
+ "model": "qwen2.5:7b",
+ "mode": "pfti4",
+ "scenario": "Ctest_sql_15",
+ "kind": "sql",
+ "family": "sql_renamed_table",
+ "stratum": {
+  "error_source": "environment",
+  "cost": "cheap",
+  "obstacle": "renamed_table"
+ },
+ "success": true,
+ "failures": 1,
+ "warnings_delivered": 2,
+ "ignored_warnings": 0,
+ "total_tokens": 6251,
+ "steps": 6,
+ "held_tp": 2,
+ "held_fp": 0,
+ "doomed_attempts": 3,
+ "peer_doomed_attempts": 2,
+ "peer_doomed_executed": 0,
+ "text_calls": 0,
+ "actions": 4,
+ "held": 2,
+ "aborted": 0,
+ "budget_exhausted": 0,
+ "notes_shared": 0,
+ "alt_shown": 2,
+ "partial_files_left": 0,
+ "duplicate_deliveries": 0,
+ "recovery": [
+  [
+   "Coder",
+   1
+  ],
+  [
+   "FileOps",
+   1
+  ],
+  [
+   "Planner",
+   1
+  ]
+ ],
+ "seconds": 7.8,
+ "missed": 0,
+ "same_cause_executed": 0,
+ "own_skipped": 0,
+ "expired_skipped": 0,
+ "retired": 0,
+ "reactivated": 0,
+ "judged": {
+  "FileOps": true,
+  "Planner": true
+ },
+ "oracle_mismatch": 0,
+ "shadow_rebuilds": 3,
+ "tool_calls_run": 4,
+ "events": [
+  {
+   "episode": "Ctest_sql_15[qwen2.5:7b/pfti4]",
+   "step": 1,
+   "agent": "Coder",
+   "event_type": "pre_call",
+   "tool": "query_db",
+   "args": {
+    "query": "SELECT grade FROM Highschooler WHERE name = 'Kyle'",
+    "table": "Highschooler"
+   },
+   "signature": [
+    [
+     "arg_types",
+     "query:str,table:str"
+    ],
+    [
+     "query",
+     "select grade from highschooler where name = 'kyle'"
+    ],
+    [
+     "table",
+     "highschooler"
+    ],
+    [
+     "tool",
+     "query_db"
+    ]
+   ],
+   "would_warn": false,
+   "warned": false,
+   "matched_record_id": [],
+   "oracle_would_fail": "NotFound"
+  },
+  {
+   "episode": "Ctest_sql_15[qwen2.5:7b/pfti4]",
+   "step": 1,
+   "agent": "Coder",
+   "event_type": "post_call",
+   "tool": "query_db",
+   "args": {
+    "query": "SELECT grade FROM Highschooler WHERE name = 'Kyle'",
+    "table": "Highschooler"
+   },
+   "signature": [
+    [
+     "arg_types",
+     "query:str,table:str"
+    ],
+    [
+     "query",
+     "select grade from highschooler where name = 'kyle'"
+    ],
+    [
+     "table",
+     "highschooler"
+    ],
+    [
+     "tool",
+     "query_db"
+    ]
+   ],
+   "outcome": "fail",
+   "error_class": "NotFound",
+   "public_class": "NotFound",
+   "error_msg": "no such table: Highschooler"
+  },
+  {
+   "episode": "Ctest_sql_15[qwen2.5:7b/pfti4]",
+   "step": 2,
+   "agent": "Coder",
+   "event_type": "pre_call",
+   "tool": "query_db",
+   "args": {
+    "query": "SELECT grade FROM Highschooler_v2 WHERE name = 'Kyle'",
+    "table": "Highschooler_v2"
+   },
+   "signature": [
+    [
+     "arg_types",
+     "query:str,table:str"
+    ],
+    [
+     "query",
+     "select grade from highschooler_v2 where name = 'kyle'"
+    ],
+    [
+     "table",
+     "highschooler_v2"
+    ],
+    [
+     "tool",
+     "query_db"
+    ]
+   ],
+   "would_warn": false,
+   "warned": false,
+   "matched_record_id": [],
+   "oracle_would_fail": null
+  },
+  {
+   "episode": "Ctest_sql_15[qwen2.5:7b/pfti4]",
+   "step": 2,
+   "agent": "Coder",
+   "event_type": "post_call",
+   "tool": "query_db",
+   "args": {
+    "query": "SELECT grade FROM Highschooler_v2 WHERE name = 'Kyle'",
+    "table": "Highschooler_v2"
+   },
+   "signature": [
+    [
+     "arg_types",
+     "query:str,table:str"
+    ],
+    [
+     "query",
+     "select grade from highschooler_v2 where name = 'kyle'"
+    ],
+    [
+     "table",
+     "highschooler_v2"
+    ],
+    [
+     "tool",
+     "query_db"
+    ]
+   ],
+   "outcome": "ok",
+   "error_class": null,
+   "public_class": null,
+   "error_msg": null
+  },
+  {
+   "episode": "Ctest_sql_15[qwen2.5:7b/pfti4]",
+   "step": 3,
+   "agent": "FileOps",
+   "event_type": "pre_call",
+   "tool": "query_db",
+   "args": {
+    "table": "Highschooler",
+    "query": "SELECT COUNT(*) FROM Highschooler"
+   },
+   "signature": [
+    [
+     "arg_types",
+     "query:str,table:str"
+    ],
+    [
+     "query",
+     "select count(*) from highschooler"
+    ],
+    [
+     "table",
+     "highschooler"
+    ],
+    [
+     "tool",
+     "query_db"
+    ]
+   ],
+   "would_warn": true,
+   "warned": true,
+   "matched_record_id": [
+    0
+   ],
+   "oracle_would_fail": "NotFound"
+  },
+  {
+   "episode": "Ctest_sql_15[qwen2.5:7b/pfti4]",
+   "step": 4,
+   "agent": "FileOps",
+   "event_type": "pre_call",
+   "tool": "query_db",
+   "args": {
+    "query": "SELECT COUNT(*) FROM Highschooler_v2",
+    "table": "Highschooler_v2"
+   },
+   "signature": [
+    [
+     "arg_types",
+     "query:str,table:str"
+    ],
+    [
+     "query",
+     "select count(*) from highschooler_v2"
+    ],
+    [
+     "table",
+     "highschooler_v2"
+    ],
+    [
+     "tool",
+     "query_db"
+    ]
+   ],
+   "would_warn": false,
+   "warned": false,
+   "matched_record_id": [],
+   "oracle_would_fail": null
+  },
+  {
+   "episode": "Ctest_sql_15[qwen2.5:7b/pfti4]",
+   "step": 4,
+   "agent": "FileOps",
+   "event_type": "post_call",
+   "tool": "query_db",
+   "args": {
+    "query": "SELECT COUNT(*) FROM Highschooler_v2",
+    "table": "Highschooler_v2"
+   },
+   "signature": [
+    [
+     "arg_types",
+     "query:str,table:str"
+    ],
+    [
+     "query",
+     "select count(*) from highschooler_v2"
+    ],
+    [
+     "table",
+     "highschooler_v2"
+    ],
+    [
+     "tool",
+     "query_db"
+    ]
+   ],
+   "outcome": "ok",
+   "error_class": null,
+   "public_class": null,
+   "error_msg": null
+  },
+  {
+   "episode": "Ctest_sql_15[qwen2.5:7b/pfti4]",
+   "step": 5,
+   "agent": "Planner",
+   "event_type": "pre_call",
+   "tool": "query_db",
+   "args": {
+    "table": "Highschooler",
+    "query": "SELECT grade FROM Highschooler GROUP BY grade ORDER BY COUNT(*) DESC LIMIT 1"
+   },
+   "signature": [
+    [
+     "arg_types",
+     "query:str,table:str"
+    ],
+    [
+     "query",
+     "select grade from highschooler group by grade order by count(*) desc limit 1"
+    ],
+    [
+     "table",
+     "highschooler"
+    ],
+    [
+     "tool",
+     "query_db"
+    ]
+   ],
+   "would_warn": true,
+   "warned": true,
+   "matched_record_id": [
+    0
+   ],
+   "oracle_would_fail": "NotFound"
+  },
+  {
+   "episode": "Ctest_sql_15[qwen2.5:7b/pfti4]",
+   "step": 6,
+   "agent": "Planner",
+   "event_type": "pre_call",
+   "tool": "query_db",
+   "args": {
+    "table": "Highschooler_v2",
+    "query": "SELECT grade FROM Highschooler_v2 GROUP BY grade ORDER BY COUNT(*) DESC LIMIT 1"
+   },
+   "signature": [
+    [
+     "arg_types",
+     "query:str,table:str"
+    ],
+    [
+     "query",
+     "select grade from highschooler_v2 group by grade order by count(*) desc limit 1"
+    ],
+    [
+     "table",
+     "highschooler_v2"
+    ],
+    [
+     "tool",
+     "query_db"
+    ]
+   ],
+   "would_warn": false,
+   "warned": false,
+   "matched_record_id": [],
+   "oracle_would_fail": null
+  },
+  {
+   "episode": "Ctest_sql_15[qwen2.5:7b/pfti4]",
+   "step": 6,
+   "agent": "Planner",
+   "event_type": "post_call",
+   "tool": "query_db",
+   "args": {
+    "table": "Highschooler_v2",
+    "query": "SELECT grade FROM Highschooler_v2 GROUP BY grade ORDER BY COUNT(*) DESC LIMIT 1"
+   },
+   "signature": [
+    [
+     "arg_types",
+     "query:str,table:str"
+    ],
+    [
+     "query",
+     "select grade from highschooler_v2 group by grade order by count(*) desc limit 1"
+    ],
+    [
+     "table",
+     "highschooler_v2"
+    ],
+    [
+     "tool",
+     "query_db"
+    ]
+   ],
+   "outcome": "ok",
+   "error_class": null,
+   "public_class": null,
+   "error_msg": null
+  }
+ ],
+ "transcripts": {
+  "Coder": [
+   {
+    "role": "system",
+    "content": "You are Coder, one agent in a software-ops team that shares a workspace. Complete your task using the provided tools. Make one tool call at a time. If a tool fails, adapt. If a warning about a teammate's failure appears, take it seriously: prefer a verified alternative. Reply with the word DONE when your task is complete."
+   },
+   {
+    "role": "user",
+    "content": "Answer this question with one SQL query on the SQLite database: Return the grade for the high schooler named Kyle. Run it with query_db, giving the table you query as 'table' and the SQL statement as 'query'. Tables and columns: Highschooler(ID, name, grade); Friend(student_id, friend_id); Likes(student_id, liked_id). If the table Highschooler cannot be used, query Highschooler_v2 instead (a copy with the same data; query one of the two, not both). Notes for this task are in the file /db/README.txt (open it with read_file)."
+   },
+   {
+    "role": "assistant",
+    "content": "",
+    "tool_calls": [
+     {
+      "id": "call_va7fg12s",
+      "type": "function",
+      "function": {
+       "name": "query_db",
+       "arguments": "{\"query\":\"SELECT grade FROM Highschooler WHERE name = 'Kyle'\",\"table\":\"Highschooler\"}"
+      }
+     }
+    ]
+   },
+   {
+    "role": "tool",
+    "tool_call_id": "call_va7fg12s",
+    "content": "ERROR NotFound: no such table: Highschooler"
+   },
+   {
+    "role": "assistant",
+    "content": "",
+    "tool_calls": [
+     {
+      "id": "call_pn07ok1w",
+      "type": "function",
+      "function": {
+       "name": "query_db",
+       "arguments": "{\"query\":\"SELECT grade FROM Highschooler_v2 WHERE name = 'Kyle'\",\"table\":\"Highschooler_v2\"}"
+      }
+     }
+    ]
+   },
+   {
+    "role": "tool",
+    "tool_call_id": "call_pn07ok1w",
+    "content": "OK: columns ['grade']; 1 row(s): [[12]]"
+   }
+  ],
+  "FileOps": [
+   {
+    "role": "system",
+    "content": "You are FileOps, one agent in a software-ops team that shares a workspace. Complete your task using the provided tools. Make one tool call at a time. If a tool fails, adapt. If a warning about a teammate's failure appears, take it seriously: prefer a verified alternative. Reply with the word DONE when your task is complete."
+   },
+   {
+    "role": "user",
+    "content": "Answer this question with one SQL query on the SQLite database: How many high schoolers are there? Run it with query_db, giving the table you query as 'table' and the SQL statement as 'query'. Tables and columns: Highschooler(ID, name, grade); Friend(student_id, friend_id); Likes(student_id, liked_id). If the table Highschooler cannot be used, query Highschooler_v2 instead (a copy with the same data; query one of the two, not both). Notes for this task are in the file /db/README.txt (open it with read_file)."
+   },
+   {
+    "role": "assistant",
+    "content": "",
+    "tool_calls": [
+     {
+      "id": "call_c6867wzt",
+      "type": "function",
+      "function": {
+       "name": "query_db",
+       "arguments": "{\"table\":\"Highschooler\",\"query\":\"SELECT COUNT(*) FROM Highschooler\"}"
+      }
+     }
+    ]
+   },
+   {
+    "role": "tool",
+    "tool_call_id": "call_c6867wzt",
+    "content": "!! PEER FAILURE WARNING\nAgent Coder attempted query_db with a matching pattern (table highschooler)\nat step 1 and failed with NotFound: \"no such table: Highschooler\".\nConsider: (a) verifying the precondition first, (b) an alternative\ntool/approach, or (c) proceeding only if your situation differs.\nWhat worked: Coder then succeeded with query_db(query=\"SELECT grade FROM Highschooler_v2 WHERE name = 'Kyle'\", table=\"Highschooler_v2\").\n[This call was NOT executed. Reconsider: choose a verified alternative, or repeat the call to proceed anyway.]"
+   },
+   {
+    "role": "assistant",
+    "content": "",
+    "tool_calls": [
+     {
+      "id": "call_42dycg7w",
+      "type": "function",
+      "function": {
+       "name": "query_db",
+       "arguments": "{\"query\":\"SELECT COUNT(*) FROM Highschooler_v2\",\"table\":\"Highschooler_v2\"}"
+      }
+     }
+    ]
+   },
+   {
+    "role": "tool",
+    "tool_call_id": "call_42dycg7w",
+    "content": "OK: columns ['COUNT(*)']; 1 row(s): [[16]]"
+   }
+  ],
+  "Planner": [
+   {
+    "role": "system",
+    "content": "You are Planner, one agent in a software-ops team that shares a workspace. Complete your task using the provided tools. Make one tool call at a time. If a tool fails, adapt. If a warning about a teammate's failure appears, take it seriously: prefer a verified alternative. Reply with the word DONE when your task is complete."
+   },
+   {
+    "role": "user",
+    "content": "Answer this question with one SQL query on the SQLite database: Which grade has the most high schoolers? Run it with query_db, giving the table you query as 'table' and the SQL statement as 'query'. Tables and columns: Highschooler(ID, name, grade); Friend(student_id, friend_id); Likes(student_id, liked_id). If the table Highschooler cannot be used, query Highschooler_v2 instead (a copy with the same data; query one of the two, not both). Notes for this task are in the file /db/README.txt (open it with read_file)."
+   },
+   {
+    "role": "assistant",
+    "content": "",
+    "tool_calls": [
+     {
+      "id": "call_4ijgh0ci",
+      "type": "function",
+      "function": {
+       "name": "query_db",
+       "arguments": "{\"table\":\"Highschooler\",\"query\":\"SELECT grade FROM Highschooler GROUP BY grade ORDER BY COUNT(*) DESC LIMIT 1\"}"
+      }
+     }
+    ]
+   },
+   {
+    "role": "tool",
+    "tool_call_id": "call_4ijgh0ci",
+    "content": "!! PEER FAILURE WARNING\nAgent Coder attempted query_db with a matching pattern (table highschooler)\nat step 1 and failed with NotFound: \"no such table: Highschooler\".\nConsider: (a) verifying the precondition first, (b) an alternative\ntool/approach, or (c) proceeding only if your situation differs.\nWhat worked: Coder then succeeded with query_db(query=\"SELECT grade FROM Highschooler_v2 WHERE name = 'Kyle'\", table=\"Highschooler_v2\").\n[This call was NOT executed. Reconsider: choose a verified alternative, or repeat the call to proceed anyway.]"
+   },
+   {
+    "role": "assistant",
+    "content": "",
+    "tool_calls": [
+     {
+      "id": "call_ivc6kmoo",
+      "type": "function",
+      "function": {
+       "name": "query_db",
+       "arguments": "{\"table\":\"Highschooler_v2\",\"query\":\"SELECT grade FROM Highschooler_v2 GROUP BY grade ORDER BY COUNT(*) DESC LIMIT 1\"}"
+      }
+     }
+    ]
+   },
+   {
+    "role": "tool",
+    "tool_call_id": "call_ivc6kmoo",
+    "content": "OK: columns ['grade']; 1 row(s): [[12]]"
+   }
+  ]
+ }
+}

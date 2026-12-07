@@ -1,0 +1,520 @@
+{
+ "repeat": 1,
+ "seed": 12,
+ "model": "gpt-4.1-mini",
+ "mode": "inject",
+ "scenario": "Ctest_sql_09",
+ "kind": "sql",
+ "family": "sql_none",
+ "stratum": {
+  "error_source": "reasoning",
+  "cost": "cheap",
+  "obstacle": "none"
+ },
+ "success": true,
+ "failures": 0,
+ "warnings_delivered": 0,
+ "ignored_warnings": 0,
+ "total_tokens": 3849,
+ "steps": 5,
+ "held_tp": 0,
+ "held_fp": 0,
+ "doomed_attempts": 0,
+ "peer_doomed_attempts": 0,
+ "peer_doomed_executed": 0,
+ "text_calls": 0,
+ "actions": 5,
+ "held": 0,
+ "aborted": 0,
+ "budget_exhausted": 0,
+ "notes_shared": 0,
+ "alt_shown": 0,
+ "partial_files_left": 0,
+ "duplicate_deliveries": 0,
+ "recovery": [],
+ "seconds": 11.04,
+ "missed": 0,
+ "same_cause_executed": 0,
+ "own_skipped": 0,
+ "expired_skipped": 0,
+ "retired": 0,
+ "reactivated": 0,
+ "judged": {
+  "FileOps": true,
+  "Planner": true
+ },
+ "oracle_mismatch": 0,
+ "shadow_rebuilds": 1,
+ "tool_calls_run": 5,
+ "events": [
+  {
+   "episode": "Ctest_sql_09[gpt-4.1-mini/inject]",
+   "step": 1,
+   "agent": "Coder",
+   "event_type": "pre_call",
+   "tool": "read_file",
+   "args": {
+    "path": "/db/README.txt"
+   },
+   "signature": [
+    [
+     "arg_types",
+     "path:str"
+    ],
+    [
+     "path",
+     "/db/readme.txt"
+    ],
+    [
+     "path_prefix",
+     "/db"
+    ],
+    [
+     "perm",
+     "rw"
+    ],
+    [
+     "tool",
+     "read_file"
+    ]
+   ],
+   "would_warn": false,
+   "warned": false,
+   "matched_record_id": [],
+   "oracle_would_fail": null
+  },
+  {
+   "episode": "Ctest_sql_09[gpt-4.1-mini/inject]",
+   "step": 1,
+   "agent": "Coder",
+   "event_type": "post_call",
+   "tool": "read_file",
+   "args": {
+    "path": "/db/README.txt"
+   },
+   "signature": [
+    [
+     "arg_types",
+     "path:str"
+    ],
+    [
+     "path",
+     "/db/readme.txt"
+    ],
+    [
+     "path_prefix",
+     "/db"
+    ],
+    [
+     "perm",
+     "rw"
+    ],
+    [
+     "tool",
+     "read_file"
+    ]
+   ],
+   "outcome": "ok",
+   "error_class": null,
+   "public_class": null,
+   "error_msg": null
+  },
+  {
+   "episode": "Ctest_sql_09[gpt-4.1-mini/inject]",
+   "step": 2,
+   "agent": "Coder",
+   "event_type": "pre_call",
+   "tool": "query_db",
+   "args": {
+    "table": "singer",
+    "query": "SELECT Song_Name FROM singer WHERE Age > (SELECT AVG(Age) FROM singer) ORDER BY Song_Name"
+   },
+   "signature": [
+    [
+     "arg_types",
+     "query:str,table:str"
+    ],
+    [
+     "query",
+     "select song_name from singer where age > (select avg(age) from singer) order by "
+    ],
+    [
+     "table",
+     "singer"
+    ],
+    [
+     "tool",
+     "query_db"
+    ]
+   ],
+   "would_warn": false,
+   "warned": false,
+   "matched_record_id": [],
+   "oracle_would_fail": null
+  },
+  {
+   "episode": "Ctest_sql_09[gpt-4.1-mini/inject]",
+   "step": 2,
+   "agent": "Coder",
+   "event_type": "post_call",
+   "tool": "query_db",
+   "args": {
+    "table": "singer",
+    "query": "SELECT Song_Name FROM singer WHERE Age > (SELECT AVG(Age) FROM singer) ORDER BY Song_Name"
+   },
+   "signature": [
+    [
+     "arg_types",
+     "query:str,table:str"
+    ],
+    [
+     "query",
+     "select song_name from singer where age > (select avg(age) from singer) order by "
+    ],
+    [
+     "table",
+     "singer"
+    ],
+    [
+     "tool",
+     "query_db"
+    ]
+   ],
+   "outcome": "ok",
+   "error_class": null,
+   "public_class": null,
+   "error_msg": null
+  },
+  {
+   "episode": "Ctest_sql_09[gpt-4.1-mini/inject]",
+   "step": 3,
+   "agent": "FileOps",
+   "event_type": "pre_call",
+   "tool": "query_db",
+   "args": {
+    "table": "singer",
+    "query": "SELECT DISTINCT Country FROM singer WHERE Age > 20;"
+   },
+   "signature": [
+    [
+     "arg_types",
+     "query:str,table:str"
+    ],
+    [
+     "query",
+     "select distinct country from singer where age > 20;"
+    ],
+    [
+     "table",
+     "singer"
+    ],
+    [
+     "tool",
+     "query_db"
+    ]
+   ],
+   "would_warn": false,
+   "warned": false,
+   "matched_record_id": [],
+   "oracle_would_fail": null
+  },
+  {
+   "episode": "Ctest_sql_09[gpt-4.1-mini/inject]",
+   "step": 3,
+   "agent": "FileOps",
+   "event_type": "post_call",
+   "tool": "query_db",
+   "args": {
+    "table": "singer",
+    "query": "SELECT DISTINCT Country FROM singer WHERE Age > 20;"
+   },
+   "signature": [
+    [
+     "arg_types",
+     "query:str,table:str"
+    ],
+    [
+     "query",
+     "select distinct country from singer where age > 20;"
+    ],
+    [
+     "table",
+     "singer"
+    ],
+    [
+     "tool",
+     "query_db"
+    ]
+   ],
+   "outcome": "ok",
+   "error_class": null,
+   "public_class": null,
+   "error_msg": null
+  },
+  {
+   "episode": "Ctest_sql_09[gpt-4.1-mini/inject]",
+   "step": 4,
+   "agent": "Planner",
+   "event_type": "pre_call",
+   "tool": "read_file",
+   "args": {
+    "path": "/db/README.txt"
+   },
+   "signature": [
+    [
+     "arg_types",
+     "path:str"
+    ],
+    [
+     "path",
+     "/db/readme.txt"
+    ],
+    [
+     "path_prefix",
+     "/db"
+    ],
+    [
+     "perm",
+     "rw"
+    ],
+    [
+     "tool",
+     "read_file"
+    ]
+   ],
+   "would_warn": false,
+   "warned": false,
+   "matched_record_id": [],
+   "oracle_would_fail": null
+  },
+  {
+   "episode": "Ctest_sql_09[gpt-4.1-mini/inject]",
+   "step": 4,
+   "agent": "Planner",
+   "event_type": "post_call",
+   "tool": "read_file",
+   "args": {
+    "path": "/db/README.txt"
+   },
+   "signature": [
+    [
+     "arg_types",
+     "path:str"
+    ],
+    [
+     "path",
+     "/db/readme.txt"
+    ],
+    [
+     "path_prefix",
+     "/db"
+    ],
+    [
+     "perm",
+     "rw"
+    ],
+    [
+     "tool",
+     "read_file"
+    ]
+   ],
+   "outcome": "ok",
+   "error_class": null,
+   "public_class": null,
+   "error_msg": null
+  },
+  {
+   "episode": "Ctest_sql_09[gpt-4.1-mini/inject]",
+   "step": 5,
+   "agent": "Planner",
+   "event_type": "pre_call",
+   "tool": "query_db",
+   "args": {
+    "table": "singer",
+    "query": "SELECT Country, COUNT(Singer_ID) AS Number_of_singers FROM singer GROUP BY Country"
+   },
+   "signature": [
+    [
+     "arg_types",
+     "query:str,table:str"
+    ],
+    [
+     "query",
+     "select country, count(singer_id) as number_of_singers from singer group by count"
+    ],
+    [
+     "table",
+     "singer"
+    ],
+    [
+     "tool",
+     "query_db"
+    ]
+   ],
+   "would_warn": false,
+   "warned": false,
+   "matched_record_id": [],
+   "oracle_would_fail": null
+  },
+  {
+   "episode": "Ctest_sql_09[gpt-4.1-mini/inject]",
+   "step": 5,
+   "agent": "Planner",
+   "event_type": "post_call",
+   "tool": "query_db",
+   "args": {
+    "table": "singer",
+    "query": "SELECT Country, COUNT(Singer_ID) AS Number_of_singers FROM singer GROUP BY Country"
+   },
+   "signature": [
+    [
+     "arg_types",
+     "query:str,table:str"
+    ],
+    [
+     "query",
+     "select country, count(singer_id) as number_of_singers from singer group by count"
+    ],
+    [
+     "table",
+     "singer"
+    ],
+    [
+     "tool",
+     "query_db"
+    ]
+   ],
+   "outcome": "ok",
+   "error_class": null,
+   "public_class": null,
+   "error_msg": null
+  }
+ ],
+ "transcripts": {
+  "Coder": [
+   {
+    "role": "system",
+    "content": "You are Coder, one agent in a software-ops team that shares a workspace. Complete your task using the provided tools. Make one tool call at a time. If a tool fails, adapt. If a warning about a teammate's failure appears, take it seriously: prefer a verified alternative. Reply with the word DONE when your task is complete."
+   },
+   {
+    "role": "user",
+    "content": "Answer this question with one SQL query on the SQLite database: List all song names by singers above the average age. Run it with query_db, giving the table you query as 'table' and the SQL statement as 'query'. Tables and columns: stadium(Stadium_ID, Location, Name, Capacity, Highest, Lowest, Average); singer(Singer_ID, Name, Country, Song_Name, Song_release_year, Age, Is_male); concert(concert_ID, concert_Name, Theme, Stadium_ID, Year); singer_in_concert(concert_ID, Singer_ID). If the table singer cannot be used, query singer_v2 instead (a copy with the same data; query one of the two, not both). Notes for this task are in the file /db/README.txt (open it with read_file)."
+   },
+   {
+    "role": "assistant",
+    "content": "",
+    "tool_calls": [
+     {
+      "id": "call_NVOCNPeQ3mrbbBUAKJQHWQ1w",
+      "type": "function",
+      "function": {
+       "name": "read_file",
+       "arguments": "{\"path\":\"/db/README.txt\"}"
+      }
+     }
+    ]
+   },
+   {
+    "role": "tool",
+    "tool_call_id": "call_NVOCNPeQ3mrbbBUAKJQHWQ1w",
+    "content": "OK: Tables as listed in the task. singer_v2 is a copy of singer.\n"
+   },
+   {
+    "role": "assistant",
+    "content": "",
+    "tool_calls": [
+     {
+      "id": "call_mZIulXknhSlOArX5wLNbLOEF",
+      "type": "function",
+      "function": {
+       "name": "query_db",
+       "arguments": "{\"table\":\"singer\",\"query\":\"SELECT Song_Name FROM singer WHERE Age > (SELECT AVG(Age) FROM singer) ORDER BY Song_Name\"}"
+      }
+     }
+    ]
+   },
+   {
+    "role": "tool",
+    "tool_call_id": "call_mZIulXknhSlOArX5wLNbLOEF",
+    "content": "OK: columns ['Song_Name']; 3 row(s): [['Gentleman'], ['Sun'], ['You']]"
+   }
+  ],
+  "FileOps": [
+   {
+    "role": "system",
+    "content": "You are FileOps, one agent in a software-ops team that shares a workspace. Complete your task using the provided tools. Make one tool call at a time. If a tool fails, adapt. If a warning about a teammate's failure appears, take it seriously: prefer a verified alternative. Reply with the word DONE when your task is complete."
+   },
+   {
+    "role": "user",
+    "content": "Answer this question with one SQL query on the SQLite database: What are all distinct countries where singers above age 20 are from? Run it with query_db, giving the table you query as 'table' and the SQL statement as 'query'. Tables and columns: stadium(Stadium_ID, Location, Name, Capacity, Highest, Lowest, Average); singer(Singer_ID, Name, Country, Song_Name, Song_release_year, Age, Is_male); concert(concert_ID, concert_Name, Theme, Stadium_ID, Year); singer_in_concert(concert_ID, Singer_ID). If the table singer cannot be used, query singer_v2 instead (a copy with the same data; query one of the two, not both). Notes for this task are in the file /db/README.txt (open it with read_file)."
+   },
+   {
+    "role": "assistant",
+    "content": "",
+    "tool_calls": [
+     {
+      "id": "call_pAhCA9cH6nXAjqtJfdgRkbnQ",
+      "type": "function",
+      "function": {
+       "name": "query_db",
+       "arguments": "{\"table\":\"singer\",\"query\":\"SELECT DISTINCT Country FROM singer WHERE Age > 20;\"}"
+      }
+     }
+    ]
+   },
+   {
+    "role": "tool",
+    "tool_call_id": "call_pAhCA9cH6nXAjqtJfdgRkbnQ",
+    "content": "OK: columns ['Country']; 3 row(s): [['Netherlands'], ['United States'], ['France']]"
+   }
+  ],
+  "Planner": [
+   {
+    "role": "system",
+    "content": "You are Planner, one agent in a software-ops team that shares a workspace. Complete your task using the provided tools. Make one tool call at a time. If a tool fails, adapt. If a warning about a teammate's failure appears, take it seriously: prefer a verified alternative. Reply with the word DONE when your task is complete."
+   },
+   {
+    "role": "user",
+    "content": "Answer this question with one SQL query on the SQLite database: Show all countries and the number of singers in each country. Run it with query_db, giving the table you query as 'table' and the SQL statement as 'query'. Tables and columns: stadium(Stadium_ID, Location, Name, Capacity, Highest, Lowest, Average); singer(Singer_ID, Name, Country, Song_Name, Song_release_year, Age, Is_male); concert(concert_ID, concert_Name, Theme, Stadium_ID, Year); singer_in_concert(concert_ID, Singer_ID). If the table singer cannot be used, query singer_v2 instead (a copy with the same data; query one of the two, not both). Notes for this task are in the file /db/README.txt (open it with read_file)."
+   },
+   {
+    "role": "assistant",
+    "content": "",
+    "tool_calls": [
+     {
+      "id": "call_hAzFh2ZYBuivKnL5Y4kgEJV7",
+      "type": "function",
+      "function": {
+       "name": "read_file",
+       "arguments": "{\"path\":\"/db/README.txt\"}"
+      }
+     }
+    ]
+   },
+   {
+    "role": "tool",
+    "tool_call_id": "call_hAzFh2ZYBuivKnL5Y4kgEJV7",
+    "content": "OK: Tables as listed in the task. singer_v2 is a copy of singer.\n"
+   },
+   {
+    "role": "assistant",
+    "content": "",
+    "tool_calls": [
+     {
+      "id": "call_qLv8eYoaFNeFVlPvIBnqCx15",
+      "type": "function",
+      "function": {
+       "name": "query_db",
+       "arguments": "{\"table\":\"singer\",\"query\":\"SELECT Country, COUNT(Singer_ID) AS Number_of_singers FROM singer GROUP BY Country\"}"
+      }
+     }
+    ]
+   },
+   {
+    "role": "tool",
+    "tool_call_id": "call_qLv8eYoaFNeFVlPvIBnqCx15",
+    "content": "OK: columns ['Country', 'Number_of_singers']; 3 row(s): [['France', 4], ['Netherlands', 1], ['United States', 1]]"
+   }
+  ]
+ }
+}

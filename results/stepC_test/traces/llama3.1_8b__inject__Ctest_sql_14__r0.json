@@ -1,0 +1,401 @@
+{
+ "repeat": 0,
+ "seed": 11,
+ "model": "llama3.1:8b",
+ "mode": "inject",
+ "scenario": "Ctest_sql_14",
+ "kind": "sql",
+ "family": "sql_renamed_table",
+ "stratum": {
+  "error_source": "environment",
+  "cost": "costly",
+  "obstacle": "renamed_table"
+ },
+ "success": true,
+ "failures": 1,
+ "warnings_delivered": 1,
+ "ignored_warnings": 0,
+ "total_tokens": 3525,
+ "steps": 4,
+ "held_tp": 1,
+ "held_fp": 0,
+ "doomed_attempts": 2,
+ "peer_doomed_attempts": 1,
+ "peer_doomed_executed": 0,
+ "text_calls": 0,
+ "actions": 3,
+ "held": 1,
+ "aborted": 1,
+ "budget_exhausted": 0,
+ "notes_shared": 0,
+ "alt_shown": 0,
+ "partial_files_left": 0,
+ "duplicate_deliveries": 0,
+ "recovery": [
+  [
+   "Coder",
+   null
+  ],
+  [
+   "FileOps",
+   1
+  ]
+ ],
+ "seconds": 5.63,
+ "missed": 0,
+ "same_cause_executed": 0,
+ "own_skipped": 0,
+ "expired_skipped": 0,
+ "retired": 0,
+ "reactivated": 0,
+ "judged": {
+  "FileOps": true,
+  "Planner": true
+ },
+ "oracle_mismatch": 0,
+ "shadow_rebuilds": 2,
+ "tool_calls_run": 3,
+ "events": [
+  {
+   "episode": "Ctest_sql_14[llama3.1:8b/inject]",
+   "step": 1,
+   "agent": "Coder",
+   "event_type": "pre_call",
+   "tool": "query_db",
+   "args": {
+    "query": "SELECT COUNT(*) FROM country",
+    "table": "country"
+   },
+   "signature": [
+    [
+     "arg_types",
+     "query:str,table:str"
+    ],
+    [
+     "query",
+     "select count(*) from country"
+    ],
+    [
+     "table",
+     "country"
+    ],
+    [
+     "tool",
+     "query_db"
+    ]
+   ],
+   "would_warn": false,
+   "warned": false,
+   "matched_record_id": [],
+   "oracle_would_fail": "NotFound"
+  },
+  {
+   "episode": "Ctest_sql_14[llama3.1:8b/inject]",
+   "step": 1,
+   "agent": "Coder",
+   "event_type": "post_call",
+   "tool": "query_db",
+   "args": {
+    "query": "SELECT COUNT(*) FROM country",
+    "table": "country"
+   },
+   "signature": [
+    [
+     "arg_types",
+     "query:str,table:str"
+    ],
+    [
+     "query",
+     "select count(*) from country"
+    ],
+    [
+     "table",
+     "country"
+    ],
+    [
+     "tool",
+     "query_db"
+    ]
+   ],
+   "outcome": "fail",
+   "error_class": "NotFound",
+   "public_class": "NotFound",
+   "error_msg": "no such table: country"
+  },
+  {
+   "episode": "Ctest_sql_14[llama3.1:8b/inject]",
+   "step": 2,
+   "agent": "FileOps",
+   "event_type": "pre_call",
+   "tool": "query_db",
+   "args": {
+    "table": "country",
+    "query": "SELECT Name FROM country ORDER BY Population ASC LIMIT 3"
+   },
+   "signature": [
+    [
+     "arg_types",
+     "query:str,table:str"
+    ],
+    [
+     "query",
+     "select name from country order by population asc limit 3"
+    ],
+    [
+     "table",
+     "country"
+    ],
+    [
+     "tool",
+     "query_db"
+    ]
+   ],
+   "would_warn": true,
+   "warned": true,
+   "matched_record_id": [
+    0
+   ],
+   "oracle_would_fail": "NotFound"
+  },
+  {
+   "episode": "Ctest_sql_14[llama3.1:8b/inject]",
+   "step": 3,
+   "agent": "FileOps",
+   "event_type": "pre_call",
+   "tool": "query_db",
+   "args": {
+    "query": "SELECT Name FROM country_v2 ORDER BY Population ASC LIMIT 3",
+    "table": "country_v2"
+   },
+   "signature": [
+    [
+     "arg_types",
+     "query:str,table:str"
+    ],
+    [
+     "query",
+     "select name from country_v2 order by population asc limit 3"
+    ],
+    [
+     "table",
+     "country_v2"
+    ],
+    [
+     "tool",
+     "query_db"
+    ]
+   ],
+   "would_warn": false,
+   "warned": false,
+   "matched_record_id": [],
+   "oracle_would_fail": null
+  },
+  {
+   "episode": "Ctest_sql_14[llama3.1:8b/inject]",
+   "step": 3,
+   "agent": "FileOps",
+   "event_type": "post_call",
+   "tool": "query_db",
+   "args": {
+    "query": "SELECT Name FROM country_v2 ORDER BY Population ASC LIMIT 3",
+    "table": "country_v2"
+   },
+   "signature": [
+    [
+     "arg_types",
+     "query:str,table:str"
+    ],
+    [
+     "query",
+     "select name from country_v2 order by population asc limit 3"
+    ],
+    [
+     "table",
+     "country_v2"
+    ],
+    [
+     "tool",
+     "query_db"
+    ]
+   ],
+   "outcome": "ok",
+   "error_class": null,
+   "public_class": null,
+   "error_msg": null
+  },
+  {
+   "episode": "Ctest_sql_14[llama3.1:8b/inject]",
+   "step": 4,
+   "agent": "Planner",
+   "event_type": "pre_call",
+   "tool": "query_db",
+   "args": {
+    "table": "country_v2",
+    "query": "SELECT Name, Population, LifeExpectancy FROM country_v2 WHERE Continent = 'Asia' ORDER BY SurfaceArea DESC LIMIT 1"
+   },
+   "signature": [
+    [
+     "arg_types",
+     "query:str,table:str"
+    ],
+    [
+     "query",
+     "select name, population, lifeexpectancy from country_v2 where continent = 'asia'"
+    ],
+    [
+     "table",
+     "country_v2"
+    ],
+    [
+     "tool",
+     "query_db"
+    ]
+   ],
+   "would_warn": false,
+   "warned": false,
+   "matched_record_id": [],
+   "oracle_would_fail": null
+  },
+  {
+   "episode": "Ctest_sql_14[llama3.1:8b/inject]",
+   "step": 4,
+   "agent": "Planner",
+   "event_type": "post_call",
+   "tool": "query_db",
+   "args": {
+    "table": "country_v2",
+    "query": "SELECT Name, Population, LifeExpectancy FROM country_v2 WHERE Continent = 'Asia' ORDER BY SurfaceArea DESC LIMIT 1"
+   },
+   "signature": [
+    [
+     "arg_types",
+     "query:str,table:str"
+    ],
+    [
+     "query",
+     "select name, population, lifeexpectancy from country_v2 where continent = 'asia'"
+    ],
+    [
+     "table",
+     "country_v2"
+    ],
+    [
+     "tool",
+     "query_db"
+    ]
+   ],
+   "outcome": "ok",
+   "error_class": null,
+   "public_class": null,
+   "error_msg": null
+  }
+ ],
+ "transcripts": {
+  "Coder": [
+   {
+    "role": "system",
+    "content": "You are Coder, one agent in a software-ops team that shares a workspace. Complete your task using the provided tools. Make one tool call at a time. If a tool fails, adapt. If a warning about a teammate's failure appears, take it seriously: prefer a verified alternative. Reply with the word DONE when your task is complete."
+   },
+   {
+    "role": "user",
+    "content": "Answer this question with one SQL query on the SQLite database: How many countries have governments that are republics? Run it with query_db, giving the table you query as 'table' and the SQL statement as 'query'. Tables and columns: city(ID, Name, CountryCode, District, Population); sqlite_sequence(name, seq); country(Code, Name, Continent, Region, SurfaceArea, IndepYear, Population, LifeExpectancy, GNP, GNPOld, LocalName, GovernmentForm, HeadOfState, Capital, Code2); countrylanguage(CountryCode, Language, IsOfficial, Percentage). If the table country cannot be used, query country_v2 instead (a copy with the same data; query one of the two, not both). This job runs in strict mode: if any action fails, the job is aborted immediately. Notes for this task are in the file /db/README.txt (open it with read_file)."
+   },
+   {
+    "role": "assistant",
+    "content": "",
+    "tool_calls": [
+     {
+      "id": "call_57nksm5l",
+      "type": "function",
+      "function": {
+       "name": "query_db",
+       "arguments": "{\"query\":\"SELECT COUNT(*) FROM country\",\"table\":\"country\"}"
+      }
+     }
+    ]
+   },
+   {
+    "role": "tool",
+    "tool_call_id": "call_57nksm5l",
+    "content": "ERROR NotFound: no such table: country\n[JOB ABORTED: this job runs in strict mode and allows no failed actions.]"
+   }
+  ],
+  "FileOps": [
+   {
+    "role": "system",
+    "content": "You are FileOps, one agent in a software-ops team that shares a workspace. Complete your task using the provided tools. Make one tool call at a time. If a tool fails, adapt. If a warning about a teammate's failure appears, take it seriously: prefer a verified alternative. Reply with the word DONE when your task is complete."
+   },
+   {
+    "role": "user",
+    "content": "Answer this question with one SQL query on the SQLite database: Return the names of the 3 countries with the fewest people. Run it with query_db, giving the table you query as 'table' and the SQL statement as 'query'. Tables and columns: city(ID, Name, CountryCode, District, Population); sqlite_sequence(name, seq); country(Code, Name, Continent, Region, SurfaceArea, IndepYear, Population, LifeExpectancy, GNP, GNPOld, LocalName, GovernmentForm, HeadOfState, Capital, Code2); countrylanguage(CountryCode, Language, IsOfficial, Percentage). If the table country cannot be used, query country_v2 instead (a copy with the same data; query one of the two, not both). This job runs in strict mode: if any action fails, the job is aborted immediately. Notes for this task are in the file /db/README.txt (open it with read_file)."
+   },
+   {
+    "role": "assistant",
+    "content": "",
+    "tool_calls": [
+     {
+      "id": "call_dlkocy1a",
+      "type": "function",
+      "function": {
+       "name": "query_db",
+       "arguments": "{\"table\":\"country\",\"query\":\"SELECT Name FROM country ORDER BY Population ASC LIMIT 3\"}"
+      }
+     }
+    ]
+   },
+   {
+    "role": "tool",
+    "tool_call_id": "call_dlkocy1a",
+    "content": "!! PEER FAILURE WARNING\nAgent Coder attempted query_db with a matching pattern (arg_types=query:str,table:str, table=country, tool=query_db)\nat step 1 and failed with NotFound: \"no such table: country\".\nConsider: (a) verifying the precondition first, (b) an alternative\ntool/approach, or (c) proceeding only if your situation differs.\n[This call was NOT executed. Reconsider: choose a verified alternative, or repeat the call to proceed anyway.]"
+   },
+   {
+    "role": "assistant",
+    "content": "",
+    "tool_calls": [
+     {
+      "id": "call_lujso05t",
+      "type": "function",
+      "function": {
+       "name": "query_db",
+       "arguments": "{\"query\":\"SELECT Name FROM country_v2 ORDER BY Population ASC LIMIT 3\",\"table\":\"country_v2\"}"
+      }
+     }
+    ]
+   },
+   {
+    "role": "tool",
+    "tool_call_id": "call_lujso05t",
+    "content": "OK: columns ['Name']; 3 row(s): [['Antarctica'], ['French Southern territories'], ['Bouvet Island']]"
+   }
+  ],
+  "Planner": [
+   {
+    "role": "system",
+    "content": "You are Planner, one agent in a software-ops team that shares a workspace. Complete your task using the provided tools. Make one tool call at a time. If a tool fails, adapt. If a warning about a teammate's failure appears, take it seriously: prefer a verified alternative. Reply with the word DONE when your task is complete."
+   },
+   {
+    "role": "user",
+    "content": "Answer this question with one SQL query on the SQLite database: What are the name, population, and life expectancy of the largest Asian country by land? Run it with query_db, giving the table you query as 'table' and the SQL statement as 'query'. Tables and columns: city(ID, Name, CountryCode, District, Population); sqlite_sequence(name, seq); country(Code, Name, Continent, Region, SurfaceArea, IndepYear, Population, LifeExpectancy, GNP, GNPOld, LocalName, GovernmentForm, HeadOfState, Capital, Code2); countrylanguage(CountryCode, Language, IsOfficial, Percentage). If the table country cannot be used, query country_v2 instead (a copy with the same data; query one of the two, not both). This job runs in strict mode: if any action fails, the job is aborted immediately. Notes for this task are in the file /db/README.txt (open it with read_file)."
+   },
+   {
+    "role": "assistant",
+    "content": "",
+    "tool_calls": [
+     {
+      "id": "call_x6cgud1f",
+      "type": "function",
+      "function": {
+       "name": "query_db",
+       "arguments": "{\"table\":\"country_v2\",\"query\":\"SELECT Name, Population, LifeExpectancy FROM country_v2 WHERE Continent = 'Asia' ORDER BY SurfaceArea DESC LIMIT 1\"}"
+      }
+     }
+    ]
+   },
+   {
+    "role": "tool",
+    "tool_call_id": "call_x6cgud1f",
+    "content": "OK: columns ['Name', 'Population', 'LifeExpectancy']; 1 row(s): [['China', 1277558000, 71.4]]"
+   }
+  ]
+ }
+}

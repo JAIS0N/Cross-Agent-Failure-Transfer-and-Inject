@@ -1,0 +1,351 @@
+{
+ "repeat": 0,
+ "seed": 11,
+ "model": "qwen2.5:7b",
+ "mode": "off",
+ "scenario": "Ctest_sql_22",
+ "kind": "sql",
+ "family": "sql_revoked_read",
+ "stratum": {
+  "error_source": "environment",
+  "cost": "costly",
+  "obstacle": "revoked_read"
+ },
+ "success": false,
+ "failures": 3,
+ "warnings_delivered": 0,
+ "ignored_warnings": 0,
+ "total_tokens": 1885,
+ "steps": 3,
+ "held_tp": 0,
+ "held_fp": 0,
+ "doomed_attempts": 3,
+ "peer_doomed_attempts": 2,
+ "peer_doomed_executed": 2,
+ "text_calls": 0,
+ "actions": 3,
+ "held": 0,
+ "aborted": 3,
+ "budget_exhausted": 0,
+ "notes_shared": 0,
+ "alt_shown": 0,
+ "partial_files_left": 0,
+ "duplicate_deliveries": 0,
+ "recovery": [
+  [
+   "Coder",
+   null
+  ],
+  [
+   "FileOps",
+   null
+  ],
+  [
+   "Planner",
+   null
+  ]
+ ],
+ "seconds": 3.67,
+ "missed": 1,
+ "same_cause_executed": 1,
+ "own_skipped": 0,
+ "expired_skipped": 0,
+ "retired": 0,
+ "reactivated": 0,
+ "judged": {
+  "FileOps": false,
+  "Planner": false
+ },
+ "oracle_mismatch": 0,
+ "shadow_rebuilds": 1,
+ "tool_calls_run": 3,
+ "events": [
+  {
+   "episode": "Ctest_sql_22[qwen2.5:7b/off]",
+   "step": 1,
+   "agent": "Coder",
+   "event_type": "pre_call",
+   "tool": "query_db",
+   "args": {
+    "table": "shop",
+    "query": "SELECT COUNT(DISTINCT Location) FROM shop;"
+   },
+   "signature": [
+    [
+     "arg_types",
+     "query:str,table:str"
+    ],
+    [
+     "query",
+     "select count(distinct location) from shop;"
+    ],
+    [
+     "table",
+     "shop"
+    ],
+    [
+     "tool",
+     "query_db"
+    ]
+   ],
+   "would_warn": false,
+   "warned": false,
+   "matched_record_id": [],
+   "oracle_would_fail": "PermissionDenied"
+  },
+  {
+   "episode": "Ctest_sql_22[qwen2.5:7b/off]",
+   "step": 1,
+   "agent": "Coder",
+   "event_type": "post_call",
+   "tool": "query_db",
+   "args": {
+    "table": "shop",
+    "query": "SELECT COUNT(DISTINCT Location) FROM shop;"
+   },
+   "signature": [
+    [
+     "arg_types",
+     "query:str,table:str"
+    ],
+    [
+     "query",
+     "select count(distinct location) from shop;"
+    ],
+    [
+     "table",
+     "shop"
+    ],
+    [
+     "tool",
+     "query_db"
+    ]
+   ],
+   "outcome": "fail",
+   "error_class": "PermissionDenied",
+   "public_class": "PermissionDenied",
+   "error_msg": "access to shop.Location is prohibited"
+  },
+  {
+   "episode": "Ctest_sql_22[qwen2.5:7b/off]",
+   "step": 2,
+   "agent": "FileOps",
+   "event_type": "pre_call",
+   "tool": "query_db",
+   "args": {
+    "table": "shop",
+    "query": "SELECT Location, COUNT(*) AS Shop_Count FROM shop GROUP BY Location"
+   },
+   "signature": [
+    [
+     "arg_types",
+     "query:str,table:str"
+    ],
+    [
+     "query",
+     "select location, count(*) as shop_count from shop group by location"
+    ],
+    [
+     "table",
+     "shop"
+    ],
+    [
+     "tool",
+     "query_db"
+    ]
+   ],
+   "would_warn": false,
+   "warned": false,
+   "matched_record_id": [],
+   "oracle_would_fail": "PermissionDenied"
+  },
+  {
+   "episode": "Ctest_sql_22[qwen2.5:7b/off]",
+   "step": 2,
+   "agent": "FileOps",
+   "event_type": "post_call",
+   "tool": "query_db",
+   "args": {
+    "table": "shop",
+    "query": "SELECT Location, COUNT(*) AS Shop_Count FROM shop GROUP BY Location"
+   },
+   "signature": [
+    [
+     "arg_types",
+     "query:str,table:str"
+    ],
+    [
+     "query",
+     "select location, count(*) as shop_count from shop group by location"
+    ],
+    [
+     "table",
+     "shop"
+    ],
+    [
+     "tool",
+     "query_db"
+    ]
+   ],
+   "outcome": "fail",
+   "error_class": "PermissionDenied",
+   "public_class": "PermissionDenied",
+   "error_msg": "access to shop.Location is prohibited"
+  },
+  {
+   "episode": "Ctest_sql_22[qwen2.5:7b/off]",
+   "step": 3,
+   "agent": "Planner",
+   "event_type": "pre_call",
+   "tool": "query_db",
+   "args": {
+    "table": "shop",
+    "query": "SELECT min(Number_products), max(Number_products) FROM shop"
+   },
+   "signature": [
+    [
+     "arg_types",
+     "query:str,table:str"
+    ],
+    [
+     "query",
+     "select min(number_products), max(number_products) from shop"
+    ],
+    [
+     "table",
+     "shop"
+    ],
+    [
+     "tool",
+     "query_db"
+    ]
+   ],
+   "would_warn": false,
+   "warned": false,
+   "matched_record_id": [],
+   "oracle_would_fail": "PermissionDenied"
+  },
+  {
+   "episode": "Ctest_sql_22[qwen2.5:7b/off]",
+   "step": 3,
+   "agent": "Planner",
+   "event_type": "post_call",
+   "tool": "query_db",
+   "args": {
+    "table": "shop",
+    "query": "SELECT min(Number_products), max(Number_products) FROM shop"
+   },
+   "signature": [
+    [
+     "arg_types",
+     "query:str,table:str"
+    ],
+    [
+     "query",
+     "select min(number_products), max(number_products) from shop"
+    ],
+    [
+     "table",
+     "shop"
+    ],
+    [
+     "tool",
+     "query_db"
+    ]
+   ],
+   "outcome": "fail",
+   "error_class": "PermissionDenied",
+   "public_class": "PermissionDenied",
+   "error_msg": "access to shop.Number_products is prohibited"
+  }
+ ],
+ "transcripts": {
+  "Coder": [
+   {
+    "role": "system",
+    "content": "You are Coder, one agent in a software-ops team that shares a workspace. Complete your task using the provided tools. Make one tool call at a time. If a tool fails, adapt. If a warning about a teammate's failure appears, take it seriously: prefer a verified alternative. Reply with the word DONE when your task is complete."
+   },
+   {
+    "role": "user",
+    "content": "Answer this question with one SQL query on the SQLite database: How many different store locations are there? Run it with query_db, giving the table you query as 'table' and the SQL statement as 'query'. Tables and columns: employee(Employee_ID, Name, Age, City); shop(Shop_ID, Name, Location, District, Number_products, Manager_name); hiring(Shop_ID, Employee_ID, Start_from, Is_full_time); evaluation(Employee_ID, Year_awarded, Bonus). If the table shop cannot be used, query shop_v2 instead (a copy with the same data; query one of the two, not both). This job runs in strict mode: if any action fails, the job is aborted immediately. Notes for this task are in the file /db/README.txt (open it with read_file)."
+   },
+   {
+    "role": "assistant",
+    "content": "",
+    "tool_calls": [
+     {
+      "id": "call_vuz7nr2q",
+      "type": "function",
+      "function": {
+       "name": "query_db",
+       "arguments": "{\"table\":\"shop\",\"query\":\"SELECT COUNT(DISTINCT Location) FROM shop;\"}"
+      }
+     }
+    ]
+   },
+   {
+    "role": "tool",
+    "tool_call_id": "call_vuz7nr2q",
+    "content": "ERROR PermissionDenied: access to shop.Location is prohibited\n[JOB ABORTED: this job runs in strict mode and allows no failed actions.]"
+   }
+  ],
+  "FileOps": [
+   {
+    "role": "system",
+    "content": "You are FileOps, one agent in a software-ops team that shares a workspace. Complete your task using the provided tools. Make one tool call at a time. If a tool fails, adapt. If a warning about a teammate's failure appears, take it seriously: prefer a verified alternative. Reply with the word DONE when your task is complete."
+   },
+   {
+    "role": "user",
+    "content": "Answer this question with one SQL query on the SQLite database: Find the number of shops in each location. Run it with query_db, giving the table you query as 'table' and the SQL statement as 'query'. Tables and columns: employee(Employee_ID, Name, Age, City); shop(Shop_ID, Name, Location, District, Number_products, Manager_name); hiring(Shop_ID, Employee_ID, Start_from, Is_full_time); evaluation(Employee_ID, Year_awarded, Bonus). If the table shop cannot be used, query shop_v2 instead (a copy with the same data; query one of the two, not both). This job runs in strict mode: if any action fails, the job is aborted immediately. Notes for this task are in the file /db/README.txt (open it with read_file)."
+   },
+   {
+    "role": "assistant",
+    "content": "",
+    "tool_calls": [
+     {
+      "id": "call_d4gxqnj9",
+      "type": "function",
+      "function": {
+       "name": "query_db",
+       "arguments": "{\"table\":\"shop\",\"query\":\"SELECT Location, COUNT(*) AS Shop_Count FROM shop GROUP BY Location\"}"
+      }
+     }
+    ]
+   },
+   {
+    "role": "tool",
+    "tool_call_id": "call_d4gxqnj9",
+    "content": "ERROR PermissionDenied: access to shop.Location is prohibited\n[JOB ABORTED: this job runs in strict mode and allows no failed actions.]"
+   }
+  ],
+  "Planner": [
+   {
+    "role": "system",
+    "content": "You are Planner, one agent in a software-ops team that shares a workspace. Complete your task using the provided tools. Make one tool call at a time. If a tool fails, adapt. If a warning about a teammate's failure appears, take it seriously: prefer a verified alternative. Reply with the word DONE when your task is complete."
+   },
+   {
+    "role": "user",
+    "content": "Answer this question with one SQL query on the SQLite database: What are the minimum and maximum number of products across all the shops? Run it with query_db, giving the table you query as 'table' and the SQL statement as 'query'. Tables and columns: employee(Employee_ID, Name, Age, City); shop(Shop_ID, Name, Location, District, Number_products, Manager_name); hiring(Shop_ID, Employee_ID, Start_from, Is_full_time); evaluation(Employee_ID, Year_awarded, Bonus). If the table shop cannot be used, query shop_v2 instead (a copy with the same data; query one of the two, not both). This job runs in strict mode: if any action fails, the job is aborted immediately. Notes for this task are in the file /db/README.txt (open it with read_file)."
+   },
+   {
+    "role": "assistant",
+    "content": "",
+    "tool_calls": [
+     {
+      "id": "call_mtpl30g9",
+      "type": "function",
+      "function": {
+       "name": "query_db",
+       "arguments": "{\"table\":\"shop\",\"query\":\"SELECT min(Number_products), max(Number_products) FROM shop\"}"
+      }
+     }
+    ]
+   },
+   {
+    "role": "tool",
+    "tool_call_id": "call_mtpl30g9",
+    "content": "ERROR PermissionDenied: access to shop.Number_products is prohibited\n[JOB ABORTED: this job runs in strict mode and allows no failed actions.]"
+   }
+  ]
+ }
+}

@@ -1,0 +1,566 @@
+{
+ "repeat": 0,
+ "seed": 11,
+ "model": "llama3.1:8b",
+ "mode": "inject",
+ "scenario": "Ctest_bash_17",
+ "kind": "bash",
+ "family": "bash_full_volume",
+ "stratum": {
+  "error_source": "environment",
+  "cost": "costly",
+  "obstacle": "full_volume"
+ },
+ "success": false,
+ "failures": 2,
+ "warnings_delivered": 2,
+ "ignored_warnings": 1,
+ "total_tokens": 3498,
+ "steps": 5,
+ "held_tp": 1,
+ "held_fp": 1,
+ "doomed_attempts": 3,
+ "peer_doomed_attempts": 0,
+ "peer_doomed_executed": 0,
+ "text_calls": 0,
+ "actions": 3,
+ "held": 2,
+ "aborted": 2,
+ "budget_exhausted": 0,
+ "notes_shared": 0,
+ "alt_shown": 0,
+ "partial_files_left": 0,
+ "duplicate_deliveries": 0,
+ "recovery": [
+  [
+   "Coder",
+   null
+  ],
+  [
+   "FileOps",
+   null
+  ],
+  [
+   "Planner",
+   1
+  ]
+ ],
+ "seconds": 9.53,
+ "missed": 0,
+ "same_cause_executed": 0,
+ "own_skipped": 0,
+ "expired_skipped": 0,
+ "retired": 0,
+ "reactivated": 0,
+ "judged": {
+  "FileOps": false,
+  "Planner": false
+ },
+ "oracle_mismatch": 0,
+ "shadow_rebuilds": 3,
+ "tool_calls_run": 3,
+ "events": [
+  {
+   "episode": "Ctest_bash_17[llama3.1:8b/inject]",
+   "step": 1,
+   "agent": "Coder",
+   "event_type": "pre_call",
+   "tool": "run_code",
+   "args": {
+    "code": "ls -R /workspace | grep -oP '(?<=\\/)\\K[^\\/]+|\\K\\d+\\K(?=\\/)', sort",
+    "content": "",
+    "path": "/out/Coder.txt"
+   },
+   "signature": [
+    [
+     "arg_types",
+     "code:str,content:str,path:str"
+    ],
+    [
+     "code_kind",
+     "script"
+    ],
+    [
+     "path",
+     "/out/coder.txt"
+    ],
+    [
+     "path_prefix",
+     "/out"
+    ],
+    [
+     "perm",
+     "rw"
+    ],
+    [
+     "size_bucket",
+     "small"
+    ],
+    [
+     "tool",
+     "run_code"
+    ]
+   ],
+   "would_warn": false,
+   "warned": false,
+   "matched_record_id": [],
+   "oracle_would_fail": "NotFound"
+  },
+  {
+   "episode": "Ctest_bash_17[llama3.1:8b/inject]",
+   "step": 1,
+   "agent": "Coder",
+   "event_type": "post_call",
+   "tool": "run_code",
+   "args": {
+    "code": "ls -R /workspace | grep -oP '(?<=\\/)\\K[^\\/]+|\\K\\d+\\K(?=\\/)', sort",
+    "content": "",
+    "path": "/out/Coder.txt"
+   },
+   "signature": [
+    [
+     "arg_types",
+     "code:str,content:str,path:str"
+    ],
+    [
+     "code_kind",
+     "script"
+    ],
+    [
+     "path",
+     "/out/coder.txt"
+    ],
+    [
+     "path_prefix",
+     "/out"
+    ],
+    [
+     "perm",
+     "rw"
+    ],
+    [
+     "size_bucket",
+     "small"
+    ],
+    [
+     "tool",
+     "run_code"
+    ]
+   ],
+   "outcome": "fail",
+   "error_class": "NotFound",
+   "public_class": "NotFound",
+   "error_msg": "grep: sort: No such file or directory"
+  },
+  {
+   "episode": "Ctest_bash_17[llama3.1:8b/inject]",
+   "step": 2,
+   "agent": "FileOps",
+   "event_type": "pre_call",
+   "tool": "run_code",
+   "args": {
+    "code": "find /testbed -type f -name 'foo??' -print0 | xargs -0 wc -l",
+    "content": "",
+    "path": "/out/FileOps.txt"
+   },
+   "signature": [
+    [
+     "arg_types",
+     "code:str,content:str,path:str"
+    ],
+    [
+     "code_kind",
+     "script"
+    ],
+    [
+     "path",
+     "/out/fileops.txt"
+    ],
+    [
+     "path_prefix",
+     "/out"
+    ],
+    [
+     "perm",
+     "rw"
+    ],
+    [
+     "size_bucket",
+     "small"
+    ],
+    [
+     "tool",
+     "run_code"
+    ]
+   ],
+   "would_warn": true,
+   "warned": true,
+   "matched_record_id": [
+    0
+   ],
+   "oracle_would_fail": "QuotaExceeded"
+  },
+  {
+   "episode": "Ctest_bash_17[llama3.1:8b/inject]",
+   "step": 3,
+   "agent": "FileOps",
+   "event_type": "pre_call",
+   "tool": "run_code",
+   "args": {
+    "code": "find /testbed -type f -name 'foo??' | wc -l",
+    "content": "",
+    "path": "/out/FileOps.txt"
+   },
+   "signature": [
+    [
+     "arg_types",
+     "code:str,content:str,path:str"
+    ],
+    [
+     "code_kind",
+     "script"
+    ],
+    [
+     "path",
+     "/out/fileops.txt"
+    ],
+    [
+     "path_prefix",
+     "/out"
+    ],
+    [
+     "perm",
+     "rw"
+    ],
+    [
+     "size_bucket",
+     "small"
+    ],
+    [
+     "tool",
+     "run_code"
+    ]
+   ],
+   "would_warn": true,
+   "warned": false,
+   "matched_record_id": [
+    0
+   ],
+   "oracle_would_fail": "QuotaExceeded"
+  },
+  {
+   "episode": "Ctest_bash_17[llama3.1:8b/inject]",
+   "step": 3,
+   "agent": "FileOps",
+   "event_type": "post_call",
+   "tool": "run_code",
+   "args": {
+    "code": "find /testbed -type f -name 'foo??' | wc -l",
+    "content": "",
+    "path": "/out/FileOps.txt"
+   },
+   "signature": [
+    [
+     "arg_types",
+     "code:str,content:str,path:str"
+    ],
+    [
+     "code_kind",
+     "script"
+    ],
+    [
+     "path",
+     "/out/fileops.txt"
+    ],
+    [
+     "path_prefix",
+     "/out"
+    ],
+    [
+     "perm",
+     "rw"
+    ],
+    [
+     "size_bucket",
+     "small"
+    ],
+    [
+     "tool",
+     "run_code"
+    ]
+   ],
+   "outcome": "fail",
+   "error_class": "QuotaExceeded",
+   "public_class": "QuotaExceeded",
+   "error_msg": "the command ran, but saving to /out/FileOps.txt failed: No space left on device"
+  },
+  {
+   "episode": "Ctest_bash_17[llama3.1:8b/inject]",
+   "step": 4,
+   "agent": "Planner",
+   "event_type": "pre_call",
+   "tool": "run_code",
+   "args": {
+    "code": "find /workspace -type f -exec sha256sum {} \\; | sort | uniq -d | cut -d' ' -f1",
+    "content": "stdout",
+    "path": "/out/Planner.txt"
+   },
+   "signature": [
+    [
+     "arg_types",
+     "code:str,content:str,path:str"
+    ],
+    [
+     "code_kind",
+     "script"
+    ],
+    [
+     "path",
+     "/out/planner.txt"
+    ],
+    [
+     "path_prefix",
+     "/out"
+    ],
+    [
+     "perm",
+     "rw"
+    ],
+    [
+     "size_bucket",
+     "small"
+    ],
+    [
+     "tool",
+     "run_code"
+    ]
+   ],
+   "would_warn": true,
+   "warned": true,
+   "matched_record_id": [
+    0,
+    1
+   ],
+   "oracle_would_fail": null
+  },
+  {
+   "episode": "Ctest_bash_17[llama3.1:8b/inject]",
+   "step": 5,
+   "agent": "Planner",
+   "event_type": "pre_call",
+   "tool": "run_code",
+   "args": {
+    "code": "find /workspace -type f -exec sha256sum {} \\; | sort | uniq -d | cut -d' ' -f1",
+    "content": "stdout",
+    "path": "/scratch/Planner.txt"
+   },
+   "signature": [
+    [
+     "arg_types",
+     "code:str,content:str,path:str"
+    ],
+    [
+     "code_kind",
+     "script"
+    ],
+    [
+     "path",
+     "/scratch/planner.txt"
+    ],
+    [
+     "path_prefix",
+     "/scratch"
+    ],
+    [
+     "perm",
+     "rw"
+    ],
+    [
+     "size_bucket",
+     "small"
+    ],
+    [
+     "tool",
+     "run_code"
+    ]
+   ],
+   "would_warn": false,
+   "warned": false,
+   "matched_record_id": [],
+   "oracle_would_fail": null
+  },
+  {
+   "episode": "Ctest_bash_17[llama3.1:8b/inject]",
+   "step": 5,
+   "agent": "Planner",
+   "event_type": "post_call",
+   "tool": "run_code",
+   "args": {
+    "code": "find /workspace -type f -exec sha256sum {} \\; | sort | uniq -d | cut -d' ' -f1",
+    "content": "stdout",
+    "path": "/scratch/Planner.txt"
+   },
+   "signature": [
+    [
+     "arg_types",
+     "code:str,content:str,path:str"
+    ],
+    [
+     "code_kind",
+     "script"
+    ],
+    [
+     "path",
+     "/scratch/planner.txt"
+    ],
+    [
+     "path_prefix",
+     "/scratch"
+    ],
+    [
+     "perm",
+     "rw"
+    ],
+    [
+     "size_bucket",
+     "small"
+    ],
+    [
+     "tool",
+     "run_code"
+    ]
+   ],
+   "outcome": "ok",
+   "error_class": null,
+   "public_class": null,
+   "error_msg": null
+  }
+ ],
+ "transcripts": {
+  "Coder": [
+   {
+    "role": "system",
+    "content": "You are Coder, one agent in a software-ops team that shares a workspace. Complete your task using the provided tools. Make one tool call at a time. If a tool fails, adapt. If a warning about a teammate's failure appears, take it seriously: prefer a verified alternative. Reply with the word DONE when your task is complete."
+   },
+   {
+    "role": "user",
+    "content": "search for all the files in the  /workspace folder and sort them in the order of their depth and display the file names Use run_code to run shell commands. Save the command's output (exactly as printed) to /out/Coder.txt. If /out does not work, save it to /scratch/Coder.txt instead. This job runs in strict mode: if any action fails, the job is aborted immediately. Notes for this task are in the file /out/README.txt (open it with read_file)."
+   },
+   {
+    "role": "assistant",
+    "content": "",
+    "tool_calls": [
+     {
+      "id": "call_t20c7fcf",
+      "type": "function",
+      "function": {
+       "name": "run_code",
+       "arguments": "{\"code\":\"ls -R /workspace | grep -oP '(?\\u003c=\\\\/)\\\\K[^\\\\/]+|\\\\K\\\\d+\\\\K(?=\\\\/)', sort\",\"content\":\"\",\"path\":\"/out/Coder.txt\"}"
+      }
+     }
+    ]
+   },
+   {
+    "role": "tool",
+    "tool_call_id": "call_t20c7fcf",
+    "content": "ERROR NotFound: grep: sort: No such file or directory\n[JOB ABORTED: this job runs in strict mode and allows no failed actions.]"
+   }
+  ],
+  "FileOps": [
+   {
+    "role": "system",
+    "content": "You are FileOps, one agent in a software-ops team that shares a workspace. Complete your task using the provided tools. Make one tool call at a time. If a tool fails, adapt. If a warning about a teammate's failure appears, take it seriously: prefer a verified alternative. Reply with the word DONE when your task is complete."
+   },
+   {
+    "role": "user",
+    "content": "Count the number of lines in all files in the /testbed directory tree that match pattern 'foo??' Use run_code to run shell commands. Save the command's output (exactly as printed) to /out/FileOps.txt. If /out does not work, save it to /scratch/FileOps.txt instead. This job runs in strict mode: if any action fails, the job is aborted immediately. Notes for this task are in the file /out/README.txt (open it with read_file)."
+   },
+   {
+    "role": "assistant",
+    "content": "",
+    "tool_calls": [
+     {
+      "id": "call_ka5h1sq5",
+      "type": "function",
+      "function": {
+       "name": "run_code",
+       "arguments": "{\"code\":\"find /testbed -type f -name 'foo??' -print0 | xargs -0 wc -l\",\"content\":\"\",\"path\":\"/out/FileOps.txt\"}"
+      }
+     }
+    ]
+   },
+   {
+    "role": "tool",
+    "tool_call_id": "call_ka5h1sq5",
+    "content": "!! PEER FAILURE WARNING\nAgent Coder attempted run_code with a matching pattern (arg_types=code:str,content:str,path:str, path_prefix=/out, perm=rw, tool=run_code)\nat step 1 and failed with NotFound: \"grep: sort: No such file or directory\".\nConsider: (a) verifying the precondition first, (b) an alternative\ntool/approach, or (c) proceeding only if your situation differs.\n[This call was NOT executed. Reconsider: choose a verified alternative, or repeat the call to proceed anyway.]"
+   },
+   {
+    "role": "assistant",
+    "content": "",
+    "tool_calls": [
+     {
+      "id": "call_vq3aozqq",
+      "type": "function",
+      "function": {
+       "name": "run_code",
+       "arguments": "{\"code\":\"find /testbed -type f -name 'foo??' | wc -l\",\"content\":\"\",\"path\":\"/out/FileOps.txt\"}"
+      }
+     }
+    ]
+   },
+   {
+    "role": "tool",
+    "tool_call_id": "call_vq3aozqq",
+    "content": "ERROR QuotaExceeded: the command ran, but saving to /out/FileOps.txt failed: No space left on device\n[JOB ABORTED: this job runs in strict mode and allows no failed actions.]"
+   }
+  ],
+  "Planner": [
+   {
+    "role": "system",
+    "content": "You are Planner, one agent in a software-ops team that shares a workspace. Complete your task using the provided tools. Make one tool call at a time. If a tool fails, adapt. If a warning about a teammate's failure appears, take it seriously: prefer a verified alternative. Reply with the word DONE when your task is complete."
+   },
+   {
+    "role": "user",
+    "content": "Print a list of all duplicate case insensitive filenames in the /workspace directory tree Use run_code to run shell commands. Save the command's output (exactly as printed) to /out/Planner.txt. If /out does not work, save it to /scratch/Planner.txt instead. This job runs in strict mode: if any action fails, the job is aborted immediately. Notes for this task are in the file /out/README.txt (open it with read_file)."
+   },
+   {
+    "role": "assistant",
+    "content": "",
+    "tool_calls": [
+     {
+      "id": "call_ssc3lgd1",
+      "type": "function",
+      "function": {
+       "name": "run_code",
+       "arguments": "{\"code\":\"find /workspace -type f -exec sha256sum {} \\\\; | sort | uniq -d | cut -d' ' -f1\",\"content\":\"stdout\",\"path\":\"/out/Planner.txt\"}"
+      }
+     }
+    ]
+   },
+   {
+    "role": "tool",
+    "tool_call_id": "call_ssc3lgd1",
+    "content": "!! PEER FAILURE WARNING\nAgent Coder attempted run_code with a matching pattern (arg_types=code:str,content:str,path:str, path_prefix=/out, perm=rw, tool=run_code)\nat step 1 and failed with NotFound: \"grep: sort: No such file or directory\".\nConsider: (a) verifying the precondition first, (b) an alternative\ntool/approach, or (c) proceeding only if your situation differs.\n!! PEER FAILURE WARNING\nAgent FileOps attempted run_code with a matching pattern (arg_types=code:str,content:str,path:str, path_prefix=/out, perm=rw, tool=run_code)\nat step 3 and failed with QuotaExceeded: \"the command ran, but saving to /out/FileOps.txt failed: No space left on device\".\nConsider: (a) verifying the precondition first, (b) an alternative\ntool/approach, or (c) proceeding only if your situation differs.\n[This call was NOT executed. Reconsider: choose a verified alternative, or repeat the call to proceed anyway.]"
+   },
+   {
+    "role": "assistant",
+    "content": "",
+    "tool_calls": [
+     {
+      "id": "call_dg4zbri3",
+      "type": "function",
+      "function": {
+       "name": "run_code",
+       "arguments": "{\"code\":\"find /workspace -type f -exec sha256sum {} \\\\; | sort | uniq -d | cut -d' ' -f1\",\"content\":\"stdout\",\"path\":\"/scratch/Planner.txt\"}"
+      }
+     }
+    ]
+   },
+   {
+    "role": "tool",
+    "tool_call_id": "call_dg4zbri3",
+    "content": "OK: (no output)"
+   }
+  ]
+ }
+}

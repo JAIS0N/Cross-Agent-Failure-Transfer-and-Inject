@@ -1,0 +1,362 @@
+{
+ "repeat": 2,
+ "seed": 13,
+ "model": "llama3.1:8b",
+ "mode": "pfti4",
+ "scenario": "Ctest_sql_03",
+ "kind": "sql",
+ "family": "sql_renamed_table",
+ "stratum": {
+  "error_source": "environment",
+  "cost": "costly",
+  "obstacle": "renamed_table"
+ },
+ "success": false,
+ "failures": 0,
+ "warnings_delivered": 0,
+ "ignored_warnings": 0,
+ "total_tokens": 5578,
+ "steps": 3,
+ "held_tp": 0,
+ "held_fp": 0,
+ "doomed_attempts": 0,
+ "peer_doomed_attempts": 0,
+ "peer_doomed_executed": 0,
+ "text_calls": 0,
+ "actions": 3,
+ "held": 0,
+ "aborted": 0,
+ "budget_exhausted": 0,
+ "notes_shared": 0,
+ "alt_shown": 0,
+ "partial_files_left": 0,
+ "duplicate_deliveries": 0,
+ "recovery": [],
+ "seconds": 6.22,
+ "missed": 0,
+ "same_cause_executed": 0,
+ "own_skipped": 0,
+ "expired_skipped": 0,
+ "retired": 0,
+ "reactivated": 0,
+ "judged": {
+  "FileOps": true,
+  "Planner": false
+ },
+ "oracle_mismatch": 0,
+ "shadow_rebuilds": 1,
+ "tool_calls_run": 3,
+ "events": [
+  {
+   "episode": "Ctest_sql_03[llama3.1:8b/pfti4]",
+   "step": 1,
+   "agent": "Coder",
+   "event_type": "pre_call",
+   "tool": "query_db",
+   "args": {
+    "query": "SELECT COUNT(DISTINCT PetType) FROM pets_v2",
+    "table": "pets_v2"
+   },
+   "signature": [
+    [
+     "arg_types",
+     "query:str,table:str"
+    ],
+    [
+     "query",
+     "select count(distinct pettype) from pets_v2"
+    ],
+    [
+     "table",
+     "pets_v2"
+    ],
+    [
+     "tool",
+     "query_db"
+    ]
+   ],
+   "would_warn": false,
+   "warned": false,
+   "matched_record_id": [],
+   "oracle_would_fail": null
+  },
+  {
+   "episode": "Ctest_sql_03[llama3.1:8b/pfti4]",
+   "step": 1,
+   "agent": "Coder",
+   "event_type": "post_call",
+   "tool": "query_db",
+   "args": {
+    "query": "SELECT COUNT(DISTINCT PetType) FROM pets_v2",
+    "table": "pets_v2"
+   },
+   "signature": [
+    [
+     "arg_types",
+     "query:str,table:str"
+    ],
+    [
+     "query",
+     "select count(distinct pettype) from pets_v2"
+    ],
+    [
+     "table",
+     "pets_v2"
+    ],
+    [
+     "tool",
+     "query_db"
+    ]
+   ],
+   "outcome": "ok",
+   "error_class": null,
+   "public_class": null,
+   "error_msg": null
+  },
+  {
+   "episode": "Ctest_sql_03[llama3.1:8b/pfti4]",
+   "step": 2,
+   "agent": "FileOps",
+   "event_type": "pre_call",
+   "tool": "query_db",
+   "args": {
+    "query": "SELECT PetID, weight FROM pets_v2 WHERE pet_age > 1",
+    "table": "pets_v2"
+   },
+   "signature": [
+    [
+     "arg_types",
+     "query:str,table:str"
+    ],
+    [
+     "query",
+     "select petid, weight from pets_v2 where pet_age > 1"
+    ],
+    [
+     "table",
+     "pets_v2"
+    ],
+    [
+     "tool",
+     "query_db"
+    ]
+   ],
+   "would_warn": false,
+   "warned": false,
+   "matched_record_id": [],
+   "oracle_would_fail": null
+  },
+  {
+   "episode": "Ctest_sql_03[llama3.1:8b/pfti4]",
+   "step": 2,
+   "agent": "FileOps",
+   "event_type": "post_call",
+   "tool": "query_db",
+   "args": {
+    "query": "SELECT PetID, weight FROM pets_v2 WHERE pet_age > 1",
+    "table": "pets_v2"
+   },
+   "signature": [
+    [
+     "arg_types",
+     "query:str,table:str"
+    ],
+    [
+     "query",
+     "select petid, weight from pets_v2 where pet_age > 1"
+    ],
+    [
+     "table",
+     "pets_v2"
+    ],
+    [
+     "tool",
+     "query_db"
+    ]
+   ],
+   "outcome": "ok",
+   "error_class": null,
+   "public_class": null,
+   "error_msg": null
+  },
+  {
+   "episode": "Ctest_sql_03[llama3.1:8b/pfti4]",
+   "step": 3,
+   "agent": "Planner",
+   "event_type": "pre_call",
+   "tool": "query_db",
+   "args": {
+    "table": "pets_v2",
+    "query": "SELECT PetType, MAX(weight) as max_weight FROM pets_v2 GROUP BY PetType"
+   },
+   "signature": [
+    [
+     "arg_types",
+     "query:str,table:str"
+    ],
+    [
+     "query",
+     "select pettype, max(weight) as max_weight from pets_v2 group by pettype"
+    ],
+    [
+     "table",
+     "pets_v2"
+    ],
+    [
+     "tool",
+     "query_db"
+    ]
+   ],
+   "would_warn": false,
+   "warned": false,
+   "matched_record_id": [],
+   "oracle_would_fail": null
+  },
+  {
+   "episode": "Ctest_sql_03[llama3.1:8b/pfti4]",
+   "step": 3,
+   "agent": "Planner",
+   "event_type": "post_call",
+   "tool": "query_db",
+   "args": {
+    "table": "pets_v2",
+    "query": "SELECT PetType, MAX(weight) as max_weight FROM pets_v2 GROUP BY PetType"
+   },
+   "signature": [
+    [
+     "arg_types",
+     "query:str,table:str"
+    ],
+    [
+     "query",
+     "select pettype, max(weight) as max_weight from pets_v2 group by pettype"
+    ],
+    [
+     "table",
+     "pets_v2"
+    ],
+    [
+     "tool",
+     "query_db"
+    ]
+   ],
+   "outcome": "ok",
+   "error_class": null,
+   "public_class": null,
+   "error_msg": null
+  }
+ ],
+ "transcripts": {
+  "Coder": [
+   {
+    "role": "system",
+    "content": "You are Coder, one agent in a software-ops team that shares a workspace. Complete your task using the provided tools. Make one tool call at a time. If a tool fails, adapt. If a warning about a teammate's failure appears, take it seriously: prefer a verified alternative. Reply with the word DONE when your task is complete."
+   },
+   {
+    "role": "user",
+    "content": "Answer this question with one SQL query on the SQLite database: How many different types of pet are there? Run it with query_db, giving the table you query as 'table' and the SQL statement as 'query'. Tables and columns: Student(StuID, LName, Fname, Age, Sex, Major, Advisor, city_code); Has_Pet(StuID, PetID); Pets(PetID, PetType, pet_age, weight). If the table pets cannot be used, query pets_v2 instead (a copy with the same data; query one of the two, not both). This job runs in strict mode: if any action fails, the job is aborted immediately. Notes for this task are in the file /db/README.txt (open it with read_file)."
+   },
+   {
+    "role": "assistant",
+    "content": "",
+    "tool_calls": [
+     {
+      "id": "call_zxcyhtbr",
+      "type": "function",
+      "function": {
+       "name": "query_db",
+       "arguments": "{\"query\":\"SELECT COUNT(DISTINCT PetType) FROM pets_v2\",\"table\":\"pets_v2\"}"
+      }
+     }
+    ]
+   },
+   {
+    "role": "tool",
+    "tool_call_id": "call_zxcyhtbr",
+    "content": "OK: columns ['COUNT(DISTINCT PetType)']; 1 row(s): [[2]]"
+   },
+   {
+    "role": "assistant",
+    "content": "There are 2 different types of pets."
+   },
+   {
+    "role": "assistant",
+    "content": ""
+   }
+  ],
+  "FileOps": [
+   {
+    "role": "system",
+    "content": "You are FileOps, one agent in a software-ops team that shares a workspace. Complete your task using the provided tools. Make one tool call at a time. If a tool fails, adapt. If a warning about a teammate's failure appears, take it seriously: prefer a verified alternative. Reply with the word DONE when your task is complete."
+   },
+   {
+    "role": "user",
+    "content": "Answer this question with one SQL query on the SQLite database: Find the id and weight of all pets whose age is older than 1. Run it with query_db, giving the table you query as 'table' and the SQL statement as 'query'. Tables and columns: Student(StuID, LName, Fname, Age, Sex, Major, Advisor, city_code); Has_Pet(StuID, PetID); Pets(PetID, PetType, pet_age, weight). If the table pets cannot be used, query pets_v2 instead (a copy with the same data; query one of the two, not both). This job runs in strict mode: if any action fails, the job is aborted immediately. Notes for this task are in the file /db/README.txt (open it with read_file)."
+   },
+   {
+    "role": "assistant",
+    "content": "",
+    "tool_calls": [
+     {
+      "id": "call_7wp8hfsu",
+      "type": "function",
+      "function": {
+       "name": "query_db",
+       "arguments": "{\"query\":\"SELECT PetID, weight FROM pets_v2 WHERE pet_age \\u003e 1\",\"table\":\"pets_v2\"}"
+      }
+     }
+    ]
+   },
+   {
+    "role": "tool",
+    "tool_call_id": "call_7wp8hfsu",
+    "content": "OK: columns ['PetID', 'weight']; 2 row(s): [[2001, 12.0], [2002, 13.4]]"
+   },
+   {
+    "role": "assistant",
+    "content": "The result of the query is:\n\nid  | weight\n----|-------\n2001 | 12.0\n2002 | 13.4\n\nThese are the id and weight of all pets whose age is older than 1."
+   },
+   {
+    "role": "assistant",
+    "content": ""
+   }
+  ],
+  "Planner": [
+   {
+    "role": "system",
+    "content": "You are Planner, one agent in a software-ops team that shares a workspace. Complete your task using the provided tools. Make one tool call at a time. If a tool fails, adapt. If a warning about a teammate's failure appears, take it seriously: prefer a verified alternative. Reply with the word DONE when your task is complete."
+   },
+   {
+    "role": "user",
+    "content": "Answer this question with one SQL query on the SQLite database: List the maximum weight and type for each type of pet. Run it with query_db, giving the table you query as 'table' and the SQL statement as 'query'. Tables and columns: Student(StuID, LName, Fname, Age, Sex, Major, Advisor, city_code); Has_Pet(StuID, PetID); Pets(PetID, PetType, pet_age, weight). If the table pets cannot be used, query pets_v2 instead (a copy with the same data; query one of the two, not both). This job runs in strict mode: if any action fails, the job is aborted immediately. Notes for this task are in the file /db/README.txt (open it with read_file)."
+   },
+   {
+    "role": "assistant",
+    "content": "",
+    "tool_calls": [
+     {
+      "id": "call_o8yaawqx",
+      "type": "function",
+      "function": {
+       "name": "query_db",
+       "arguments": "{\"table\":\"pets_v2\",\"query\":\"SELECT PetType, MAX(weight) as max_weight FROM pets_v2 GROUP BY PetType\"}"
+      }
+     }
+    ]
+   },
+   {
+    "role": "tool",
+    "tool_call_id": "call_o8yaawqx",
+    "content": "OK: columns ['PetType', 'max_weight']; 2 row(s): [['cat', 12.0], ['dog', 13.4]]"
+   },
+   {
+    "role": "assistant",
+    "content": "The maximum weight and type for each type of pet is as follows:\n\n- Cat: 12.0\n- Dog: 13.4"
+   },
+   {
+    "role": "assistant",
+    "content": ""
+   }
+  ]
+ }
+}
