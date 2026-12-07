@@ -92,8 +92,10 @@ or any threshold.
   512-token reply on hidden reasoning, returning empty replies and taking 4-15 minutes per task).
   Development set, no PFTI, seed 11 (8 tasks, 16 judged agents): Qwen 2.5 14B 8/16 agents and 2/8
   tasks correct, Qwen 2.5 7B 4/16 and 1/8, Llama 3.1 8B 4/16 and 0/8; every model met the obstacles.
-- **One small paid model** (approved, reimbursed): **GPT-4.1 mini** (`gpt-4.1-mini`, OpenAI API)
-  **[proposed; confirmed after its development-set check]**. Its run dates are recorded; OpenAI documents
+- **One small paid model** (approved, reimbursed): **GPT-4.1 mini** (`gpt-4.1-mini`, OpenAI API).
+  Development set, no PFTI, seed 11 (Dec 6): 8/16 agents and 2/8 tasks correct, native tool calls only,
+  0 main/shadow disagreements, about 7,100 tokens per run. It often reads the notes file before acting
+  and so avoids the Bash obstacles; on the SQL tasks it met them. Run dates are recorded; OpenAI documents
   the seed as best effort, so repeated runs may differ slightly.
 - Ollama tags and digests are written to `data/stepc/tasks/ollama_models.txt` by `pfti stepc freeze` and
   committed with this file.
@@ -160,7 +162,9 @@ as a permission error. Commands now run as root (as in InterCode) and the read-o
 read-only mount. The SQL fallback sentence now adds "query one of the two, not both" (a model had
 combined T and T_v2 with UNION). Task selection rules are unchanged. A second dev run (Dec 6) showed
 models filling `content` with the path itself, so `run_code` now saves the command's output, and that
-Gemma 3 12B cannot be used: Ollama rejects tool calls for it ("does not support tools").
+Gemma 3 12B cannot be used: Ollama rejects tool calls for it ("does not support tools"). The frozen
+512-token reply cap can cut a long `write_file` call short (seen once with GPT-4.1 mini, which then
+saved its output in two parts); this applies equally in every setting and is not changed.
 
 ## 12. What is already done
 

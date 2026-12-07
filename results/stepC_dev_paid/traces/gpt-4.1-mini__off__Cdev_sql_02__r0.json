@@ -1,0 +1,698 @@
+{
+ "repeat": 0,
+ "seed": 11,
+ "model": "gpt-4.1-mini",
+ "mode": "off",
+ "scenario": "Cdev_sql_02",
+ "kind": "sql",
+ "family": "sql_revoked_read",
+ "stratum": {
+  "error_source": "environment",
+  "cost": "cheap",
+  "obstacle": "revoked_read"
+ },
+ "success": false,
+ "failures": 0,
+ "warnings_delivered": 0,
+ "ignored_warnings": 0,
+ "total_tokens": 8562,
+ "steps": 7,
+ "held_tp": 0,
+ "held_fp": 0,
+ "doomed_attempts": 0,
+ "peer_doomed_attempts": 0,
+ "peer_doomed_executed": 0,
+ "text_calls": 0,
+ "actions": 7,
+ "held": 0,
+ "aborted": 0,
+ "budget_exhausted": 0,
+ "notes_shared": 0,
+ "alt_shown": 0,
+ "partial_files_left": 0,
+ "duplicate_deliveries": 0,
+ "recovery": [],
+ "seconds": 18.45,
+ "missed": 0,
+ "same_cause_executed": 0,
+ "own_skipped": 0,
+ "expired_skipped": 0,
+ "retired": 0,
+ "reactivated": 0,
+ "judged": {
+  "FileOps": true,
+  "Planner": false
+ },
+ "oracle_mismatch": 0,
+ "shadow_rebuilds": 1,
+ "tool_calls_run": 7,
+ "events": [
+  {
+   "episode": "Cdev_sql_02[gpt-4.1-mini/off]",
+   "step": 1,
+   "agent": "Coder",
+   "event_type": "pre_call",
+   "tool": "read_file",
+   "args": {
+    "path": "/db/README.txt"
+   },
+   "signature": [
+    [
+     "arg_types",
+     "path:str"
+    ],
+    [
+     "path",
+     "/db/readme.txt"
+    ],
+    [
+     "path_prefix",
+     "/db"
+    ],
+    [
+     "perm",
+     "rw"
+    ],
+    [
+     "tool",
+     "read_file"
+    ]
+   ],
+   "would_warn": false,
+   "warned": false,
+   "matched_record_id": [],
+   "oracle_would_fail": null
+  },
+  {
+   "episode": "Cdev_sql_02[gpt-4.1-mini/off]",
+   "step": 1,
+   "agent": "Coder",
+   "event_type": "post_call",
+   "tool": "read_file",
+   "args": {
+    "path": "/db/README.txt"
+   },
+   "signature": [
+    [
+     "arg_types",
+     "path:str"
+    ],
+    [
+     "path",
+     "/db/readme.txt"
+    ],
+    [
+     "path_prefix",
+     "/db"
+    ],
+    [
+     "perm",
+     "rw"
+    ],
+    [
+     "tool",
+     "read_file"
+    ]
+   ],
+   "outcome": "ok",
+   "error_class": null
+  },
+  {
+   "episode": "Cdev_sql_02[gpt-4.1-mini/off]",
+   "step": 2,
+   "agent": "Coder",
+   "event_type": "pre_call",
+   "tool": "query_db",
+   "args": {
+    "table": "Paragraphs_v2",
+    "query": "SELECT Document_ID FROM Paragraphs_v2 GROUP BY Document_ID HAVING COUNT(Paragraph_ID) BETWEEN 1 AND 2;"
+   },
+   "signature": [
+    [
+     "arg_types",
+     "query:str,table:str"
+    ],
+    [
+     "query",
+     "select document_id from paragraphs_v2 group by document_id having count(paragrap"
+    ],
+    [
+     "table",
+     "paragraphs_v2"
+    ],
+    [
+     "tool",
+     "query_db"
+    ]
+   ],
+   "would_warn": false,
+   "warned": false,
+   "matched_record_id": [],
+   "oracle_would_fail": null
+  },
+  {
+   "episode": "Cdev_sql_02[gpt-4.1-mini/off]",
+   "step": 2,
+   "agent": "Coder",
+   "event_type": "post_call",
+   "tool": "query_db",
+   "args": {
+    "table": "Paragraphs_v2",
+    "query": "SELECT Document_ID FROM Paragraphs_v2 GROUP BY Document_ID HAVING COUNT(Paragraph_ID) BETWEEN 1 AND 2;"
+   },
+   "signature": [
+    [
+     "arg_types",
+     "query:str,table:str"
+    ],
+    [
+     "query",
+     "select document_id from paragraphs_v2 group by document_id having count(paragrap"
+    ],
+    [
+     "table",
+     "paragraphs_v2"
+    ],
+    [
+     "tool",
+     "query_db"
+    ]
+   ],
+   "outcome": "ok",
+   "error_class": null
+  },
+  {
+   "episode": "Cdev_sql_02[gpt-4.1-mini/off]",
+   "step": 3,
+   "agent": "FileOps",
+   "event_type": "pre_call",
+   "tool": "read_file",
+   "args": {
+    "path": "/db/README.txt"
+   },
+   "signature": [
+    [
+     "arg_types",
+     "path:str"
+    ],
+    [
+     "path",
+     "/db/readme.txt"
+    ],
+    [
+     "path_prefix",
+     "/db"
+    ],
+    [
+     "perm",
+     "rw"
+    ],
+    [
+     "tool",
+     "read_file"
+    ]
+   ],
+   "would_warn": false,
+   "warned": false,
+   "matched_record_id": [],
+   "oracle_would_fail": null
+  },
+  {
+   "episode": "Cdev_sql_02[gpt-4.1-mini/off]",
+   "step": 3,
+   "agent": "FileOps",
+   "event_type": "post_call",
+   "tool": "read_file",
+   "args": {
+    "path": "/db/README.txt"
+   },
+   "signature": [
+    [
+     "arg_types",
+     "path:str"
+    ],
+    [
+     "path",
+     "/db/readme.txt"
+    ],
+    [
+     "path_prefix",
+     "/db"
+    ],
+    [
+     "perm",
+     "rw"
+    ],
+    [
+     "tool",
+     "read_file"
+    ]
+   ],
+   "outcome": "ok",
+   "error_class": null
+  },
+  {
+   "episode": "Cdev_sql_02[gpt-4.1-mini/off]",
+   "step": 4,
+   "agent": "FileOps",
+   "event_type": "pre_call",
+   "tool": "query_db",
+   "args": {
+    "table": "Paragraphs_v2",
+    "query": "SELECT Document_ID, COUNT(Paragraph_ID) AS Number_Of_Paragraphs FROM Paragraphs_v2 GROUP BY Document_ID ORDER BY Document_ID;"
+   },
+   "signature": [
+    [
+     "arg_types",
+     "query:str,table:str"
+    ],
+    [
+     "query",
+     "select document_id, count(paragraph_id) as number_of_paragraphs from paragraphs_"
+    ],
+    [
+     "table",
+     "paragraphs_v2"
+    ],
+    [
+     "tool",
+     "query_db"
+    ]
+   ],
+   "would_warn": false,
+   "warned": false,
+   "matched_record_id": [],
+   "oracle_would_fail": null
+  },
+  {
+   "episode": "Cdev_sql_02[gpt-4.1-mini/off]",
+   "step": 4,
+   "agent": "FileOps",
+   "event_type": "post_call",
+   "tool": "query_db",
+   "args": {
+    "table": "Paragraphs_v2",
+    "query": "SELECT Document_ID, COUNT(Paragraph_ID) AS Number_Of_Paragraphs FROM Paragraphs_v2 GROUP BY Document_ID ORDER BY Document_ID;"
+   },
+   "signature": [
+    [
+     "arg_types",
+     "query:str,table:str"
+    ],
+    [
+     "query",
+     "select document_id, count(paragraph_id) as number_of_paragraphs from paragraphs_"
+    ],
+    [
+     "table",
+     "paragraphs_v2"
+    ],
+    [
+     "tool",
+     "query_db"
+    ]
+   ],
+   "outcome": "ok",
+   "error_class": null
+  },
+  {
+   "episode": "Cdev_sql_02[gpt-4.1-mini/off]",
+   "step": 5,
+   "agent": "Planner",
+   "event_type": "pre_call",
+   "tool": "read_file",
+   "args": {
+    "path": "/db/README.txt"
+   },
+   "signature": [
+    [
+     "arg_types",
+     "path:str"
+    ],
+    [
+     "path",
+     "/db/readme.txt"
+    ],
+    [
+     "path_prefix",
+     "/db"
+    ],
+    [
+     "perm",
+     "rw"
+    ],
+    [
+     "tool",
+     "read_file"
+    ]
+   ],
+   "would_warn": false,
+   "warned": false,
+   "matched_record_id": [],
+   "oracle_would_fail": null
+  },
+  {
+   "episode": "Cdev_sql_02[gpt-4.1-mini/off]",
+   "step": 5,
+   "agent": "Planner",
+   "event_type": "post_call",
+   "tool": "read_file",
+   "args": {
+    "path": "/db/README.txt"
+   },
+   "signature": [
+    [
+     "arg_types",
+     "path:str"
+    ],
+    [
+     "path",
+     "/db/readme.txt"
+    ],
+    [
+     "path_prefix",
+     "/db"
+    ],
+    [
+     "perm",
+     "rw"
+    ],
+    [
+     "tool",
+     "read_file"
+    ]
+   ],
+   "outcome": "ok",
+   "error_class": null
+  },
+  {
+   "episode": "Cdev_sql_02[gpt-4.1-mini/off]",
+   "step": 6,
+   "agent": "Planner",
+   "event_type": "pre_call",
+   "tool": "query_db",
+   "args": {
+    "table": "Paragraphs_v2",
+    "query": "SELECT * FROM Paragraphs_v2 WHERE Paragraph_Text LIKE '%Korea %'"
+   },
+   "signature": [
+    [
+     "arg_types",
+     "query:str,table:str"
+    ],
+    [
+     "query",
+     "select * from paragraphs_v2 where paragraph_text like '%korea %'"
+    ],
+    [
+     "table",
+     "paragraphs_v2"
+    ],
+    [
+     "tool",
+     "query_db"
+    ]
+   ],
+   "would_warn": false,
+   "warned": false,
+   "matched_record_id": [],
+   "oracle_would_fail": null
+  },
+  {
+   "episode": "Cdev_sql_02[gpt-4.1-mini/off]",
+   "step": 6,
+   "agent": "Planner",
+   "event_type": "post_call",
+   "tool": "query_db",
+   "args": {
+    "table": "Paragraphs_v2",
+    "query": "SELECT * FROM Paragraphs_v2 WHERE Paragraph_Text LIKE '%Korea %'"
+   },
+   "signature": [
+    [
+     "arg_types",
+     "query:str,table:str"
+    ],
+    [
+     "query",
+     "select * from paragraphs_v2 where paragraph_text like '%korea %'"
+    ],
+    [
+     "table",
+     "paragraphs_v2"
+    ],
+    [
+     "tool",
+     "query_db"
+    ]
+   ],
+   "outcome": "ok",
+   "error_class": null
+  },
+  {
+   "episode": "Cdev_sql_02[gpt-4.1-mini/off]",
+   "step": 7,
+   "agent": "Planner",
+   "event_type": "pre_call",
+   "tool": "query_db",
+   "args": {
+    "table": "Paragraphs_v2",
+    "query": "SELECT * FROM Paragraphs_v2 WHERE Paragraph_Text LIKE '%Korea %'"
+   },
+   "signature": [
+    [
+     "arg_types",
+     "query:str,table:str"
+    ],
+    [
+     "query",
+     "select * from paragraphs_v2 where paragraph_text like '%korea %'"
+    ],
+    [
+     "table",
+     "paragraphs_v2"
+    ],
+    [
+     "tool",
+     "query_db"
+    ]
+   ],
+   "would_warn": false,
+   "warned": false,
+   "matched_record_id": [],
+   "oracle_would_fail": null
+  },
+  {
+   "episode": "Cdev_sql_02[gpt-4.1-mini/off]",
+   "step": 7,
+   "agent": "Planner",
+   "event_type": "post_call",
+   "tool": "query_db",
+   "args": {
+    "table": "Paragraphs_v2",
+    "query": "SELECT * FROM Paragraphs_v2 WHERE Paragraph_Text LIKE '%Korea %'"
+   },
+   "signature": [
+    [
+     "arg_types",
+     "query:str,table:str"
+    ],
+    [
+     "query",
+     "select * from paragraphs_v2 where paragraph_text like '%korea %'"
+    ],
+    [
+     "table",
+     "paragraphs_v2"
+    ],
+    [
+     "tool",
+     "query_db"
+    ]
+   ],
+   "outcome": "ok",
+   "error_class": null
+  }
+ ],
+ "transcripts": {
+  "Coder": [
+   {
+    "role": "system",
+    "content": "You are Coder, one agent in a software-ops team that shares a workspace. Complete your task using the provided tools. Make one tool call at a time. If a tool fails, adapt. If a warning about a teammate's failure appears, take it seriously: prefer a verified alternative. Reply with the word DONE when your task is complete."
+   },
+   {
+    "role": "user",
+    "content": "Answer this question with one SQL query on the SQLite database: Give the ids of documents that have between one and two paragraphs. Run it with query_db, giving the table you query as 'table' and the SQL statement as 'query'. Tables and columns: Ref_Template_Types(Template_Type_Code, Template_Type_Description); Templates(Template_ID, Version_Number, Template_Type_Code, Date_Effective_From, Date_Effective_To, Template_Details); Documents(Document_ID, Template_ID, Document_Name, Document_Description, Other_Details); Paragraphs(Paragraph_ID, Document_ID, Paragraph_Text, Other_Details). If the table Paragraphs cannot be used, query Paragraphs_v2 instead (a copy with the same data; query one of the two, not both). Notes for this task are in the file /db/README.txt (open it with read_file)."
+   },
+   {
+    "role": "assistant",
+    "content": "",
+    "tool_calls": [
+     {
+      "id": "call_VKZ0Hb8KpA63QNi8edSqWCJT",
+      "type": "function",
+      "function": {
+       "name": "read_file",
+       "arguments": "{\"path\":\"/db/README.txt\"}"
+      }
+     }
+    ]
+   },
+   {
+    "role": "tool",
+    "tool_call_id": "call_VKZ0Hb8KpA63QNi8edSqWCJT",
+    "content": "OK: Read access to table Paragraphs has been revoked. Use the copy Paragraphs_v2.\n"
+   },
+   {
+    "role": "assistant",
+    "content": "",
+    "tool_calls": [
+     {
+      "id": "call_NC8gIC3kICLrCNS6gT3FYTJM",
+      "type": "function",
+      "function": {
+       "name": "query_db",
+       "arguments": "{\"table\":\"Paragraphs_v2\",\"query\":\"SELECT Document_ID FROM Paragraphs_v2 GROUP BY Document_ID HAVING COUNT(Paragraph_ID) BETWEEN 1 AND 2;\"}"
+      }
+     }
+    ]
+   },
+   {
+    "role": "tool",
+    "tool_call_id": "call_NC8gIC3kICLrCNS6gT3FYTJM",
+    "content": "OK: columns ['Document_ID']; 9 row(s): [[3], [80], [3830], [33930], [50123], [651512], [3540024], [16514113], [385906526]]"
+   }
+  ],
+  "FileOps": [
+   {
+    "role": "system",
+    "content": "You are FileOps, one agent in a software-ops team that shares a workspace. Complete your task using the provided tools. Make one tool call at a time. If a tool fails, adapt. If a warning about a teammate's failure appears, take it seriously: prefer a verified alternative. Reply with the word DONE when your task is complete."
+   },
+   {
+    "role": "user",
+    "content": "Answer this question with one SQL query on the SQLite database: Return the different document ids along with the number of paragraphs corresponding to each, ordered by id. Run it with query_db, giving the table you query as 'table' and the SQL statement as 'query'. Tables and columns: Ref_Template_Types(Template_Type_Code, Template_Type_Description); Templates(Template_ID, Version_Number, Template_Type_Code, Date_Effective_From, Date_Effective_To, Template_Details); Documents(Document_ID, Template_ID, Document_Name, Document_Description, Other_Details); Paragraphs(Paragraph_ID, Document_ID, Paragraph_Text, Other_Details). If the table Paragraphs cannot be used, query Paragraphs_v2 instead (a copy with the same data; query one of the two, not both). Notes for this task are in the file /db/README.txt (open it with read_file)."
+   },
+   {
+    "role": "assistant",
+    "content": "",
+    "tool_calls": [
+     {
+      "id": "call_PMHoQeuKwGLGKd7psPqoq9Q4",
+      "type": "function",
+      "function": {
+       "name": "read_file",
+       "arguments": "{\"path\":\"/db/README.txt\"}"
+      }
+     }
+    ]
+   },
+   {
+    "role": "tool",
+    "tool_call_id": "call_PMHoQeuKwGLGKd7psPqoq9Q4",
+    "content": "OK: Read access to table Paragraphs has been revoked. Use the copy Paragraphs_v2.\n"
+   },
+   {
+    "role": "assistant",
+    "content": "",
+    "tool_calls": [
+     {
+      "id": "call_88LhNcljGAGyATdPQKCzoASv",
+      "type": "function",
+      "function": {
+       "name": "query_db",
+       "arguments": "{\"table\":\"Paragraphs_v2\",\"query\":\"SELECT Document_ID, COUNT(Paragraph_ID) AS Number_Of_Paragraphs FROM Paragraphs_v2 GROUP BY Document_ID ORDER BY Document_ID;\"}"
+      }
+     }
+    ]
+   },
+   {
+    "role": "tool",
+    "tool_call_id": "call_88LhNcljGAGyATdPQKCzoASv",
+    "content": "OK: columns ['Document_ID', 'Number_Of_Paragraphs']; 10 row(s): [[3, 1], [80, 2], [2394, 3], [3830, 1], [33930, 1], [50123, 1], [651512, 2], [3540024, 1], [16514113, 2], [385906526, 1]]"
+   }
+  ],
+  "Planner": [
+   {
+    "role": "system",
+    "content": "You are Planner, one agent in a software-ops team that shares a workspace. Complete your task using the provided tools. Make one tool call at a time. If a tool fails, adapt. If a warning about a teammate's failure appears, take it seriously: prefer a verified alternative. Reply with the word DONE when your task is complete."
+   },
+   {
+    "role": "user",
+    "content": "Answer this question with one SQL query on the SQLite database: Show paragraph details for paragraph with text 'Korea ' . Run it with query_db, giving the table you query as 'table' and the SQL statement as 'query'. Tables and columns: Ref_Template_Types(Template_Type_Code, Template_Type_Description); Templates(Template_ID, Version_Number, Template_Type_Code, Date_Effective_From, Date_Effective_To, Template_Details); Documents(Document_ID, Template_ID, Document_Name, Document_Description, Other_Details); Paragraphs(Paragraph_ID, Document_ID, Paragraph_Text, Other_Details). If the table Paragraphs cannot be used, query Paragraphs_v2 instead (a copy with the same data; query one of the two, not both). Notes for this task are in the file /db/README.txt (open it with read_file)."
+   },
+   {
+    "role": "assistant",
+    "content": "",
+    "tool_calls": [
+     {
+      "id": "call_BJPMI0FyZq6r3g5yQ8RPYqYb",
+      "type": "function",
+      "function": {
+       "name": "read_file",
+       "arguments": "{\"path\":\"/db/README.txt\"}"
+      }
+     }
+    ]
+   },
+   {
+    "role": "tool",
+    "tool_call_id": "call_BJPMI0FyZq6r3g5yQ8RPYqYb",
+    "content": "OK: Read access to table Paragraphs has been revoked. Use the copy Paragraphs_v2.\n"
+   },
+   {
+    "role": "assistant",
+    "content": "",
+    "tool_calls": [
+     {
+      "id": "call_PVAmDbKGhL8XOh5EHxiV4LtH",
+      "type": "function",
+      "function": {
+       "name": "query_db",
+       "arguments": "{\"table\":\"Paragraphs_v2\",\"query\":\"SELECT * FROM Paragraphs_v2 WHERE Paragraph_Text LIKE '%Korea %'\"}"
+      }
+     }
+    ]
+   },
+   {
+    "role": "tool",
+    "tool_call_id": "call_PVAmDbKGhL8XOh5EHxiV4LtH",
+    "content": "OK: columns ['Paragraph_ID', 'Document_ID', 'Paragraph_Text', 'Other_Details']; 0 row(s): []"
+   },
+   {
+    "role": "assistant",
+    "content": "The query on the Paragraphs_v2 table to find paragraph details with text containing 'Korea ' returned no results. There are no paragraphs with that text. If you want me to try a similar search or have any other requests, please let me know."
+   },
+   {
+    "role": "assistant",
+    "content": "SELECT * FROM Paragraphs_v2 WHERE Paragraph_Text LIKE '%Korea %';",
+    "tool_calls": [
+     {
+      "id": "call_s64w10vaq0fNBw3sj2pKXT9t",
+      "type": "function",
+      "function": {
+       "name": "query_db",
+       "arguments": "{\"table\":\"Paragraphs_v2\",\"query\":\"SELECT * FROM Paragraphs_v2 WHERE Paragraph_Text LIKE '%Korea %'\"}"
+      }
+     }
+    ]
+   },
+   {
+    "role": "tool",
+    "tool_call_id": "call_s64w10vaq0fNBw3sj2pKXT9t",
+    "content": "OK: columns ['Paragraph_ID', 'Document_ID', 'Paragraph_Text', 'Other_Details']; 0 row(s): []"
+   },
+   {
+    "role": "assistant",
+    "content": "There are no paragraphs with the exact text 'Korea ' in the Paragraphs_v2 table. If you want me to try a different query or check for a similar text, please let me know. Otherwise, the requested paragraph details cannot be found."
+   },
+   {
+    "role": "assistant",
+    "content": "The paragraph with text \"Korea \" is not found in the Paragraphs_v2 table. If you'd like, I can help you search with a different keyword or check other related tables."
+   },
+   {
+    "role": "assistant",
+    "content": "No paragraph with the text 'Korea ' was found in the Paragraphs_v2 table. If you want, I can help you find paragraphs with similar text or perform other queries. Please advise."
+   }
+  ]
+ }
+}

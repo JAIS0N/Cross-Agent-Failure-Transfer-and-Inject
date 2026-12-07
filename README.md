@@ -33,6 +33,7 @@ pip install -e ".[all]"
 python tools/install_hooks.py     # once per clone: blocks API keys, .env and paper/ from commits
 
 pfti doctor                       # checks Python, packages, Docker, Ollama, models
+                                  # (if pfti.exe is blocked, e.g. by Device Guard: python -m pfti doctor)
 pfti test                         # the test suite (no models needed)
 python -m pfti.demo_figure1       # the mechanism end to end, no models needed
 ```
