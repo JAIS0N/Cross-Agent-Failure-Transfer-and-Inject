@@ -1,4 +1,4 @@
-"""Turn bench_results/*.json into figures + a markdown summary.
+"""Turn results/bench_results/*.json into figures + a markdown summary.
 
 Figures (matplotlib, colorblind-safe Okabe-Ito palette):
   * core_before_after.png : success rate and repeated-peer-failures per
@@ -34,7 +34,7 @@ def _cell(core, model, mode):
     return None
 
 
-def build(out="bench_results"):
+def build(out="results/bench_results"):
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
@@ -185,4 +185,4 @@ def _write_summary(outp, core, routing, meta, models):
 
 if __name__ == "__main__":
     import sys
-    build(sys.argv[1] if len(sys.argv) > 1 else "bench_results")
+    build(sys.argv[1] if len(sys.argv) > 1 else "results/bench_results")

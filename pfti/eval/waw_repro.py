@@ -304,7 +304,7 @@ def main(argv=None):
     import argparse
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--models", default="qwen2.5:3b,qwen2.5:7b,qwen2.5:14b,llama3.1:8b")
-    ap.add_argument("--out", default="waw_repro_results")
+    ap.add_argument("--out", default="results/waw_repro_results")
     ap.add_argument("--k-screen", type=int, default=6)
     ap.add_argument("--k-test", type=int, default=6)
     ap.add_argument("--min-repro", type=int, default=2)

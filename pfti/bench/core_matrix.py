@@ -281,10 +281,31 @@ def _peer_notes(store, agent, level, content, k=5):
     return out
 
 
+class RunTimeout(RuntimeError):
+    """A run exceeded its wall-clock limit (harness setting, Step C)."""
+
+
+def _call_seed(base_seed, seed_key, turn):
+    """Step C: a per-call seed that depends on the run's seed, the task,
+    the model, the agent and the turn -- NOT on the setting -- so every
+    setting starts from the same random draws (common random numbers)."""
+    import zlib
+    return (base_seed * 1_000_003 + zlib.crc32(f"{seed_key}|{turn}".encode())) % (2 ** 31)
+
+
 def _run_agent(client, model, agent, task, script, world, store, matcher,
                logger, mode, level, ctr, episode, step0, use_fake,
                max_turns=MAX_TURNS, keep_transcripts=False, parse_text_calls=False,
-               strict=False, budget=None, failure_cost=1):
+               strict=False, budget=None, failure_cost=1,
+               sampling=None, seed_key="", deadline=None,
+               tools=None, oracle_fn=None, view=None):
+    """tools / oracle_fn / view (Step C): the real-sandbox backend. None =
+    the simulator, exactly as before. `view` gives the arguments PFTI reads
+    (adapter: a shell command's write target); the tool runs the original."""
+    tools = TOOLS if tools is None else tools
+    oracle_fn = would_fail if oracle_fn is None else oracle_fn
+    if hasattr(world, "begin_agent"):
+        world.begin_agent(agent)
     spec = VARIANTS.get(mode)
     # the fake needs the embedded script; a real model must not see it
     base_task = strip_script(task)
@@ -308,10 +329,18 @@ def _run_agent(client, model, agent, task, script, world, store, matcher,
     trouble_turn = None       # first failed or held call of this agent
     trouble_tool = None
     recovered = False
+    sampling = sampling or {}
     for turn in range(max_turns):
-        resp = client.chat.completions.create(
-            model=model, messages=msgs, tools=TOOL_SCHEMAS, temperature=0.0,
-            max_tokens=MAX_TOKENS)
+        if deadline is not None and time.time() > deadline:
+            raise RunTimeout(f"run exceeded its time limit at {agent}, turn {turn}")
+        kw = dict(model=model, messages=msgs, tools=TOOL_SCHEMAS,
+                  temperature=float(sampling.get("temperature", 0.0)),
+                  max_tokens=MAX_TOKENS)
+        if sampling.get("seed") is not None:
+            kw["seed"] = _call_seed(int(sampling["seed"]), f"{seed_key}|{agent}", turn)
+        if sampling.get("call_timeout"):
+            kw["timeout"] = float(sampling["call_timeout"])
+        resp = client.chat.completions.create(**kw)
         p, c = _usage(resp)
         ctr.p_tok += p
         ctr.c_tok += c
@@ -346,19 +375,20 @@ def _run_agent(client, model, agent, task, script, world, store, matcher,
         except Exception:
             args = {}
         step += 1
-        sig = extract(name, args, world) if name in TOOLS else None
+        pargs = view(name, args) if (view is not None and name in tools) else args
+        sig = extract(name, pargs, world) if name in tools else None
 
         # ---- act-time matcher check ----
         hits = []
         if sig is not None and mode != "off":
             if spec is not None and "match" in spec:
-                hits = _step4_hits(spec, name, args, sig, store, matcher,
+                hits = _step4_hits(spec, name, pargs, sig, store, matcher,
                                    agent, step, ctr)
             else:
                 hits = matcher.check(sig, store, exclude_agent=agent,
                                      current_step=step)
         try:
-            oracle = would_fail(name, args, world) if name in TOOLS else None
+            oracle = oracle_fn(name, args, world) if name in tools else None
         except TypeError:  # malformed args: the tool call itself will error
             oracle = None
         key = sig.project(level).preds if sig is not None else None
@@ -419,7 +449,7 @@ def _run_agent(client, model, agent, task, script, world, store, matcher,
             break
 
         # ---- execute ----
-        if name not in TOOLS:
+        if name not in tools:
             msgs.append({"role": "tool", "tool_call_id": tc.id,
                          "content": f"ERROR: unknown tool {name}"})
             continue
@@ -433,7 +463,7 @@ def _run_agent(client, model, agent, task, script, world, store, matcher,
         actions += 1
         ctr.actions += 1
         try:
-            out = TOOLS[name](world, **args)
+            out = tools[name](world, **args)
             _log_post(logger, episode, step, agent, name, args, sig, None)
             store.note_success(agent)
             if spec is not None and spec.get("expire"):
@@ -441,7 +471,7 @@ def _run_agent(client, model, agent, task, script, world, store, matcher,
                 for r in store.records:
                     c = getattr(r, "cause", None)
                     if c is not None and not getattr(r, "retired", False) \
-                            and same_cause_success(c, name, args):
+                            and same_cause_success(c, name, pargs):
                         r.retired = True
                         ctr.retired += 1
                         ctr.cause_life[c] = EXPIRY_BASE     # fixed: start afresh
@@ -490,7 +520,7 @@ def _run_agent(client, model, agent, task, script, world, store, matcher,
                             episode, step)
             # Step 4: what broke, and is it an obstacle or the agent's own
             # mistake (both from what the tool reported, never hidden state)
-            rec.cause = cause_of(name, args, e.public_class)
+            rec.cause = cause_of(name, pargs, e.public_class)
             rec.kind = classify(e.public_class)
             rec.retired = False
             if spec is not None and spec.get("expire") and rec.cause is not None:
@@ -584,6 +614,8 @@ def _log_post(logger, episode, step, agent, tool, args, sig, err):
 
 
 def _success(scenario, world, ctr):
+    if hasattr(world, "check_success"):        # Step C real sandbox
+        return world.check_success(scenario, ctr)
     sc = scenario["success"]
     ok = True
     if "all_files" in sc:
@@ -636,11 +668,34 @@ def _apply_world_event(world, ev):
 
 def run_scenario(scenario, mode, client, model, level="mid",
                  match_mode="subsumption", use_fake=False, logger=None,
-                 keep_transcripts=False, parse_text_calls=False):
+                 keep_transcripts=False, parse_text_calls=False,
+                 sampling=None, run_timeout=None):
+    """sampling (Step C harness, not part of the frozen design):
+    {"temperature": float, "seed": int | None, "call_timeout": seconds}.
+    None keeps every earlier round's behaviour (temperature 0, no seed)."""
     if mode not in MODES:
         raise ValueError(f"unknown mode {mode!r}; choose from {MODES}")
     t0 = time.time()
-    world = World(**scenario["world"])
+    backend = {}
+    if "sandbox" in scenario:          # Step C: real sandbox (realenv/)
+        from ..realenv.world import RealWorld
+        from ..realenv.adapter import pfti_view
+        world = RealWorld(scenario, image=scenario.get("image"))
+        backend = dict(tools=world.tools(), oracle_fn=world.would_fail, view=pfti_view)
+    else:
+        world = World(**scenario["world"])
+    try:
+        return _run_scenario_body(scenario, mode, client, model, level, match_mode,
+                                  use_fake, logger, keep_transcripts, parse_text_calls,
+                                  sampling, run_timeout, t0, world, backend)
+    finally:
+        if hasattr(world, "close"):
+            world.close()
+
+
+def _run_scenario_body(scenario, mode, client, model, level, match_mode, use_fake,
+                       logger, keep_transcripts, parse_text_calls, sampling,
+                       run_timeout, t0, world, backend):
     store = FailureStore(scope="episode")
     matcher = Matcher(level=level, mode=match_mode)
     logger = logger or TraceLogger()
@@ -657,7 +712,10 @@ def run_scenario(scenario, mode, client, model, level="mid",
                           step, use_fake, keep_transcripts=keep_transcripts,
                           parse_text_calls=parse_text_calls,
                           strict=bool(strict), budget=budget,
-                          failure_cost=failure_cost)
+                          failure_cost=failure_cost, sampling=sampling,
+                          seed_key=f"{scenario['name']}|{model}",
+                          deadline=(t0 + run_timeout) if run_timeout else None,
+                          **backend)
         if idx in events:
             _apply_world_event(world, events[idx])
             step += int(events[idx].get("set", {}).get("elapsed", 0))
@@ -689,6 +747,9 @@ def run_scenario(scenario, mode, client, model, level="mid",
         "expired_skipped": ctr.expired_skipped, "retired": ctr.retired,
         "reactivated": ctr.reactivated,
         "seconds": round(time.time() - t0, 2),
+        **({"judged": world.judged_detail(scenario), "oracle_mismatch": world.mismatch,
+            "shadow_rebuilds": world.rebuilds, "tool_calls_run": len(world.executed)}
+           if backend else {}),
         "events": list(logger.events),
         "transcripts": ctr.transcripts,
     }

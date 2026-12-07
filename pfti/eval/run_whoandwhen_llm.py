@@ -4,7 +4,7 @@
     python -m pfti.eval.run_whoandwhen_llm --fake          # offline check
     python -m pfti.eval.run_whoandwhen_llm --models qwen2.5:7b --limit 5
 
-Writes to waw_results/: waw_llm.json (every case, both conditions, the
+Writes to results/waw_results/: waw_llm.json (every case, both conditions, the
 regenerated code and its real execution output), summary.md, and
 waw_before_after.png.
 """
@@ -105,12 +105,12 @@ def main(argv=None):
     ap.add_argument("--repeats", type=int, default=1)
     ap.add_argument("--limit", type=int, default=None,
                     help="only the first N cases (quick smoke test)")
-    ap.add_argument("--out", default="waw_results")
+    ap.add_argument("--out", default="results/waw_results")
     args = ap.parse_args(argv)
 
     if not os.path.isdir(DATA):
         raise SystemExit(f"Who&When data not found at {DATA} "
-                         "(set WAW_DIR or keep whoandwhen_data/ next to pfti/)")
+                         "(set WAW_DIR or keep the data in data/whoandwhen/)")
     models = ([m.strip() for m in args.models.split(",")] if args.models
               else (["fake"] if args.fake else DEFAULT_MODELS))
     client = None
@@ -119,7 +119,7 @@ def main(argv=None):
         client = build_openai_client()
 
     out = Path(args.out)
-    out.mkdir(exist_ok=True)
+    out.mkdir(parents=True, exist_ok=True)
     print(f"\n{'=' * 70}\nWho&When real-LLM before/after  "
           f"({'FAKE offline' if args.fake else 'REAL Ollama'})\n"
           f"models: {', '.join(models)}\n{'=' * 70}")

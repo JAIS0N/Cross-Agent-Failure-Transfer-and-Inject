@@ -240,7 +240,7 @@ def to_markdown(res):
 
 def main(argv=None):
     argv = argv if argv is not None else sys.argv[1:]
-    out = Path(argv[0] if argv else "bench_results_step4")
+    out = Path(argv[0] if argv else "results/bench_results_step4")
     out.mkdir(exist_ok=True)
     rows, res = analyze()
     md = to_markdown(res)

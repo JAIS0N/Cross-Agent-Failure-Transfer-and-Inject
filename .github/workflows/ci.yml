@@ -1,0 +1,48 @@
+name: tests
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  unit:
+    name: unit tests (Python ${{ matrix.python }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.11", "3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - run: pip install -e ".[all]"
+      - run: pytest -q
+
+  sandbox:
+    name: Step C sandbox tests (Docker)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -e ".[all]"
+      - run: docker build -t pfti-sbx:stepc pfti/realenv/docker
+      - run: pytest -q pfti/tests/test_stepC_realenv.py pfti/tests/test_stepC_harness.py
+        env:
+          PFTI_SANDBOX_IMAGE: pfti-sbx:stepc
+
+  regression:
+    name: simulated results unchanged since pfti-frozen-v1
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -e ".[all]"
+      - run: python tools/regression_check.py

@@ -26,10 +26,11 @@ from ..core.signature import Signature
 from ..core.matcher import Matcher
 from ..core.store import FailureStore
 
-# --- data location: whoandwhen_data/ sits next to the pfti package ---
-DATA = os.environ.get("WAW_DIR", os.path.join(
-    os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))),
-    "whoandwhen_data"))
+# --- data location: data/whoandwhen/ in the repository (WAW_DIR overrides) ---
+_ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+DATA = os.environ.get("WAW_DIR") or next(
+    (p for p in (os.path.join(_ROOT, "data", "whoandwhen"), os.path.join(_ROOT, "whoandwhen_data"))
+     if os.path.isdir(p)), os.path.join(_ROOT, "data", "whoandwhen"))
 
 _ERR = re.compile(r'\b([A-Z][a-zA-Z]*Error|Exception)\b')
 _EXIT_FAIL = re.compile(r'exitcode:\s*[1-9]')
@@ -167,7 +168,7 @@ def run_study():
 if __name__ == "__main__":
     if not os.path.isdir(DATA):
         raise SystemExit(f"Data dir not found: {DATA}\n"
-                         "Set WAW_DIR or place whoandwhen_data/ next to pfti/.")
+                         "Set WAW_DIR or place the data in data/whoandwhen/.")
     r = run_study()
     print("=" * 60)
     print("Who&When real-data study  (184 annotated failure logs)")

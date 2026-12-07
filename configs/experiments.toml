@@ -1,0 +1,136 @@
+# PFTI experiment presets, read by the `pfti` command (pfti/cli.py).
+#
+#   pfti list                 show every preset
+#   pfti run <name>           run its tests, then its steps, logging to logs/<name>.log
+#   pfti stepc <command>      Step C (held-out confirmation): setup, dev, freeze, test, analyze
+#
+# Each [runs.<name>] preset reproduces one finished experiment exactly as it was run.
+# `steps` are Python modules run as `python -m <module> <args...>`.
+# A preset whose results are part of a frozen comparison must not be edited; add a new one.
+
+# ------------------------------------------------------------------ Step C --
+
+[stepc]
+description = "Step C: held-out confirmation in real Docker sandboxes on InterCode tasks"
+prespec = "docs/PRESPEC_stepC.md"
+tag = "pfti-stepC-prespec"
+intercode_url = "https://github.com/princeton-nlp/intercode.git"
+intercode_commit = "c3e46d827cfc9d4c704ec078f7abf9f41e3191d8"
+intercode_dir = "data/external/intercode"
+build_dir = "data/stepc/build"
+tasks_dir = "data/stepc/tasks"
+image = "pfti-sbx:stepc"
+dockerfile_dir = "pfti/realenv/docker"
+local_models = ["qwen2.5:7b", "qwen2.5:14b", "llama3.1:8b"]
+paid_model = "gpt-4.1-mini"
+paid_base_url = "https://api.openai.com/v1"
+modes = ["off", "pfti4", "inject"]         # none, v2 (frozen), v1
+seeds = [11, 12, 13]
+dev_seeds = [11]
+temperature = 0.7
+run_timeout = 900                          # seconds per run
+results_dev = "results/stepC_dev"
+results_test = "results/stepC_test"
+tests = ["pfti/tests/test_stepC_realenv.py", "pfti/tests/test_stepC_harness.py",
+         "pfti/tests/test_stepC_analyze.py"]
+
+# ------------------------------------------------- finished experiments --
+
+[runs.exp1-core]
+description = "Experiment 1 (Sep 2026): core matrix, 3 repeats, with routing"
+tests = ["pfti/tests/test_bench.py"]
+steps = [["pfti.bench.run_all", "--out", "results/bench_results", "--repeats", "3"]]
+
+[runs.exp1-v2]
+description = "Experiment 1 v2: core matrix, all scenarios, 1 repeat"
+tests = ["pfti/tests/test_bench.py", "pfti/tests/test_review_fixes.py"]
+steps = [
+  ["pfti.bench.run_all", "--scenarios", "all", "--repeats", "1", "--save-traces",
+   "--no-routing", "--out", "results/bench_results_v2"],
+  ["pfti.bench.trace_report", "results/bench_results_v2"],
+]
+
+[runs.exp1-v2-followup]
+description = "Experiment 1 v2 follow-ups: reasoning scenarios; Llama with text tool calls"
+tests = ["pfti/tests/test_bench.py", "pfti/tests/test_review_fixes.py"]
+steps = [
+  ["pfti.bench.run_all", "--scenarios", "reasoning", "--repeats", "1", "--save-traces",
+   "--no-routing", "--out", "results/bench_results_v2_reasoning"],
+  ["pfti.bench.run_all", "--models", "llama3.1:8b", "--scenarios", "all", "--repeats", "1",
+   "--save-traces", "--no-routing", "--parse-text-calls",
+   "--out", "results/bench_results_v2_llama_textcalls"],
+  ["pfti.bench.trace_report", "results/bench_results_v2_reasoning"],
+  ["pfti.bench.trace_report", "results/bench_results_v2_llama_textcalls"],
+]
+
+[runs.review-reanalysis]
+description = "Re-analysis of Experiments 1 and 2 for the review (no models needed)"
+tests = []
+steps = [["pfti.eval.reanalyze_exp1"], ["pfti.eval.reanalyze_exp2"]]
+
+[runs.waw-llm]
+description = "Experiment 2: Who&When real logs, LLM agents"
+tests = ["pfti/tests/test_whoandwhen_llm.py"]
+steps = [["pfti.eval.run_whoandwhen_llm", "--out", "results/waw_results"]]
+
+[runs.waw-repro]
+description = "Who&When replay study (4 models)"
+tests = ["pfti/tests/test_review_fixes.py", "pfti/tests/test_whoandwhen_llm.py"]
+env = { PYTHONIOENCODING = "utf-8" }
+steps = [["pfti.eval.waw_repro", "--models", "qwen2.5:3b,qwen2.5:7b,qwen2.5:14b,llama3.1:8b",
+          "--out", "results/waw_repro_results"]]
+
+[runs.step1-refine]
+description = "Step 1: refined analysis of saved results (no models needed)"
+tests = []
+steps = [["pfti.eval.step1_refine"]]
+
+[runs.step23-smoke]
+description = "Steps 2-3 smoke test (qwen2.5:3b)"
+tests = ["pfti/tests/test_step23.py"]
+steps = [
+  ["pfti.bench.run_step23", "--models", "qwen2.5:3b", "--repeats", "1",
+   "--modes", "off,inject,separate_msg,hardblock", "--scenarios", "step2", "--save-traces",
+   "--out", "results/smoke_step23"],
+  ["pfti.eval.step23_analyze", "results/smoke_step23"],
+]
+
+[runs.step23]
+description = "Steps 2-3 (Round 1): delivery formats, 2 passes"
+tests = ["pfti/tests/test_bench.py", "pfti/tests/test_review_fixes.py", "pfti/tests/test_step23.py"]
+steps = [
+  ["pfti.bench.run_step23", "--repeats", "2", "--save-traces", "--out", "results/bench_results_step23"],
+  ["pfti.eval.step23_analyze", "results/bench_results_step23"],
+]
+
+[runs.step4-smoke]
+description = "Step 4 smoke test (qwen2.5:3b)"
+tests = ["pfti/tests/test_step23.py", "pfti/tests/test_step4.py"]
+steps = [
+  ["pfti.bench.run_step23", "--models", "qwen2.5:3b", "--repeats", "1",
+   "--modes", "off,inject,pfti4", "--scenarios", "step4", "--save-traces",
+   "--out", "results/smoke_step4"],
+  ["pfti.eval.step4_analyze", "results/smoke_step4"],
+]
+
+[runs.step4]
+description = "Step 4 (Round 2): v2 and ablations on 36 tasks, 2 passes"
+tests = ["pfti/tests/test_bench.py", "pfti/tests/test_review_fixes.py", "pfti/tests/test_step23.py",
+         "pfti/tests/test_step4.py"]
+steps = [
+  ["pfti.eval.step4_matching", "results/bench_results_step4"],
+  ["pfti.bench.run_step23", "--repeats", "2",
+   "--modes", "off,inject,pfti4,pfti4_noclass,pfti4_noexpire,pfti4_nocause",
+   "--scenarios", "step4all", "--save-traces", "--out", "results/bench_results_step4"],
+  ["pfti.eval.step4_analyze", "results/bench_results_step4"],
+]
+
+[runs.stepB]
+description = "Step B (Round 3): frozen v2 with evidence-based expiry, ablations, 2 passes"
+tests = ["pfti/tests/test_step23.py", "pfti/tests/test_step4.py"]
+steps = [
+  ["pfti.bench.run_step23", "--repeats", "2",
+   "--modes", "pfti4,pfti4_noclass,pfti4_nocause,pfti4_noalt,pfti4_noexpire,inject,off",
+   "--scenarios", "step4all", "--save-traces", "--out", "results/bench_results_stepB"],
+  ["pfti.eval.stepB_analyze", "results/bench_results_stepB"],
+]

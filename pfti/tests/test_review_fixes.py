@@ -101,8 +101,9 @@ def test_run_all_saves_traces_and_richer_aggregates(tmp_path):
 # ---------------------------------------------------------------- Exp 2 --
 
 HERE = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-HAVE_DATA = os.path.isdir(os.environ.get("WAW_DIR", os.path.join(HERE, "whoandwhen_data")))
-needs_data = pytest.mark.skipif(not HAVE_DATA, reason="whoandwhen_data/ not present")
+from pfti.eval.whoandwhen import DATA as WAW_DATA  # data/whoandwhen (or WAW_DIR)
+HAVE_DATA = os.path.isdir(WAW_DATA)
+needs_data = pytest.mark.skipif(not HAVE_DATA, reason="data/whoandwhen/ not present")
 
 
 @needs_data

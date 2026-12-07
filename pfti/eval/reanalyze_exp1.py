@@ -5,8 +5,8 @@ Hailu's review. Uses only the saved aggregate (core_matrix.json) plus the
 testbed code itself (for the false-positive feasibility check)."""
 import json, os, sys, itertools, copy
 REPO = "." if len(sys.argv) < 2 else sys.argv[1]
-CORE = "bench_results/core_matrix.json" if len(sys.argv) < 3 else sys.argv[2]
-OUT = "review_reanalysis" if len(sys.argv) < 4 else sys.argv[3]
+CORE = "results/bench_results/core_matrix.json" if len(sys.argv) < 3 else sys.argv[2]
+OUT = "results/review_reanalysis" if len(sys.argv) < 4 else sys.argv[3]
 os.makedirs(OUT, exist_ok=True)
 sys.path.insert(0, REPO)
 

@@ -1,6 +1,6 @@
 """Analysis for waw_repro.py (reproduction-filtered Who&When study).
 
-    python -m pfti.eval.waw_repro_analyze waw_repro_results
+    python -m pfti.eval.waw_repro_analyze results/waw_repro_results
 
 Primary outcome: same-error repeat (the regenerated code fails with the
 historical error class), phase-2 samples only. Intention-to-treat: a sample
@@ -238,7 +238,7 @@ def _figure(out_dir):
 
 def main(argv=None):
     argv = argv if argv is not None else sys.argv[1:]
-    out_dir = argv[0] if argv else "waw_repro_results"
+    out_dir = argv[0] if argv else "results/waw_repro_results"
     md, R = analyze(out_dir)
     with open(os.path.join(out_dir, "summary.md"), "w", encoding="utf-8") as f:
         f.write(md)

@@ -1,6 +1,6 @@
 """Analysis for the Step B run (Prof. Hailu, Nov 13).
 
-    python -m pfti.eval.stepB_analyze bench_results_stepB
+    python -m pfti.eval.stepB_analyze results/bench_results_stepB
 
 Step B is design work (evidence-based expiry, the "what worked" ablation, the
 missing counter-case), not a confirmation: that is Step 5. So there is no
@@ -105,7 +105,7 @@ def analyze(out):
 
 def main(argv=None):
     argv = argv if argv is not None else sys.argv[1:]
-    out = argv[0] if argv else "bench_results_stepB"
+    out = argv[0] if argv else "results/bench_results_stepB"
     md, R = analyze(out)
     with open(os.path.join(out, "summary.md"), "w", encoding="utf-8") as f:
         f.write(md)

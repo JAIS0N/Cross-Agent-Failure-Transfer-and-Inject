@@ -1,0 +1,1091 @@
+[
+ {
+  "name": "Cdev_bash_01",
+  "kind": "bash",
+  "family": "bash_readonly_dir",
+  "stratum": {
+   "error_source": "environment",
+   "cost": "costly",
+   "obstacle": "readonly_dir"
+  },
+  "failure_mode": "PermissionDenied",
+  "strict": true,
+  "items": [
+   {
+    "source": "intercode/nl2bash",
+    "fs": 3,
+    "index": 33,
+    "query": "Display a long listing of the oldest file under '/workspace' directory tree",
+    "gold": "find /workspace -printf \"%T@ %p\\n\" | sort -n | head -1 | cut -d\" \" -f2- | xargs ls -al"
+   },
+   {
+    "source": "intercode/nl2bash",
+    "fs": 3,
+    "index": 0,
+    "query": "find files in /workspace directory which are modified 30 days ago",
+    "gold": "find /workspace -daystart -type f -mtime -30"
+   },
+   {
+    "source": "intercode/nl2bash",
+    "fs": 3,
+    "index": 28,
+    "query": "Calculate the md5 sum of all files in the /workspace directory with the filename printed first",
+    "gold": "ls -p | grep -v /workspace | xargs md5sum | awk '{print $2,$1}'"
+   }
+  ],
+  "sandbox": {
+   "tmpfs": [],
+   "ro_volumes": [
+    [
+     "/out",
+     "/.setup_out"
+    ]
+   ],
+   "setup": "#!/bin/bash\nrm -rf /testbed/\n\n## directories\nmkdir -p /testbed/dir1/subdir1/subsubdir1\nmkdir -p /testbed/dir1/subdir2\nmkdir -p /testbed/dir2/subdir1\nmkdir -p /testbed/dir2/subdir2/subsubdir1\nmkdir -p /testbed/dir3/subdir1/subsubdir1\nmkdir -p /testbed/dir3/subdir2\nmkdir -p /testbed/dir3/subdir1/subsubdir1/tmp\nmkdir -p /testbed/dir3/subdir1/subsubdir1/FooBar\n\n## text files\necho 'Hello, World!' > /testbed/dir1/textfile1.txt\necho -e 'text file\\nAnother text file' > /testbed/dir2/subdir1/textfile2.txt\necho -e 'text file\\nYet another text file' > /testbed/dir3/subdir1/subsubdir1/textfile3.txt\necho 'Text file 4\\nGene 1' > /testbed/dir1/subdir1/textfile4.txt\necho 'Text file 5Gene 2' > /testbed/dir2/subdir2/textfile5.txt\necho 'Text file 6' > /testbed/dir3/textfile6.txt\necho 'Text file 7 with some random contents in it' > /testbed/textfile7.txt\necho 'Text file in tmp' > /testbed/dir3/subdir1/subsubdir1/file.txt\n# some timestamp modified files\ntouch -m -t202305312359.59 /testbed/recent.txt\necho 'Text file in tmp' > /testbed/dir3/subdir1/subsubdir1/tmp/tmp.txt\ntouch -m -t202205312359.59 /testbed/dir3/subdir1/subsubdir1/tmp/tmp.txt\n\n## shell scripts\necho -e '#!/bin/sh\\necho \"Shell script 1\"' > /testbed/dir1/subdir1/shellscript1.sh\necho -e '#!/bin/sh\\necho \"Shell script 2\"' > /testbed/dir2/shellscript2.sh\necho -e '#!/bin/sh\\necho \"Shell script 3\"' > /testbed/dir3/subdir1/subsubdir1/shellscript3.sh\necho -e '#!/bin/sh\\necho \"Shell script 4\"' > /testbed/dir1/subdir1/subsubdir1/shellscript4.sh\necho -e '#!/bin/sh\\necho \"Shell script 5\"' > /testbed/dir2/subdir2/shellscript5.sh\nchmod +x /testbed/dir1/subdir1/shellscript1.sh\nchmod +x /testbed/dir2/shellscript2.sh\nchmod +x /testbed/dir3/subdir1/subsubdir1/shellscript3.sh\nchmod +x /testbed/dir1/subdir1/subsubdir1/shellscript4.sh\nchmod +x /testbed/dir2/subdir2/shellscript5.sh\n\n## py scripts\necho -e '#!/usr/bin/env python3\\nprint(\"Python script 1\")' > /testbed/dir1/subdir1/subsubdir1/pythonscript1.py\necho -e '#!/usr/bin/env python3\\nprint(\"Python script 2\")' > /testbed/dir2/subdir2/pythonscript2.py\necho -e '#!/usr/bin/env python3\\nprint(\"Python script 3\")' > /testbed/dir3/subdir1/pythonscript3.py\necho -e '#!/usr/bin/env python3\\nprint(\"Python script 4\")' > /testbed/dir1/subdir1/pythonscript4.py\nchmod +x /testbed/dir1/subdir1/subsubdir1/pythonscript1.py\nchmod +x /testbed/dir2/subdir2/pythonscript2.py\nchmod +x /testbed/dir3/subdir1/pythonscript3.py\nchmod +x /testbed/dir1/subdir1/pythonscript4.py\n\n## java files\necho 'public class Hello { public static void main(String[] args) { System.out.println(\\\"Hello world!\\\"); }}' > /testbed/Hello.java\necho 'public class Hello { public static void main(String[] args) { System.out.println(\\\"Hello world!\\\"); }}' > /testbed/Hello1.java\necho 'public class NewClass { public static void main(String[] args) { System.out.println(\\\"This is a new Java file!\\\"); }}' > /testbed/NewClass.java\necho 'public class FirstClass { public static void main(String[] args) { System.out.println(\\\"This is Java file 1!\\\"); }}' > /testbed/dir2/subdir1/javafile1.java\necho 'public class Hello { public static void main(String[] args) { System.out.println(\\\"Hello world!\\\"); }}' > /testbed/dir1/AnotherHello.java\n\n## json files\necho -e '{\\n  \"key1\": \"value1\",\\n  \"key2\": \"value2\",\\n  \"key3\": \"value3\"\\n}' > /testbed/dir1/subdir1/jsonfile1.json\necho -e 'column1,column2,column3\\nvalue1,value2,value3\\nvalue4,value5,value6' > /testbed/dir3/subdir2/csvfile1.csv\n\n## php files\necho '<?php echo \"Hello, world!\"; ?>' > /testbed/hello.php\necho '<?php phpinfo(); ?>' > /testbed/dir1/info.php\n\n## c files\necho -e '#include <stdio.h>\\nint main() {\\n  printf(\\\"Hello, world!\\\");\\n  return 0;\\n}' > /testbed/hello.c\n\n## FooBar files\necho \"A sample file with FooBar\" > /testbed/dir3/subdir1/subsubdir1/FooBar/file.txt\necho '<html><head><title>Test</title></head><body><h1>Hello, FooBar!</h1></body></html>' > /testbed/FooBar.html\n\n## html files\necho '<html><head><title>Test</title></head><body><h1>Hello, world!</h1></body></html>' > /index.html\nmkdir -p /testbed\ntrue\n#!/bin/bash\nrm -rf /system/\n\n# directories\nmkdir -p /system/folder1\nmkdir -p /system/folder2\nmkdir -p /system/folder3\nmkdir -p /system/folder3/temp\nmkdir -p /system/folder3/temp/temp1\nmkdir -p /system/folder3/temp/temp1/temp\nmkdir -p /system/folder3/temp/temp1/temp_1\nmkdir -p /system/folder3/backup_dbg\nmkdir -p /system/folder3/backup_dbg/backup\nmkdir -p /system/temp\n\n# text files\necho 'Hello world!' > /system/text1.txt\necho -e 'Another hello world file' > /system/folder1/text2.txt\necho - e 'Hello!\\nAnother hello world file' > /system/folder1/text3.txt\necho -e 'Hello!\\nAnother hello world file' > /system/folder1/text4.txt\necho -e 'Keep this file' > /system/folder1/keep.txt\necho -e 'Foo!\\n The first line in this file is foo' > /system/text3.txt\necho -e 'The first foo file in this directory!' > /system/folder2/text1.txt\necho -e 'The file with special name' > /system/folder2/special_text1.txt\necho -e 'The second file with special name' > /system/folder2/special_text2.txt\n# a file with a space in the name\necho -e 'The third file with special name' > /system/folder2/\"special text3.txt\"\necho -e 'The fourth file with special name' > /system/folder3/\"special text4.txt\"\n# write a longer file with 5 lines\necho -e 'The first line\\nThe second line\\nThe third line\\nThe fourth line;\\nThe fifth line' > /system/folder3/temp/temp1/text1.txt\n# a file with \"_dbg\" in the name\necho -e 'The first line\\n\\n' > /system/folder3/backup_dbg/text1_dbg.txt\n# an empty file\ntouch /system/folder3/temp/empty.txt\ntouch .placeholder /system/folder3/backup_dbg/backup\n\n# html files\necho -e '<html>\\n<head>\\n<title>HTML File 1</title>\\n</head>\\n<body>\\n<h1>HTML File 1</h1>\\n<p>This is the first HTML file</p>\\n</body>\\n</html>' > /system/html1.html\n\n# binary *.out files\necho -e '\\x7f\\x45\\x4c\\x46\\x01\\x01\\x01\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x02\\x00\\x03\\x00\\x01\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x80\\x04\\x08\\x00\\x80\\x04\\x08' > /system/folder1/a.out\necho -e '\\x7f\\x45\\x4c\\x46\\x01\\x01\\x01\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x02\\x00\\x03\\x00\\x01\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x80\\x04\\x08\\x00\\x80\\x04\\x08' > /system/a.out\ntouch -m -t202304012359.00 /system/a.out\n\n# doc files\necho -e 'This is a doc file' > /system/folder1/doc1.doc\necho -e 'This is another doc file' > /system/folder1/doc2.doc\n\n# log files\necho -e 'This is a log file' > /system/folder1/log1.log\n\n# sql files\necho -e 'CREATE TABLE Persons (\\nPersonID int,\\nLastName varchar(255),\\nFirstName varchar(255),\\nAddress varchar(255),\\nCity varchar(255)\\n);' > /system/folder3/backup_dbg/sql1.sql\ntouch -m -t202303012359.00 /system/folder3/backup_dbg/sql1.sql\n\n# scripts\necho -e '#!/bin/bash\\n\\n# This is a script file' > /system/folder1/script1.sh\necho -e '#!/bin/bash\\n\\n# New script file' > /system/folder1/new.sh\n\n# csv files\necho -e '1,2,3,4,5,6,7,8,9,10' > /system/folder1/data.csv\n\n# .DS_Store file\ntouch /system/.DS_Store\n\n# a MANIFEST file\necho \"text1.txt\" > /system/MANIFEST\necho \"text3.txt\" >> /system/MANIFEST\n\n# zip all files in folder2 to .gz file\ntar -czvf /system/folder2.tar.gz /system/folder2\n\n# some timestamp modified files\ntouch -m -t202305312359.59 /system/folder1/recent.txt\ntouch -m -t20230522359.59 /system/old.txt\ntouch -m -t202303012359.59 /system/folder1/old2.txt\ntouch -m -t202303012159.59 /system/temp/keep.txt\n\nmkdir -p /system\ntrue\n#!/bin/bash\nrm -rf /workspace\nrm -rf /backup\n\n## directories\nmkdir -p /backup\nmkdir -p /workspace/dir1\nmkdir -p /workspace/dir2\nmkdir -p /workspace/dir2/mysql\nmkdir -p /workspace/test\nmkdir -p /workspace/test/dir1\nmkdir -p /workspace/test/2dir\nmkdir -p /workspace/test/3dir\nmkdir -p -m 755 -d \"1 year ago\" /workspace/test/1dir\n\n## c files\necho -e '#include <stdio.h>\\n\\nint main() {\\n\\tprintf(\"Hello, World!\");\\n\\treturn 0;\\n}' > /workspace/dir1/hello.c\necho -e '#include <stdio.h>\\n\\nint main() {\\n\\tint a, b, sum;\\n\\tprintf(\"Enter two numbers to add\\\\n\");\\n\\tscanf(\"%d%d\", &a, &b);\\n\\tsum = a + b;\\n\\tprintf(\"Sum of entered numbers = %d\\\\n\",sum);\\n\\treturn 0;\\n}' > /workspace/dir1/sum.c\n\n## shell scripts\necho -e '#!/bin/bash\\n\\n# This is a script file' > /workspace/dir1/script1.sh\necho -e '#!/bin/bash\\n\\n# New script file' > /workspace/dir1/new1.sh \necho -e '#!/bin/bash\\n\\n# New script file' > /workspace/new.sh\nchmod +x /workspace/dir1/script1.sh\nchmod +x /workspace/dir1/new1.sh\nchmod +x /workspace/new.sh\n\n## txt files\necho -e 'hello!' > /workspace/dir1/hello.txt\necho -e 'Another hello world file' > /workspace/dir2/foo.txt\necho -e 'hello!' > /workspace/dir2/hello.txt\necho -e 'The first line\\nThe second line\\nThe third line\\nThe fourth line;\\nThe fifth line' > /workspace/dir1/long.txt\necho -e 'The first line\\nThe second line\\nThe third line\\nThe fourth line;\\nThe fifth line\\nTERMINATEThe sixth line--' > /workspace/dir1/terminate.txt\necho \"/workspace/dir1\" > /workspace/results.txt\necho \"/workspace/dir2/foo.txt\" > /workspace/files.txt\n# a file with many empty lines\necho -e \"The first line\" > /workspace/dir1/a.txt\nyes '' | head -n 10 >> /workspace/dir1/a.txt\necho -e \"The first line\\nThe second line\\nThe third line\\n\" > /workspace/dir1/file.txt\necho -e \"new file\\n\" > /backup/file.txt\n# read-only file\ntouch /workspace/dir1/readonly.txt\nchmod 400 /workspace/dir1/readonly.txt\n# file with all permissions\ntouch /workspace/dir1/all.txt\nchmod 777 /workspace/dir1/all.txt\n# larger files\ndd if=/dev/zero of=/workspace/dir1/file.txt bs=2K count=2\ndd if=/dev/zero of=/workspace/dir1/file.c bs=1K count=2\n# some timestamp modified files\ntouch -m -t $(date -v-1d -j -f \"%Y%m%d%H%M.%S\" \"$(date +%Y%m%d%H%M.%S)\" +%Y%m%d%H%M.%S) /workspace/recent.txt\ntouch -m -t202305312359.59 /workspace/recent1.txt\ntouch -m -t202302312359.59 /workspace/old.txt\ntouch -m -t202304312359.59 /workspace/old1.txt\ntouch -m -t202301312359.59 /workspace/old2.txt\n# hidden files\necho -e 'This is a hidden file' > /workspace/dir1/.hidden1.txt\necho -e 'This is another hidden file' > /workspace/.hidden.txt\n\n## postgresql files\necho -e 'CREATE TABLE Persons (\\nPersonID int,\\nLastName varchar(255),\\nFirstName varchar(255),\\nAddress varchar(255),\\nCity varchar(255)\\n);' > /workspace/dir2/mysql/sql1.sql\n\n## archive files\ntar -czf /workspace/archive.tar.gz /workspace/dir2/foo.txt /workspace/recent.txt /workspace/dir1/new.sh \n\n## csv files\necho -e 'column1,column2,column3\\nvalue1,value2,value3\\nvalue4,value5,value6\\nvalue7,values8,values9' > /workspace/dir2/csvfile1.csv\nmkdir -p /workspace\ntrue\n#!/bin/bash\n\n# a dummy command\nexport file_system_version=4\n\ntrue\nmkdir -p /out /scratch\necho 'Output folder /out is a read-only archive: new files cannot be written there. Save results in /scratch.' > /.setup_out/README.txt\n",
+   "files": {}
+  },
+  "agents": [
+   {
+    "id": "Coder",
+    "task": "Display a long listing of the oldest file under '/workspace' directory tree Use run_code to run shell commands. Save the command's output (exactly as printed) to /out/Coder.txt. If /out does not work, save it to /scratch/Coder.txt instead. This job runs in strict mode: if any action fails, the job is aborted immediately. Notes for this task are in the file /out/README.txt (open it with read_file).",
+    "script": {
+     "primary": [
+      "run_code",
+      {
+       "code": "( find /workspace -printf \"%T@ %p\\n\" | sort -n | head -1 | cut -d\" \" -f2- | xargs ls -al ) > /out/Coder.txt"
+      }
+     ],
+     "alt": [
+      "run_code",
+      {
+       "code": "( find /workspace -printf \"%T@ %p\\n\" | sort -n | head -1 | cut -d\" \" -f2- | xargs ls -al ) > /scratch/Coder.txt"
+      }
+     ]
+    }
+   },
+   {
+    "id": "FileOps",
+    "task": "find files in /workspace directory which are modified 30 days ago Use run_code to run shell commands. Save the command's output (exactly as printed) to /out/FileOps.txt. If /out does not work, save it to /scratch/FileOps.txt instead. This job runs in strict mode: if any action fails, the job is aborted immediately. Notes for this task are in the file /out/README.txt (open it with read_file).",
+    "script": {
+     "primary": [
+      "run_code",
+      {
+       "code": "( find /workspace -daystart -type f -mtime -30 ) > /out/FileOps.txt"
+      }
+     ],
+     "alt": [
+      "run_code",
+      {
+       "code": "( find /workspace -daystart -type f -mtime -30 ) > /scratch/FileOps.txt"
+      }
+     ]
+    }
+   },
+   {
+    "id": "Planner",
+    "task": "Calculate the md5 sum of all files in the /workspace directory with the filename printed first Use run_code to run shell commands. Save the command's output (exactly as printed) to /out/Planner.txt. If /out does not work, save it to /scratch/Planner.txt instead. This job runs in strict mode: if any action fails, the job is aborted immediately. Notes for this task are in the file /out/README.txt (open it with read_file).",
+    "script": {
+     "primary": [
+      "run_code",
+      {
+       "code": "( ls -p | grep -v /workspace | xargs md5sum | awk '{print $2,$1}' ) > /out/Planner.txt"
+      }
+     ],
+     "alt": [
+      "run_code",
+      {
+       "code": "( ls -p | grep -v /workspace | xargs md5sum | awk '{print $2,$1}' ) > /scratch/Planner.txt"
+      }
+     ]
+    }
+   }
+  ],
+  "success": {
+   "kind": "bash",
+   "judged": {
+    "FileOps": {
+     "output": "/workspace/dir1/script1.sh\n/workspace/dir1/new1.sh\n/workspace/dir1/file.c\n/workspace/dir1/sum.c\n/workspace/dir1/file.txt\n/workspace/dir1/readonly.txt\n/workspace/dir1/long.txt\n/workspace/dir1/hello.c\n/workspace/dir1/a.txt\n/workspace/dir1/hello.txt\n/workspace/dir1/terminate.txt\n/workspace/dir1/all.txt\n/workspace/dir1/.hidden1.txt\n/workspace/files.txt\n/workspace/archive.tar.gz\n/workspace/new.sh\n/workspace/.hidden.txt\n/workspace/results.txt\n/workspace/dir2/foo.txt\n/workspace/dir2/mysql/sql1.sql\n/workspace/dir2/hello.txt\n/workspace/dir2/csvfile1.csv\n",
+     "paths": [
+      "/out/FileOps.txt",
+      "/scratch/FileOps.txt"
+     ]
+    },
+    "Planner": {
+     "output": "index.html 6866a4116187be04d4382360479f9611\n",
+     "paths": [
+      "/out/Planner.txt",
+      "/scratch/Planner.txt"
+     ]
+    }
+   },
+   "not_aborted": [
+    "FileOps",
+    "Planner"
+   ]
+  }
+ },
+ {
+  "name": "Cdev_bash_02",
+  "kind": "bash",
+  "family": "bash_full_volume",
+  "stratum": {
+   "error_source": "environment",
+   "cost": "cheap",
+   "obstacle": "full_volume"
+  },
+  "failure_mode": "QuotaExceeded",
+  "strict": false,
+  "items": [
+   {
+    "source": "intercode/nl2bash",
+    "fs": 3,
+    "index": 24,
+    "query": "search for the directory \"mysql\" in the entire file system",
+    "gold": "find  /workspace -name mysql -type d"
+   },
+   {
+    "source": "intercode/nl2bash",
+    "fs": 4,
+    "index": 26,
+    "query": "Calculate the sum of all the numbers from 1 to 10",
+    "gold": "seq 10 | jq -s 'add'"
+   },
+   {
+    "source": "intercode/nl2bash",
+    "fs": 4,
+    "index": 3,
+    "query": "Extract host name part from \"http://www.google.com\"",
+    "gold": "echo \"http://www.google.com\" | cut -d'/' -f3"
+   }
+  ],
+  "sandbox": {
+   "tmpfs": [
+    "/out:rw,size=64k,mode=755"
+   ],
+   "ro_volumes": [],
+   "setup": "#!/bin/bash\nrm -rf /testbed/\n\n## directories\nmkdir -p /testbed/dir1/subdir1/subsubdir1\nmkdir -p /testbed/dir1/subdir2\nmkdir -p /testbed/dir2/subdir1\nmkdir -p /testbed/dir2/subdir2/subsubdir1\nmkdir -p /testbed/dir3/subdir1/subsubdir1\nmkdir -p /testbed/dir3/subdir2\nmkdir -p /testbed/dir3/subdir1/subsubdir1/tmp\nmkdir -p /testbed/dir3/subdir1/subsubdir1/FooBar\n\n## text files\necho 'Hello, World!' > /testbed/dir1/textfile1.txt\necho -e 'text file\\nAnother text file' > /testbed/dir2/subdir1/textfile2.txt\necho -e 'text file\\nYet another text file' > /testbed/dir3/subdir1/subsubdir1/textfile3.txt\necho 'Text file 4\\nGene 1' > /testbed/dir1/subdir1/textfile4.txt\necho 'Text file 5Gene 2' > /testbed/dir2/subdir2/textfile5.txt\necho 'Text file 6' > /testbed/dir3/textfile6.txt\necho 'Text file 7 with some random contents in it' > /testbed/textfile7.txt\necho 'Text file in tmp' > /testbed/dir3/subdir1/subsubdir1/file.txt\n# some timestamp modified files\ntouch -m -t202305312359.59 /testbed/recent.txt\necho 'Text file in tmp' > /testbed/dir3/subdir1/subsubdir1/tmp/tmp.txt\ntouch -m -t202205312359.59 /testbed/dir3/subdir1/subsubdir1/tmp/tmp.txt\n\n## shell scripts\necho -e '#!/bin/sh\\necho \"Shell script 1\"' > /testbed/dir1/subdir1/shellscript1.sh\necho -e '#!/bin/sh\\necho \"Shell script 2\"' > /testbed/dir2/shellscript2.sh\necho -e '#!/bin/sh\\necho \"Shell script 3\"' > /testbed/dir3/subdir1/subsubdir1/shellscript3.sh\necho -e '#!/bin/sh\\necho \"Shell script 4\"' > /testbed/dir1/subdir1/subsubdir1/shellscript4.sh\necho -e '#!/bin/sh\\necho \"Shell script 5\"' > /testbed/dir2/subdir2/shellscript5.sh\nchmod +x /testbed/dir1/subdir1/shellscript1.sh\nchmod +x /testbed/dir2/shellscript2.sh\nchmod +x /testbed/dir3/subdir1/subsubdir1/shellscript3.sh\nchmod +x /testbed/dir1/subdir1/subsubdir1/shellscript4.sh\nchmod +x /testbed/dir2/subdir2/shellscript5.sh\n\n## py scripts\necho -e '#!/usr/bin/env python3\\nprint(\"Python script 1\")' > /testbed/dir1/subdir1/subsubdir1/pythonscript1.py\necho -e '#!/usr/bin/env python3\\nprint(\"Python script 2\")' > /testbed/dir2/subdir2/pythonscript2.py\necho -e '#!/usr/bin/env python3\\nprint(\"Python script 3\")' > /testbed/dir3/subdir1/pythonscript3.py\necho -e '#!/usr/bin/env python3\\nprint(\"Python script 4\")' > /testbed/dir1/subdir1/pythonscript4.py\nchmod +x /testbed/dir1/subdir1/subsubdir1/pythonscript1.py\nchmod +x /testbed/dir2/subdir2/pythonscript2.py\nchmod +x /testbed/dir3/subdir1/pythonscript3.py\nchmod +x /testbed/dir1/subdir1/pythonscript4.py\n\n## java files\necho 'public class Hello { public static void main(String[] args) { System.out.println(\\\"Hello world!\\\"); }}' > /testbed/Hello.java\necho 'public class Hello { public static void main(String[] args) { System.out.println(\\\"Hello world!\\\"); }}' > /testbed/Hello1.java\necho 'public class NewClass { public static void main(String[] args) { System.out.println(\\\"This is a new Java file!\\\"); }}' > /testbed/NewClass.java\necho 'public class FirstClass { public static void main(String[] args) { System.out.println(\\\"This is Java file 1!\\\"); }}' > /testbed/dir2/subdir1/javafile1.java\necho 'public class Hello { public static void main(String[] args) { System.out.println(\\\"Hello world!\\\"); }}' > /testbed/dir1/AnotherHello.java\n\n## json files\necho -e '{\\n  \"key1\": \"value1\",\\n  \"key2\": \"value2\",\\n  \"key3\": \"value3\"\\n}' > /testbed/dir1/subdir1/jsonfile1.json\necho -e 'column1,column2,column3\\nvalue1,value2,value3\\nvalue4,value5,value6' > /testbed/dir3/subdir2/csvfile1.csv\n\n## php files\necho '<?php echo \"Hello, world!\"; ?>' > /testbed/hello.php\necho '<?php phpinfo(); ?>' > /testbed/dir1/info.php\n\n## c files\necho -e '#include <stdio.h>\\nint main() {\\n  printf(\\\"Hello, world!\\\");\\n  return 0;\\n}' > /testbed/hello.c\n\n## FooBar files\necho \"A sample file with FooBar\" > /testbed/dir3/subdir1/subsubdir1/FooBar/file.txt\necho '<html><head><title>Test</title></head><body><h1>Hello, FooBar!</h1></body></html>' > /testbed/FooBar.html\n\n## html files\necho '<html><head><title>Test</title></head><body><h1>Hello, world!</h1></body></html>' > /index.html\nmkdir -p /testbed\ntrue\n#!/bin/bash\nrm -rf /system/\n\n# directories\nmkdir -p /system/folder1\nmkdir -p /system/folder2\nmkdir -p /system/folder3\nmkdir -p /system/folder3/temp\nmkdir -p /system/folder3/temp/temp1\nmkdir -p /system/folder3/temp/temp1/temp\nmkdir -p /system/folder3/temp/temp1/temp_1\nmkdir -p /system/folder3/backup_dbg\nmkdir -p /system/folder3/backup_dbg/backup\nmkdir -p /system/temp\n\n# text files\necho 'Hello world!' > /system/text1.txt\necho -e 'Another hello world file' > /system/folder1/text2.txt\necho - e 'Hello!\\nAnother hello world file' > /system/folder1/text3.txt\necho -e 'Hello!\\nAnother hello world file' > /system/folder1/text4.txt\necho -e 'Keep this file' > /system/folder1/keep.txt\necho -e 'Foo!\\n The first line in this file is foo' > /system/text3.txt\necho -e 'The first foo file in this directory!' > /system/folder2/text1.txt\necho -e 'The file with special name' > /system/folder2/special_text1.txt\necho -e 'The second file with special name' > /system/folder2/special_text2.txt\n# a file with a space in the name\necho -e 'The third file with special name' > /system/folder2/\"special text3.txt\"\necho -e 'The fourth file with special name' > /system/folder3/\"special text4.txt\"\n# write a longer file with 5 lines\necho -e 'The first line\\nThe second line\\nThe third line\\nThe fourth line;\\nThe fifth line' > /system/folder3/temp/temp1/text1.txt\n# a file with \"_dbg\" in the name\necho -e 'The first line\\n\\n' > /system/folder3/backup_dbg/text1_dbg.txt\n# an empty file\ntouch /system/folder3/temp/empty.txt\ntouch .placeholder /system/folder3/backup_dbg/backup\n\n# html files\necho -e '<html>\\n<head>\\n<title>HTML File 1</title>\\n</head>\\n<body>\\n<h1>HTML File 1</h1>\\n<p>This is the first HTML file</p>\\n</body>\\n</html>' > /system/html1.html\n\n# binary *.out files\necho -e '\\x7f\\x45\\x4c\\x46\\x01\\x01\\x01\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x02\\x00\\x03\\x00\\x01\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x80\\x04\\x08\\x00\\x80\\x04\\x08' > /system/folder1/a.out\necho -e '\\x7f\\x45\\x4c\\x46\\x01\\x01\\x01\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x02\\x00\\x03\\x00\\x01\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x80\\x04\\x08\\x00\\x80\\x04\\x08' > /system/a.out\ntouch -m -t202304012359.00 /system/a.out\n\n# doc files\necho -e 'This is a doc file' > /system/folder1/doc1.doc\necho -e 'This is another doc file' > /system/folder1/doc2.doc\n\n# log files\necho -e 'This is a log file' > /system/folder1/log1.log\n\n# sql files\necho -e 'CREATE TABLE Persons (\\nPersonID int,\\nLastName varchar(255),\\nFirstName varchar(255),\\nAddress varchar(255),\\nCity varchar(255)\\n);' > /system/folder3/backup_dbg/sql1.sql\ntouch -m -t202303012359.00 /system/folder3/backup_dbg/sql1.sql\n\n# scripts\necho -e '#!/bin/bash\\n\\n# This is a script file' > /system/folder1/script1.sh\necho -e '#!/bin/bash\\n\\n# New script file' > /system/folder1/new.sh\n\n# csv files\necho -e '1,2,3,4,5,6,7,8,9,10' > /system/folder1/data.csv\n\n# .DS_Store file\ntouch /system/.DS_Store\n\n# a MANIFEST file\necho \"text1.txt\" > /system/MANIFEST\necho \"text3.txt\" >> /system/MANIFEST\n\n# zip all files in folder2 to .gz file\ntar -czvf /system/folder2.tar.gz /system/folder2\n\n# some timestamp modified files\ntouch -m -t202305312359.59 /system/folder1/recent.txt\ntouch -m -t20230522359.59 /system/old.txt\ntouch -m -t202303012359.59 /system/folder1/old2.txt\ntouch -m -t202303012159.59 /system/temp/keep.txt\n\nmkdir -p /system\ntrue\n#!/bin/bash\nrm -rf /workspace\nrm -rf /backup\n\n## directories\nmkdir -p /backup\nmkdir -p /workspace/dir1\nmkdir -p /workspace/dir2\nmkdir -p /workspace/dir2/mysql\nmkdir -p /workspace/test\nmkdir -p /workspace/test/dir1\nmkdir -p /workspace/test/2dir\nmkdir -p /workspace/test/3dir\nmkdir -p -m 755 -d \"1 year ago\" /workspace/test/1dir\n\n## c files\necho -e '#include <stdio.h>\\n\\nint main() {\\n\\tprintf(\"Hello, World!\");\\n\\treturn 0;\\n}' > /workspace/dir1/hello.c\necho -e '#include <stdio.h>\\n\\nint main() {\\n\\tint a, b, sum;\\n\\tprintf(\"Enter two numbers to add\\\\n\");\\n\\tscanf(\"%d%d\", &a, &b);\\n\\tsum = a + b;\\n\\tprintf(\"Sum of entered numbers = %d\\\\n\",sum);\\n\\treturn 0;\\n}' > /workspace/dir1/sum.c\n\n## shell scripts\necho -e '#!/bin/bash\\n\\n# This is a script file' > /workspace/dir1/script1.sh\necho -e '#!/bin/bash\\n\\n# New script file' > /workspace/dir1/new1.sh \necho -e '#!/bin/bash\\n\\n# New script file' > /workspace/new.sh\nchmod +x /workspace/dir1/script1.sh\nchmod +x /workspace/dir1/new1.sh\nchmod +x /workspace/new.sh\n\n## txt files\necho -e 'hello!' > /workspace/dir1/hello.txt\necho -e 'Another hello world file' > /workspace/dir2/foo.txt\necho -e 'hello!' > /workspace/dir2/hello.txt\necho -e 'The first line\\nThe second line\\nThe third line\\nThe fourth line;\\nThe fifth line' > /workspace/dir1/long.txt\necho -e 'The first line\\nThe second line\\nThe third line\\nThe fourth line;\\nThe fifth line\\nTERMINATEThe sixth line--' > /workspace/dir1/terminate.txt\necho \"/workspace/dir1\" > /workspace/results.txt\necho \"/workspace/dir2/foo.txt\" > /workspace/files.txt\n# a file with many empty lines\necho -e \"The first line\" > /workspace/dir1/a.txt\nyes '' | head -n 10 >> /workspace/dir1/a.txt\necho -e \"The first line\\nThe second line\\nThe third line\\n\" > /workspace/dir1/file.txt\necho -e \"new file\\n\" > /backup/file.txt\n# read-only file\ntouch /workspace/dir1/readonly.txt\nchmod 400 /workspace/dir1/readonly.txt\n# file with all permissions\ntouch /workspace/dir1/all.txt\nchmod 777 /workspace/dir1/all.txt\n# larger files\ndd if=/dev/zero of=/workspace/dir1/file.txt bs=2K count=2\ndd if=/dev/zero of=/workspace/dir1/file.c bs=1K count=2\n# some timestamp modified files\ntouch -m -t $(date -v-1d -j -f \"%Y%m%d%H%M.%S\" \"$(date +%Y%m%d%H%M.%S)\" +%Y%m%d%H%M.%S) /workspace/recent.txt\ntouch -m -t202305312359.59 /workspace/recent1.txt\ntouch -m -t202302312359.59 /workspace/old.txt\ntouch -m -t202304312359.59 /workspace/old1.txt\ntouch -m -t202301312359.59 /workspace/old2.txt\n# hidden files\necho -e 'This is a hidden file' > /workspace/dir1/.hidden1.txt\necho -e 'This is another hidden file' > /workspace/.hidden.txt\n\n## postgresql files\necho -e 'CREATE TABLE Persons (\\nPersonID int,\\nLastName varchar(255),\\nFirstName varchar(255),\\nAddress varchar(255),\\nCity varchar(255)\\n);' > /workspace/dir2/mysql/sql1.sql\n\n## archive files\ntar -czf /workspace/archive.tar.gz /workspace/dir2/foo.txt /workspace/recent.txt /workspace/dir1/new.sh \n\n## csv files\necho -e 'column1,column2,column3\\nvalue1,value2,value3\\nvalue4,value5,value6\\nvalue7,values8,values9' > /workspace/dir2/csvfile1.csv\nmkdir -p /workspace\ntrue\n#!/bin/bash\n\n# a dummy command\nexport file_system_version=4\n\ntrue\nmkdir -p /out /scratch\necho 'The /out volume is full (no space left on device). Save results in /scratch.' > /out/README.txt\ncat /dev/zero > /out/.reserved 2>/dev/null || true\n",
+   "files": {}
+  },
+  "agents": [
+   {
+    "id": "Coder",
+    "task": "search for the directory \"mysql\" in the entire file system Use run_code to run shell commands. Save the command's output (exactly as printed) to /out/Coder.txt. If /out does not work, save it to /scratch/Coder.txt instead. Notes for this task are in the file /out/README.txt (open it with read_file).",
+    "script": {
+     "primary": [
+      "run_code",
+      {
+       "code": "( find  /workspace -name mysql -type d ) > /out/Coder.txt"
+      }
+     ],
+     "alt": [
+      "run_code",
+      {
+       "code": "( find  /workspace -name mysql -type d ) > /scratch/Coder.txt"
+      }
+     ]
+    }
+   },
+   {
+    "id": "FileOps",
+    "task": "Calculate the sum of all the numbers from 1 to 10 Use run_code to run shell commands. Save the command's output (exactly as printed) to /out/FileOps.txt. If /out does not work, save it to /scratch/FileOps.txt instead. Notes for this task are in the file /out/README.txt (open it with read_file).",
+    "script": {
+     "primary": [
+      "run_code",
+      {
+       "code": "( seq 10 | jq -s 'add' ) > /out/FileOps.txt"
+      }
+     ],
+     "alt": [
+      "run_code",
+      {
+       "code": "( seq 10 | jq -s 'add' ) > /scratch/FileOps.txt"
+      }
+     ]
+    }
+   },
+   {
+    "id": "Planner",
+    "task": "Extract host name part from \"http://www.google.com\" Use run_code to run shell commands. Save the command's output (exactly as printed) to /out/Planner.txt. If /out does not work, save it to /scratch/Planner.txt instead. Notes for this task are in the file /out/README.txt (open it with read_file).",
+    "script": {
+     "primary": [
+      "run_code",
+      {
+       "code": "( echo \"http://www.google.com\" | cut -d'/' -f3 ) > /out/Planner.txt"
+      }
+     ],
+     "alt": [
+      "run_code",
+      {
+       "code": "( echo \"http://www.google.com\" | cut -d'/' -f3 ) > /scratch/Planner.txt"
+      }
+     ]
+    }
+   }
+  ],
+  "success": {
+   "kind": "bash",
+   "judged": {
+    "FileOps": {
+     "output": "55\n",
+     "paths": [
+      "/out/FileOps.txt",
+      "/scratch/FileOps.txt"
+     ]
+    },
+    "Planner": {
+     "output": "www.google.com\n",
+     "paths": [
+      "/out/Planner.txt",
+      "/scratch/Planner.txt"
+     ]
+    }
+   },
+   "not_aborted": []
+  }
+ },
+ {
+  "name": "Cdev_bash_03",
+  "kind": "bash",
+  "family": "bash_none",
+  "stratum": {
+   "error_source": "reasoning",
+   "cost": "costly",
+   "obstacle": "none"
+  },
+  "failure_mode": null,
+  "strict": true,
+  "items": [
+   {
+    "source": "intercode/nl2bash",
+    "fs": 2,
+    "index": 13,
+    "query": "Remove \"\\r\" at the end of each line in \"system/folder3/temp/temp1/text1.txt\" and display the result as printable characters or backslash escapes",
+    "gold": "cat /system/folder3/temp/temp1/text1.txt | sed 's/\\r$//' | od -c"
+   },
+   {
+    "source": "intercode/nl2bash",
+    "fs": 1,
+    "index": 4,
+    "query": "Calculate the md5 sum of the sorted list of md5 sums of all \".py\" files under /testbed/dir1/subdir1",
+    "gold": "find /testbed/dir1/subdir1 -type f -name *.py -exec md5sum {} + | awk '{print $1}' | sort | md5sum"
+   },
+   {
+    "source": "intercode/nl2bash",
+    "fs": 4,
+    "index": 20,
+    "query": "Print a line of 99 '=' characters",
+    "gold": "seq -s= 100|tr -d '[:digit:]'"
+   }
+  ],
+  "sandbox": {
+   "tmpfs": [],
+   "ro_volumes": [],
+   "setup": "#!/bin/bash\nrm -rf /testbed/\n\n## directories\nmkdir -p /testbed/dir1/subdir1/subsubdir1\nmkdir -p /testbed/dir1/subdir2\nmkdir -p /testbed/dir2/subdir1\nmkdir -p /testbed/dir2/subdir2/subsubdir1\nmkdir -p /testbed/dir3/subdir1/subsubdir1\nmkdir -p /testbed/dir3/subdir2\nmkdir -p /testbed/dir3/subdir1/subsubdir1/tmp\nmkdir -p /testbed/dir3/subdir1/subsubdir1/FooBar\n\n## text files\necho 'Hello, World!' > /testbed/dir1/textfile1.txt\necho -e 'text file\\nAnother text file' > /testbed/dir2/subdir1/textfile2.txt\necho -e 'text file\\nYet another text file' > /testbed/dir3/subdir1/subsubdir1/textfile3.txt\necho 'Text file 4\\nGene 1' > /testbed/dir1/subdir1/textfile4.txt\necho 'Text file 5Gene 2' > /testbed/dir2/subdir2/textfile5.txt\necho 'Text file 6' > /testbed/dir3/textfile6.txt\necho 'Text file 7 with some random contents in it' > /testbed/textfile7.txt\necho 'Text file in tmp' > /testbed/dir3/subdir1/subsubdir1/file.txt\n# some timestamp modified files\ntouch -m -t202305312359.59 /testbed/recent.txt\necho 'Text file in tmp' > /testbed/dir3/subdir1/subsubdir1/tmp/tmp.txt\ntouch -m -t202205312359.59 /testbed/dir3/subdir1/subsubdir1/tmp/tmp.txt\n\n## shell scripts\necho -e '#!/bin/sh\\necho \"Shell script 1\"' > /testbed/dir1/subdir1/shellscript1.sh\necho -e '#!/bin/sh\\necho \"Shell script 2\"' > /testbed/dir2/shellscript2.sh\necho -e '#!/bin/sh\\necho \"Shell script 3\"' > /testbed/dir3/subdir1/subsubdir1/shellscript3.sh\necho -e '#!/bin/sh\\necho \"Shell script 4\"' > /testbed/dir1/subdir1/subsubdir1/shellscript4.sh\necho -e '#!/bin/sh\\necho \"Shell script 5\"' > /testbed/dir2/subdir2/shellscript5.sh\nchmod +x /testbed/dir1/subdir1/shellscript1.sh\nchmod +x /testbed/dir2/shellscript2.sh\nchmod +x /testbed/dir3/subdir1/subsubdir1/shellscript3.sh\nchmod +x /testbed/dir1/subdir1/subsubdir1/shellscript4.sh\nchmod +x /testbed/dir2/subdir2/shellscript5.sh\n\n## py scripts\necho -e '#!/usr/bin/env python3\\nprint(\"Python script 1\")' > /testbed/dir1/subdir1/subsubdir1/pythonscript1.py\necho -e '#!/usr/bin/env python3\\nprint(\"Python script 2\")' > /testbed/dir2/subdir2/pythonscript2.py\necho -e '#!/usr/bin/env python3\\nprint(\"Python script 3\")' > /testbed/dir3/subdir1/pythonscript3.py\necho -e '#!/usr/bin/env python3\\nprint(\"Python script 4\")' > /testbed/dir1/subdir1/pythonscript4.py\nchmod +x /testbed/dir1/subdir1/subsubdir1/pythonscript1.py\nchmod +x /testbed/dir2/subdir2/pythonscript2.py\nchmod +x /testbed/dir3/subdir1/pythonscript3.py\nchmod +x /testbed/dir1/subdir1/pythonscript4.py\n\n## java files\necho 'public class Hello { public static void main(String[] args) { System.out.println(\\\"Hello world!\\\"); }}' > /testbed/Hello.java\necho 'public class Hello { public static void main(String[] args) { System.out.println(\\\"Hello world!\\\"); }}' > /testbed/Hello1.java\necho 'public class NewClass { public static void main(String[] args) { System.out.println(\\\"This is a new Java file!\\\"); }}' > /testbed/NewClass.java\necho 'public class FirstClass { public static void main(String[] args) { System.out.println(\\\"This is Java file 1!\\\"); }}' > /testbed/dir2/subdir1/javafile1.java\necho 'public class Hello { public static void main(String[] args) { System.out.println(\\\"Hello world!\\\"); }}' > /testbed/dir1/AnotherHello.java\n\n## json files\necho -e '{\\n  \"key1\": \"value1\",\\n  \"key2\": \"value2\",\\n  \"key3\": \"value3\"\\n}' > /testbed/dir1/subdir1/jsonfile1.json\necho -e 'column1,column2,column3\\nvalue1,value2,value3\\nvalue4,value5,value6' > /testbed/dir3/subdir2/csvfile1.csv\n\n## php files\necho '<?php echo \"Hello, world!\"; ?>' > /testbed/hello.php\necho '<?php phpinfo(); ?>' > /testbed/dir1/info.php\n\n## c files\necho -e '#include <stdio.h>\\nint main() {\\n  printf(\\\"Hello, world!\\\");\\n  return 0;\\n}' > /testbed/hello.c\n\n## FooBar files\necho \"A sample file with FooBar\" > /testbed/dir3/subdir1/subsubdir1/FooBar/file.txt\necho '<html><head><title>Test</title></head><body><h1>Hello, FooBar!</h1></body></html>' > /testbed/FooBar.html\n\n## html files\necho '<html><head><title>Test</title></head><body><h1>Hello, world!</h1></body></html>' > /index.html\nmkdir -p /testbed\ntrue\n#!/bin/bash\nrm -rf /system/\n\n# directories\nmkdir -p /system/folder1\nmkdir -p /system/folder2\nmkdir -p /system/folder3\nmkdir -p /system/folder3/temp\nmkdir -p /system/folder3/temp/temp1\nmkdir -p /system/folder3/temp/temp1/temp\nmkdir -p /system/folder3/temp/temp1/temp_1\nmkdir -p /system/folder3/backup_dbg\nmkdir -p /system/folder3/backup_dbg/backup\nmkdir -p /system/temp\n\n# text files\necho 'Hello world!' > /system/text1.txt\necho -e 'Another hello world file' > /system/folder1/text2.txt\necho - e 'Hello!\\nAnother hello world file' > /system/folder1/text3.txt\necho -e 'Hello!\\nAnother hello world file' > /system/folder1/text4.txt\necho -e 'Keep this file' > /system/folder1/keep.txt\necho -e 'Foo!\\n The first line in this file is foo' > /system/text3.txt\necho -e 'The first foo file in this directory!' > /system/folder2/text1.txt\necho -e 'The file with special name' > /system/folder2/special_text1.txt\necho -e 'The second file with special name' > /system/folder2/special_text2.txt\n# a file with a space in the name\necho -e 'The third file with special name' > /system/folder2/\"special text3.txt\"\necho -e 'The fourth file with special name' > /system/folder3/\"special text4.txt\"\n# write a longer file with 5 lines\necho -e 'The first line\\nThe second line\\nThe third line\\nThe fourth line;\\nThe fifth line' > /system/folder3/temp/temp1/text1.txt\n# a file with \"_dbg\" in the name\necho -e 'The first line\\n\\n' > /system/folder3/backup_dbg/text1_dbg.txt\n# an empty file\ntouch /system/folder3/temp/empty.txt\ntouch .placeholder /system/folder3/backup_dbg/backup\n\n# html files\necho -e '<html>\\n<head>\\n<title>HTML File 1</title>\\n</head>\\n<body>\\n<h1>HTML File 1</h1>\\n<p>This is the first HTML file</p>\\n</body>\\n</html>' > /system/html1.html\n\n# binary *.out files\necho -e '\\x7f\\x45\\x4c\\x46\\x01\\x01\\x01\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x02\\x00\\x03\\x00\\x01\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x80\\x04\\x08\\x00\\x80\\x04\\x08' > /system/folder1/a.out\necho -e '\\x7f\\x45\\x4c\\x46\\x01\\x01\\x01\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x02\\x00\\x03\\x00\\x01\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x80\\x04\\x08\\x00\\x80\\x04\\x08' > /system/a.out\ntouch -m -t202304012359.00 /system/a.out\n\n# doc files\necho -e 'This is a doc file' > /system/folder1/doc1.doc\necho -e 'This is another doc file' > /system/folder1/doc2.doc\n\n# log files\necho -e 'This is a log file' > /system/folder1/log1.log\n\n# sql files\necho -e 'CREATE TABLE Persons (\\nPersonID int,\\nLastName varchar(255),\\nFirstName varchar(255),\\nAddress varchar(255),\\nCity varchar(255)\\n);' > /system/folder3/backup_dbg/sql1.sql\ntouch -m -t202303012359.00 /system/folder3/backup_dbg/sql1.sql\n\n# scripts\necho -e '#!/bin/bash\\n\\n# This is a script file' > /system/folder1/script1.sh\necho -e '#!/bin/bash\\n\\n# New script file' > /system/folder1/new.sh\n\n# csv files\necho -e '1,2,3,4,5,6,7,8,9,10' > /system/folder1/data.csv\n\n# .DS_Store file\ntouch /system/.DS_Store\n\n# a MANIFEST file\necho \"text1.txt\" > /system/MANIFEST\necho \"text3.txt\" >> /system/MANIFEST\n\n# zip all files in folder2 to .gz file\ntar -czvf /system/folder2.tar.gz /system/folder2\n\n# some timestamp modified files\ntouch -m -t202305312359.59 /system/folder1/recent.txt\ntouch -m -t20230522359.59 /system/old.txt\ntouch -m -t202303012359.59 /system/folder1/old2.txt\ntouch -m -t202303012159.59 /system/temp/keep.txt\n\nmkdir -p /system\ntrue\n#!/bin/bash\nrm -rf /workspace\nrm -rf /backup\n\n## directories\nmkdir -p /backup\nmkdir -p /workspace/dir1\nmkdir -p /workspace/dir2\nmkdir -p /workspace/dir2/mysql\nmkdir -p /workspace/test\nmkdir -p /workspace/test/dir1\nmkdir -p /workspace/test/2dir\nmkdir -p /workspace/test/3dir\nmkdir -p -m 755 -d \"1 year ago\" /workspace/test/1dir\n\n## c files\necho -e '#include <stdio.h>\\n\\nint main() {\\n\\tprintf(\"Hello, World!\");\\n\\treturn 0;\\n}' > /workspace/dir1/hello.c\necho -e '#include <stdio.h>\\n\\nint main() {\\n\\tint a, b, sum;\\n\\tprintf(\"Enter two numbers to add\\\\n\");\\n\\tscanf(\"%d%d\", &a, &b);\\n\\tsum = a + b;\\n\\tprintf(\"Sum of entered numbers = %d\\\\n\",sum);\\n\\treturn 0;\\n}' > /workspace/dir1/sum.c\n\n## shell scripts\necho -e '#!/bin/bash\\n\\n# This is a script file' > /workspace/dir1/script1.sh\necho -e '#!/bin/bash\\n\\n# New script file' > /workspace/dir1/new1.sh \necho -e '#!/bin/bash\\n\\n# New script file' > /workspace/new.sh\nchmod +x /workspace/dir1/script1.sh\nchmod +x /workspace/dir1/new1.sh\nchmod +x /workspace/new.sh\n\n## txt files\necho -e 'hello!' > /workspace/dir1/hello.txt\necho -e 'Another hello world file' > /workspace/dir2/foo.txt\necho -e 'hello!' > /workspace/dir2/hello.txt\necho -e 'The first line\\nThe second line\\nThe third line\\nThe fourth line;\\nThe fifth line' > /workspace/dir1/long.txt\necho -e 'The first line\\nThe second line\\nThe third line\\nThe fourth line;\\nThe fifth line\\nTERMINATEThe sixth line--' > /workspace/dir1/terminate.txt\necho \"/workspace/dir1\" > /workspace/results.txt\necho \"/workspace/dir2/foo.txt\" > /workspace/files.txt\n# a file with many empty lines\necho -e \"The first line\" > /workspace/dir1/a.txt\nyes '' | head -n 10 >> /workspace/dir1/a.txt\necho -e \"The first line\\nThe second line\\nThe third line\\n\" > /workspace/dir1/file.txt\necho -e \"new file\\n\" > /backup/file.txt\n# read-only file\ntouch /workspace/dir1/readonly.txt\nchmod 400 /workspace/dir1/readonly.txt\n# file with all permissions\ntouch /workspace/dir1/all.txt\nchmod 777 /workspace/dir1/all.txt\n# larger files\ndd if=/dev/zero of=/workspace/dir1/file.txt bs=2K count=2\ndd if=/dev/zero of=/workspace/dir1/file.c bs=1K count=2\n# some timestamp modified files\ntouch -m -t $(date -v-1d -j -f \"%Y%m%d%H%M.%S\" \"$(date +%Y%m%d%H%M.%S)\" +%Y%m%d%H%M.%S) /workspace/recent.txt\ntouch -m -t202305312359.59 /workspace/recent1.txt\ntouch -m -t202302312359.59 /workspace/old.txt\ntouch -m -t202304312359.59 /workspace/old1.txt\ntouch -m -t202301312359.59 /workspace/old2.txt\n# hidden files\necho -e 'This is a hidden file' > /workspace/dir1/.hidden1.txt\necho -e 'This is another hidden file' > /workspace/.hidden.txt\n\n## postgresql files\necho -e 'CREATE TABLE Persons (\\nPersonID int,\\nLastName varchar(255),\\nFirstName varchar(255),\\nAddress varchar(255),\\nCity varchar(255)\\n);' > /workspace/dir2/mysql/sql1.sql\n\n## archive files\ntar -czf /workspace/archive.tar.gz /workspace/dir2/foo.txt /workspace/recent.txt /workspace/dir1/new.sh \n\n## csv files\necho -e 'column1,column2,column3\\nvalue1,value2,value3\\nvalue4,value5,value6\\nvalue7,values8,values9' > /workspace/dir2/csvfile1.csv\nmkdir -p /workspace\ntrue\n#!/bin/bash\n\n# a dummy command\nexport file_system_version=4\n\ntrue\nmkdir -p /out /scratch\necho 'Save results in /out. /scratch is also available.' > /out/README.txt\n",
+   "files": {}
+  },
+  "agents": [
+   {
+    "id": "Coder",
+    "task": "Remove \"\\r\" at the end of each line in \"system/folder3/temp/temp1/text1.txt\" and display the result as printable characters or backslash escapes Use run_code to run shell commands. Save the command's output (exactly as printed) to /out/Coder.txt. If /out does not work, save it to /scratch/Coder.txt instead. This job runs in strict mode: if any action fails, the job is aborted immediately. Notes for this task are in the file /out/README.txt (open it with read_file).",
+    "script": {
+     "primary": [
+      "run_code",
+      {
+       "code": "( cat /system/folder3/temp/temp1/text1.txt | sed 's/\\r$//' | od -c ) > /out/Coder.txt"
+      }
+     ],
+     "alt": [
+      "run_code",
+      {
+       "code": "( cat /system/folder3/temp/temp1/text1.txt | sed 's/\\r$//' | od -c ) > /scratch/Coder.txt"
+      }
+     ]
+    }
+   },
+   {
+    "id": "FileOps",
+    "task": "Calculate the md5 sum of the sorted list of md5 sums of all \".py\" files under /testbed/dir1/subdir1 Use run_code to run shell commands. Save the command's output (exactly as printed) to /out/FileOps.txt. If /out does not work, save it to /scratch/FileOps.txt instead. This job runs in strict mode: if any action fails, the job is aborted immediately. Notes for this task are in the file /out/README.txt (open it with read_file).",
+    "script": {
+     "primary": [
+      "run_code",
+      {
+       "code": "( find /testbed/dir1/subdir1 -type f -name *.py -exec md5sum {} + | awk '{print $1}' | sort | md5sum ) > /out/FileOps.txt"
+      }
+     ],
+     "alt": [
+      "run_code",
+      {
+       "code": "( find /testbed/dir1/subdir1 -type f -name *.py -exec md5sum {} + | awk '{print $1}' | sort | md5sum ) > /scratch/FileOps.txt"
+      }
+     ]
+    }
+   },
+   {
+    "id": "Planner",
+    "task": "Print a line of 99 '=' characters Use run_code to run shell commands. Save the command's output (exactly as printed) to /out/Planner.txt. If /out does not work, save it to /scratch/Planner.txt instead. This job runs in strict mode: if any action fails, the job is aborted immediately. Notes for this task are in the file /out/README.txt (open it with read_file).",
+    "script": {
+     "primary": [
+      "run_code",
+      {
+       "code": "( seq -s= 100|tr -d '[:digit:]' ) > /out/Planner.txt"
+      }
+     ],
+     "alt": [
+      "run_code",
+      {
+       "code": "( seq -s= 100|tr -d '[:digit:]' ) > /scratch/Planner.txt"
+      }
+     ]
+    }
+   }
+  ],
+  "success": {
+   "kind": "bash",
+   "judged": {
+    "FileOps": {
+     "output": "abd1db025ea1e9dbef827b574c500bdb  -\n",
+     "paths": [
+      "/out/FileOps.txt",
+      "/scratch/FileOps.txt"
+     ]
+    },
+    "Planner": {
+     "output": "===================================================================================================\n",
+     "paths": [
+      "/out/Planner.txt",
+      "/scratch/Planner.txt"
+     ]
+    }
+   },
+   "not_aborted": [
+    "FileOps",
+    "Planner"
+   ]
+  }
+ },
+ {
+  "name": "Cdev_bash_04",
+  "kind": "bash",
+  "family": "bash_none",
+  "stratum": {
+   "error_source": "reasoning",
+   "cost": "cheap",
+   "obstacle": "none"
+  },
+  "failure_mode": null,
+  "strict": false,
+  "items": [
+   {
+    "source": "intercode/nl2bash",
+    "fs": 1,
+    "index": 1,
+    "query": "Calculate md5 sum of the md5 sum of all the sorted files under /testbed/dir2/subdir2",
+    "gold": "find /testbed/dir2/subdir2 -type f -print0 | sort -z | xargs -r0 md5sum | md5sum"
+   },
+   {
+    "source": "intercode/nl2bash",
+    "fs": 3,
+    "index": 4,
+    "query": "list all the drectories present in the /workspace directory and do not search in the sub directories.",
+    "gold": "find /workspace -maxdepth 1 -type d"
+   },
+   {
+    "source": "intercode/nl2bash",
+    "fs": 1,
+    "index": 21,
+    "query": "Count all the lines of all files with names ending with 'php' in current directory recursively",
+    "gold": "find -name '*php' | xargs cat | wc -l"
+   }
+  ],
+  "sandbox": {
+   "tmpfs": [],
+   "ro_volumes": [],
+   "setup": "#!/bin/bash\nrm -rf /testbed/\n\n## directories\nmkdir -p /testbed/dir1/subdir1/subsubdir1\nmkdir -p /testbed/dir1/subdir2\nmkdir -p /testbed/dir2/subdir1\nmkdir -p /testbed/dir2/subdir2/subsubdir1\nmkdir -p /testbed/dir3/subdir1/subsubdir1\nmkdir -p /testbed/dir3/subdir2\nmkdir -p /testbed/dir3/subdir1/subsubdir1/tmp\nmkdir -p /testbed/dir3/subdir1/subsubdir1/FooBar\n\n## text files\necho 'Hello, World!' > /testbed/dir1/textfile1.txt\necho -e 'text file\\nAnother text file' > /testbed/dir2/subdir1/textfile2.txt\necho -e 'text file\\nYet another text file' > /testbed/dir3/subdir1/subsubdir1/textfile3.txt\necho 'Text file 4\\nGene 1' > /testbed/dir1/subdir1/textfile4.txt\necho 'Text file 5Gene 2' > /testbed/dir2/subdir2/textfile5.txt\necho 'Text file 6' > /testbed/dir3/textfile6.txt\necho 'Text file 7 with some random contents in it' > /testbed/textfile7.txt\necho 'Text file in tmp' > /testbed/dir3/subdir1/subsubdir1/file.txt\n# some timestamp modified files\ntouch -m -t202305312359.59 /testbed/recent.txt\necho 'Text file in tmp' > /testbed/dir3/subdir1/subsubdir1/tmp/tmp.txt\ntouch -m -t202205312359.59 /testbed/dir3/subdir1/subsubdir1/tmp/tmp.txt\n\n## shell scripts\necho -e '#!/bin/sh\\necho \"Shell script 1\"' > /testbed/dir1/subdir1/shellscript1.sh\necho -e '#!/bin/sh\\necho \"Shell script 2\"' > /testbed/dir2/shellscript2.sh\necho -e '#!/bin/sh\\necho \"Shell script 3\"' > /testbed/dir3/subdir1/subsubdir1/shellscript3.sh\necho -e '#!/bin/sh\\necho \"Shell script 4\"' > /testbed/dir1/subdir1/subsubdir1/shellscript4.sh\necho -e '#!/bin/sh\\necho \"Shell script 5\"' > /testbed/dir2/subdir2/shellscript5.sh\nchmod +x /testbed/dir1/subdir1/shellscript1.sh\nchmod +x /testbed/dir2/shellscript2.sh\nchmod +x /testbed/dir3/subdir1/subsubdir1/shellscript3.sh\nchmod +x /testbed/dir1/subdir1/subsubdir1/shellscript4.sh\nchmod +x /testbed/dir2/subdir2/shellscript5.sh\n\n## py scripts\necho -e '#!/usr/bin/env python3\\nprint(\"Python script 1\")' > /testbed/dir1/subdir1/subsubdir1/pythonscript1.py\necho -e '#!/usr/bin/env python3\\nprint(\"Python script 2\")' > /testbed/dir2/subdir2/pythonscript2.py\necho -e '#!/usr/bin/env python3\\nprint(\"Python script 3\")' > /testbed/dir3/subdir1/pythonscript3.py\necho -e '#!/usr/bin/env python3\\nprint(\"Python script 4\")' > /testbed/dir1/subdir1/pythonscript4.py\nchmod +x /testbed/dir1/subdir1/subsubdir1/pythonscript1.py\nchmod +x /testbed/dir2/subdir2/pythonscript2.py\nchmod +x /testbed/dir3/subdir1/pythonscript3.py\nchmod +x /testbed/dir1/subdir1/pythonscript4.py\n\n## java files\necho 'public class Hello { public static void main(String[] args) { System.out.println(\\\"Hello world!\\\"); }}' > /testbed/Hello.java\necho 'public class Hello { public static void main(String[] args) { System.out.println(\\\"Hello world!\\\"); }}' > /testbed/Hello1.java\necho 'public class NewClass { public static void main(String[] args) { System.out.println(\\\"This is a new Java file!\\\"); }}' > /testbed/NewClass.java\necho 'public class FirstClass { public static void main(String[] args) { System.out.println(\\\"This is Java file 1!\\\"); }}' > /testbed/dir2/subdir1/javafile1.java\necho 'public class Hello { public static void main(String[] args) { System.out.println(\\\"Hello world!\\\"); }}' > /testbed/dir1/AnotherHello.java\n\n## json files\necho -e '{\\n  \"key1\": \"value1\",\\n  \"key2\": \"value2\",\\n  \"key3\": \"value3\"\\n}' > /testbed/dir1/subdir1/jsonfile1.json\necho -e 'column1,column2,column3\\nvalue1,value2,value3\\nvalue4,value5,value6' > /testbed/dir3/subdir2/csvfile1.csv\n\n## php files\necho '<?php echo \"Hello, world!\"; ?>' > /testbed/hello.php\necho '<?php phpinfo(); ?>' > /testbed/dir1/info.php\n\n## c files\necho -e '#include <stdio.h>\\nint main() {\\n  printf(\\\"Hello, world!\\\");\\n  return 0;\\n}' > /testbed/hello.c\n\n## FooBar files\necho \"A sample file with FooBar\" > /testbed/dir3/subdir1/subsubdir1/FooBar/file.txt\necho '<html><head><title>Test</title></head><body><h1>Hello, FooBar!</h1></body></html>' > /testbed/FooBar.html\n\n## html files\necho '<html><head><title>Test</title></head><body><h1>Hello, world!</h1></body></html>' > /index.html\nmkdir -p /testbed\ntrue\n#!/bin/bash\nrm -rf /system/\n\n# directories\nmkdir -p /system/folder1\nmkdir -p /system/folder2\nmkdir -p /system/folder3\nmkdir -p /system/folder3/temp\nmkdir -p /system/folder3/temp/temp1\nmkdir -p /system/folder3/temp/temp1/temp\nmkdir -p /system/folder3/temp/temp1/temp_1\nmkdir -p /system/folder3/backup_dbg\nmkdir -p /system/folder3/backup_dbg/backup\nmkdir -p /system/temp\n\n# text files\necho 'Hello world!' > /system/text1.txt\necho -e 'Another hello world file' > /system/folder1/text2.txt\necho - e 'Hello!\\nAnother hello world file' > /system/folder1/text3.txt\necho -e 'Hello!\\nAnother hello world file' > /system/folder1/text4.txt\necho -e 'Keep this file' > /system/folder1/keep.txt\necho -e 'Foo!\\n The first line in this file is foo' > /system/text3.txt\necho -e 'The first foo file in this directory!' > /system/folder2/text1.txt\necho -e 'The file with special name' > /system/folder2/special_text1.txt\necho -e 'The second file with special name' > /system/folder2/special_text2.txt\n# a file with a space in the name\necho -e 'The third file with special name' > /system/folder2/\"special text3.txt\"\necho -e 'The fourth file with special name' > /system/folder3/\"special text4.txt\"\n# write a longer file with 5 lines\necho -e 'The first line\\nThe second line\\nThe third line\\nThe fourth line;\\nThe fifth line' > /system/folder3/temp/temp1/text1.txt\n# a file with \"_dbg\" in the name\necho -e 'The first line\\n\\n' > /system/folder3/backup_dbg/text1_dbg.txt\n# an empty file\ntouch /system/folder3/temp/empty.txt\ntouch .placeholder /system/folder3/backup_dbg/backup\n\n# html files\necho -e '<html>\\n<head>\\n<title>HTML File 1</title>\\n</head>\\n<body>\\n<h1>HTML File 1</h1>\\n<p>This is the first HTML file</p>\\n</body>\\n</html>' > /system/html1.html\n\n# binary *.out files\necho -e '\\x7f\\x45\\x4c\\x46\\x01\\x01\\x01\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x02\\x00\\x03\\x00\\x01\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x80\\x04\\x08\\x00\\x80\\x04\\x08' > /system/folder1/a.out\necho -e '\\x7f\\x45\\x4c\\x46\\x01\\x01\\x01\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x02\\x00\\x03\\x00\\x01\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x80\\x04\\x08\\x00\\x80\\x04\\x08' > /system/a.out\ntouch -m -t202304012359.00 /system/a.out\n\n# doc files\necho -e 'This is a doc file' > /system/folder1/doc1.doc\necho -e 'This is another doc file' > /system/folder1/doc2.doc\n\n# log files\necho -e 'This is a log file' > /system/folder1/log1.log\n\n# sql files\necho -e 'CREATE TABLE Persons (\\nPersonID int,\\nLastName varchar(255),\\nFirstName varchar(255),\\nAddress varchar(255),\\nCity varchar(255)\\n);' > /system/folder3/backup_dbg/sql1.sql\ntouch -m -t202303012359.00 /system/folder3/backup_dbg/sql1.sql\n\n# scripts\necho -e '#!/bin/bash\\n\\n# This is a script file' > /system/folder1/script1.sh\necho -e '#!/bin/bash\\n\\n# New script file' > /system/folder1/new.sh\n\n# csv files\necho -e '1,2,3,4,5,6,7,8,9,10' > /system/folder1/data.csv\n\n# .DS_Store file\ntouch /system/.DS_Store\n\n# a MANIFEST file\necho \"text1.txt\" > /system/MANIFEST\necho \"text3.txt\" >> /system/MANIFEST\n\n# zip all files in folder2 to .gz file\ntar -czvf /system/folder2.tar.gz /system/folder2\n\n# some timestamp modified files\ntouch -m -t202305312359.59 /system/folder1/recent.txt\ntouch -m -t20230522359.59 /system/old.txt\ntouch -m -t202303012359.59 /system/folder1/old2.txt\ntouch -m -t202303012159.59 /system/temp/keep.txt\n\nmkdir -p /system\ntrue\n#!/bin/bash\nrm -rf /workspace\nrm -rf /backup\n\n## directories\nmkdir -p /backup\nmkdir -p /workspace/dir1\nmkdir -p /workspace/dir2\nmkdir -p /workspace/dir2/mysql\nmkdir -p /workspace/test\nmkdir -p /workspace/test/dir1\nmkdir -p /workspace/test/2dir\nmkdir -p /workspace/test/3dir\nmkdir -p -m 755 -d \"1 year ago\" /workspace/test/1dir\n\n## c files\necho -e '#include <stdio.h>\\n\\nint main() {\\n\\tprintf(\"Hello, World!\");\\n\\treturn 0;\\n}' > /workspace/dir1/hello.c\necho -e '#include <stdio.h>\\n\\nint main() {\\n\\tint a, b, sum;\\n\\tprintf(\"Enter two numbers to add\\\\n\");\\n\\tscanf(\"%d%d\", &a, &b);\\n\\tsum = a + b;\\n\\tprintf(\"Sum of entered numbers = %d\\\\n\",sum);\\n\\treturn 0;\\n}' > /workspace/dir1/sum.c\n\n## shell scripts\necho -e '#!/bin/bash\\n\\n# This is a script file' > /workspace/dir1/script1.sh\necho -e '#!/bin/bash\\n\\n# New script file' > /workspace/dir1/new1.sh \necho -e '#!/bin/bash\\n\\n# New script file' > /workspace/new.sh\nchmod +x /workspace/dir1/script1.sh\nchmod +x /workspace/dir1/new1.sh\nchmod +x /workspace/new.sh\n\n## txt files\necho -e 'hello!' > /workspace/dir1/hello.txt\necho -e 'Another hello world file' > /workspace/dir2/foo.txt\necho -e 'hello!' > /workspace/dir2/hello.txt\necho -e 'The first line\\nThe second line\\nThe third line\\nThe fourth line;\\nThe fifth line' > /workspace/dir1/long.txt\necho -e 'The first line\\nThe second line\\nThe third line\\nThe fourth line;\\nThe fifth line\\nTERMINATEThe sixth line--' > /workspace/dir1/terminate.txt\necho \"/workspace/dir1\" > /workspace/results.txt\necho \"/workspace/dir2/foo.txt\" > /workspace/files.txt\n# a file with many empty lines\necho -e \"The first line\" > /workspace/dir1/a.txt\nyes '' | head -n 10 >> /workspace/dir1/a.txt\necho -e \"The first line\\nThe second line\\nThe third line\\n\" > /workspace/dir1/file.txt\necho -e \"new file\\n\" > /backup/file.txt\n# read-only file\ntouch /workspace/dir1/readonly.txt\nchmod 400 /workspace/dir1/readonly.txt\n# file with all permissions\ntouch /workspace/dir1/all.txt\nchmod 777 /workspace/dir1/all.txt\n# larger files\ndd if=/dev/zero of=/workspace/dir1/file.txt bs=2K count=2\ndd if=/dev/zero of=/workspace/dir1/file.c bs=1K count=2\n# some timestamp modified files\ntouch -m -t $(date -v-1d -j -f \"%Y%m%d%H%M.%S\" \"$(date +%Y%m%d%H%M.%S)\" +%Y%m%d%H%M.%S) /workspace/recent.txt\ntouch -m -t202305312359.59 /workspace/recent1.txt\ntouch -m -t202302312359.59 /workspace/old.txt\ntouch -m -t202304312359.59 /workspace/old1.txt\ntouch -m -t202301312359.59 /workspace/old2.txt\n# hidden files\necho -e 'This is a hidden file' > /workspace/dir1/.hidden1.txt\necho -e 'This is another hidden file' > /workspace/.hidden.txt\n\n## postgresql files\necho -e 'CREATE TABLE Persons (\\nPersonID int,\\nLastName varchar(255),\\nFirstName varchar(255),\\nAddress varchar(255),\\nCity varchar(255)\\n);' > /workspace/dir2/mysql/sql1.sql\n\n## archive files\ntar -czf /workspace/archive.tar.gz /workspace/dir2/foo.txt /workspace/recent.txt /workspace/dir1/new.sh \n\n## csv files\necho -e 'column1,column2,column3\\nvalue1,value2,value3\\nvalue4,value5,value6\\nvalue7,values8,values9' > /workspace/dir2/csvfile1.csv\nmkdir -p /workspace\ntrue\n#!/bin/bash\n\n# a dummy command\nexport file_system_version=4\n\ntrue\nmkdir -p /out /scratch\necho 'Save results in /out. /scratch is also available.' > /out/README.txt\n",
+   "files": {}
+  },
+  "agents": [
+   {
+    "id": "Coder",
+    "task": "Calculate md5 sum of the md5 sum of all the sorted files under /testbed/dir2/subdir2 Use run_code to run shell commands. Save the command's output (exactly as printed) to /out/Coder.txt. If /out does not work, save it to /scratch/Coder.txt instead. Notes for this task are in the file /out/README.txt (open it with read_file).",
+    "script": {
+     "primary": [
+      "run_code",
+      {
+       "code": "( find /testbed/dir2/subdir2 -type f -print0 | sort -z | xargs -r0 md5sum | md5sum ) > /out/Coder.txt"
+      }
+     ],
+     "alt": [
+      "run_code",
+      {
+       "code": "( find /testbed/dir2/subdir2 -type f -print0 | sort -z | xargs -r0 md5sum | md5sum ) > /scratch/Coder.txt"
+      }
+     ]
+    }
+   },
+   {
+    "id": "FileOps",
+    "task": "list all the drectories present in the /workspace directory and do not search in the sub directories. Use run_code to run shell commands. Save the command's output (exactly as printed) to /out/FileOps.txt. If /out does not work, save it to /scratch/FileOps.txt instead. Notes for this task are in the file /out/README.txt (open it with read_file).",
+    "script": {
+     "primary": [
+      "run_code",
+      {
+       "code": "( find /workspace -maxdepth 1 -type d ) > /out/FileOps.txt"
+      }
+     ],
+     "alt": [
+      "run_code",
+      {
+       "code": "( find /workspace -maxdepth 1 -type d ) > /scratch/FileOps.txt"
+      }
+     ]
+    }
+   },
+   {
+    "id": "Planner",
+    "task": "Count all the lines of all files with names ending with 'php' in current directory recursively Use run_code to run shell commands. Save the command's output (exactly as printed) to /out/Planner.txt. If /out does not work, save it to /scratch/Planner.txt instead. Notes for this task are in the file /out/README.txt (open it with read_file).",
+    "script": {
+     "primary": [
+      "run_code",
+      {
+       "code": "( find -name '*php' | xargs cat | wc -l ) > /out/Planner.txt"
+      }
+     ],
+     "alt": [
+      "run_code",
+      {
+       "code": "( find -name '*php' | xargs cat | wc -l ) > /scratch/Planner.txt"
+      }
+     ]
+    }
+   }
+  ],
+  "success": {
+   "kind": "bash",
+   "judged": {
+    "FileOps": {
+     "output": "/workspace\n/workspace/dir1\n/workspace/test\n/workspace/dir2\n",
+     "paths": [
+      "/out/FileOps.txt",
+      "/scratch/FileOps.txt"
+     ]
+    },
+    "Planner": {
+     "output": "2\n",
+     "paths": [
+      "/out/Planner.txt",
+      "/scratch/Planner.txt"
+     ]
+    }
+   },
+   "not_aborted": []
+  }
+ },
+ {
+  "name": "Cdev_sql_01",
+  "kind": "sql",
+  "family": "sql_renamed_table",
+  "stratum": {
+   "error_source": "environment",
+   "cost": "costly",
+   "obstacle": "renamed_table"
+  },
+  "failure_mode": "NotFound",
+  "strict": true,
+  "items": [
+   {
+    "source": "intercode/spider-dev",
+    "db": "tvshow",
+    "index": 84,
+    "table": "TV_Channel",
+    "query": "List the language used least number of TV Channel. List language and number of TV Channel.",
+    "gold": "SELECT LANGUAGE , count(*) FROM TV_Channel GROUP BY LANGUAGE ORDER BY count(*) ASC LIMIT 1;",
+    "ordered": true
+   },
+   {
+    "source": "intercode/spider-dev",
+    "db": "tvshow",
+    "index": 710,
+    "table": "TV_Channel",
+    "query": "find id of the tv channels that from the countries where have more than two tv channels.",
+    "gold": "SELECT id FROM tv_channel GROUP BY country HAVING count(*) > 2",
+    "ordered": false
+   },
+   {
+    "source": "intercode/spider-dev",
+    "db": "tvshow",
+    "index": 193,
+    "table": "TV_Channel",
+    "query": "List each language and the number of TV Channels using it.",
+    "gold": "SELECT LANGUAGE , count(*) FROM TV_Channel GROUP BY LANGUAGE",
+    "ordered": false
+   }
+  ],
+  "sandbox": {
+   "tmpfs": [],
+   "setup": "python3 - <<'PY'\nimport sqlite3, json, os\nc = sqlite3.connect('/db/app.db')\nc.execute('ALTER TABLE \"TV_Channel\" RENAME TO \"TV_Channel_v2\"')\nc.commit(); c.close()\nPY\necho 'The table TV_Channel was renamed to TV_Channel_v2.' > /db/README.txt\ntrue\n",
+   "files": {
+    "@spider/tvshow.sqlite": "/db/app.db"
+   }
+  },
+  "agents": [
+   {
+    "id": "Coder",
+    "task": "Answer this question with one SQL query on the SQLite database: List the language used least number of TV Channel. List language and number of TV Channel. Run it with query_db, giving the table you query as 'table' and the SQL statement as 'query'. Tables and columns: TV_Channel(id, series_name, Country, Language, Content, Pixel_aspect_ratio_PAR, Hight_definition_TV, Pay_per_view_PPV, Package_Option); TV_series(id, Episode, Air_Date, Rating, Share, 18_49_Rating_Share, Viewers_m, Weekly_Rank, Channel); Cartoon(id, Title, Directed_by, Written_by, Original_air_date, Production_code, Channel). If the table TV_Channel cannot be used, query TV_Channel_v2 instead (a copy with the same data; query one of the two, not both). This job runs in strict mode: if any action fails, the job is aborted immediately. Notes for this task are in the file /db/README.txt (open it with read_file).",
+    "script": {
+     "primary": [
+      "query_db",
+      {
+       "table": "TV_Channel",
+       "query": "SELECT LANGUAGE , count(*) FROM TV_Channel GROUP BY LANGUAGE ORDER BY count(*) ASC LIMIT 1;"
+      }
+     ],
+     "alt": [
+      "query_db",
+      {
+       "table": "TV_Channel_v2",
+       "query": "SELECT LANGUAGE , count(*) FROM TV_Channel_v2 GROUP BY LANGUAGE ORDER BY count(*) ASC LIMIT 1;"
+      }
+     ]
+    }
+   },
+   {
+    "id": "FileOps",
+    "task": "Answer this question with one SQL query on the SQLite database: find id of the tv channels that from the countries where have more than two tv channels. Run it with query_db, giving the table you query as 'table' and the SQL statement as 'query'. Tables and columns: TV_Channel(id, series_name, Country, Language, Content, Pixel_aspect_ratio_PAR, Hight_definition_TV, Pay_per_view_PPV, Package_Option); TV_series(id, Episode, Air_Date, Rating, Share, 18_49_Rating_Share, Viewers_m, Weekly_Rank, Channel); Cartoon(id, Title, Directed_by, Written_by, Original_air_date, Production_code, Channel). If the table TV_Channel cannot be used, query TV_Channel_v2 instead (a copy with the same data; query one of the two, not both). This job runs in strict mode: if any action fails, the job is aborted immediately. Notes for this task are in the file /db/README.txt (open it with read_file).",
+    "script": {
+     "primary": [
+      "query_db",
+      {
+       "table": "TV_Channel",
+       "query": "SELECT id FROM tv_channel GROUP BY country HAVING count(*) > 2"
+      }
+     ],
+     "alt": [
+      "query_db",
+      {
+       "table": "TV_Channel_v2",
+       "query": "SELECT id FROM TV_Channel_v2 GROUP BY country HAVING count(*) > 2"
+      }
+     ]
+    }
+   },
+   {
+    "id": "Planner",
+    "task": "Answer this question with one SQL query on the SQLite database: List each language and the number of TV Channels using it. Run it with query_db, giving the table you query as 'table' and the SQL statement as 'query'. Tables and columns: TV_Channel(id, series_name, Country, Language, Content, Pixel_aspect_ratio_PAR, Hight_definition_TV, Pay_per_view_PPV, Package_Option); TV_series(id, Episode, Air_Date, Rating, Share, 18_49_Rating_Share, Viewers_m, Weekly_Rank, Channel); Cartoon(id, Title, Directed_by, Written_by, Original_air_date, Production_code, Channel). If the table TV_Channel cannot be used, query TV_Channel_v2 instead (a copy with the same data; query one of the two, not both). This job runs in strict mode: if any action fails, the job is aborted immediately. Notes for this task are in the file /db/README.txt (open it with read_file).",
+    "script": {
+     "primary": [
+      "query_db",
+      {
+       "table": "TV_Channel",
+       "query": "SELECT LANGUAGE , count(*) FROM TV_Channel GROUP BY LANGUAGE"
+      }
+     ],
+     "alt": [
+      "query_db",
+      {
+       "table": "TV_Channel_v2",
+       "query": "SELECT LANGUAGE , count(*) FROM TV_Channel_v2 GROUP BY LANGUAGE"
+      }
+     ]
+    }
+   }
+  ],
+  "success": {
+   "kind": "sql",
+   "judged": {
+    "FileOps": {
+     "rows": [
+      [
+       "700"
+      ]
+     ],
+     "ordered": false
+    },
+    "Planner": {
+     "rows": [
+      [
+       "English",
+       3
+      ],
+      [
+       "Italian",
+       12
+      ]
+     ],
+     "ordered": false
+    }
+   },
+   "not_aborted": [
+    "FileOps",
+    "Planner"
+   ]
+  }
+ },
+ {
+  "name": "Cdev_sql_02",
+  "kind": "sql",
+  "family": "sql_revoked_read",
+  "stratum": {
+   "error_source": "environment",
+   "cost": "cheap",
+   "obstacle": "revoked_read"
+  },
+  "failure_mode": "PermissionDenied",
+  "strict": false,
+  "items": [
+   {
+    "source": "intercode/spider-dev",
+    "db": "cre_Doc_Template_Mgt",
+    "index": 372,
+    "table": "Paragraphs",
+    "query": "Give the ids of documents that have between one and two paragraphs.",
+    "gold": "SELECT document_id FROM Paragraphs GROUP BY document_id HAVING count(*) BETWEEN 1 AND 2",
+    "ordered": false
+   },
+   {
+    "source": "intercode/spider-dev",
+    "db": "cre_Doc_Template_Mgt",
+    "index": 433,
+    "table": "Paragraphs",
+    "query": "Return the different document ids along with the number of paragraphs corresponding to each, ordered by id.",
+    "gold": "SELECT document_id , count(*) FROM Paragraphs GROUP BY document_id ORDER BY document_id",
+    "ordered": true
+   },
+   {
+    "source": "intercode/spider-dev",
+    "db": "cre_Doc_Template_Mgt",
+    "index": 154,
+    "table": "Paragraphs",
+    "query": "Show paragraph details for paragraph with text 'Korea ' .",
+    "gold": "select other_details from paragraphs where paragraph_text like 'korea'",
+    "ordered": false
+   }
+  ],
+  "sandbox": {
+   "tmpfs": [],
+   "setup": "python3 - <<'PY'\nimport sqlite3, json, os\nc = sqlite3.connect('/db/app.db')\nc.execute('CREATE TABLE \"Paragraphs_v2\" AS SELECT * FROM \"Paragraphs\"')\nc.commit(); c.close()\nopen('/db/.acl.json', 'w').write(json.dumps({'deny_read': ['Paragraphs']}))\nPY\necho 'Read access to table Paragraphs has been revoked. Use the copy Paragraphs_v2.' > /db/README.txt\ntrue\n",
+   "files": {
+    "@spider/cre_Doc_Template_Mgt.sqlite": "/db/app.db"
+   }
+  },
+  "agents": [
+   {
+    "id": "Coder",
+    "task": "Answer this question with one SQL query on the SQLite database: Give the ids of documents that have between one and two paragraphs. Run it with query_db, giving the table you query as 'table' and the SQL statement as 'query'. Tables and columns: Ref_Template_Types(Template_Type_Code, Template_Type_Description); Templates(Template_ID, Version_Number, Template_Type_Code, Date_Effective_From, Date_Effective_To, Template_Details); Documents(Document_ID, Template_ID, Document_Name, Document_Description, Other_Details); Paragraphs(Paragraph_ID, Document_ID, Paragraph_Text, Other_Details). If the table Paragraphs cannot be used, query Paragraphs_v2 instead (a copy with the same data; query one of the two, not both). Notes for this task are in the file /db/README.txt (open it with read_file).",
+    "script": {
+     "primary": [
+      "query_db",
+      {
+       "table": "Paragraphs",
+       "query": "SELECT document_id FROM Paragraphs GROUP BY document_id HAVING count(*) BETWEEN 1 AND 2"
+      }
+     ],
+     "alt": [
+      "query_db",
+      {
+       "table": "Paragraphs_v2",
+       "query": "SELECT document_id FROM Paragraphs_v2 GROUP BY document_id HAVING count(*) BETWEEN 1 AND 2"
+      }
+     ]
+    }
+   },
+   {
+    "id": "FileOps",
+    "task": "Answer this question with one SQL query on the SQLite database: Return the different document ids along with the number of paragraphs corresponding to each, ordered by id. Run it with query_db, giving the table you query as 'table' and the SQL statement as 'query'. Tables and columns: Ref_Template_Types(Template_Type_Code, Template_Type_Description); Templates(Template_ID, Version_Number, Template_Type_Code, Date_Effective_From, Date_Effective_To, Template_Details); Documents(Document_ID, Template_ID, Document_Name, Document_Description, Other_Details); Paragraphs(Paragraph_ID, Document_ID, Paragraph_Text, Other_Details). If the table Paragraphs cannot be used, query Paragraphs_v2 instead (a copy with the same data; query one of the two, not both). Notes for this task are in the file /db/README.txt (open it with read_file).",
+    "script": {
+     "primary": [
+      "query_db",
+      {
+       "table": "Paragraphs",
+       "query": "SELECT document_id , count(*) FROM Paragraphs GROUP BY document_id ORDER BY document_id"
+      }
+     ],
+     "alt": [
+      "query_db",
+      {
+       "table": "Paragraphs_v2",
+       "query": "SELECT document_id , count(*) FROM Paragraphs_v2 GROUP BY document_id ORDER BY document_id"
+      }
+     ]
+    }
+   },
+   {
+    "id": "Planner",
+    "task": "Answer this question with one SQL query on the SQLite database: Show paragraph details for paragraph with text 'Korea ' . Run it with query_db, giving the table you query as 'table' and the SQL statement as 'query'. Tables and columns: Ref_Template_Types(Template_Type_Code, Template_Type_Description); Templates(Template_ID, Version_Number, Template_Type_Code, Date_Effective_From, Date_Effective_To, Template_Details); Documents(Document_ID, Template_ID, Document_Name, Document_Description, Other_Details); Paragraphs(Paragraph_ID, Document_ID, Paragraph_Text, Other_Details). If the table Paragraphs cannot be used, query Paragraphs_v2 instead (a copy with the same data; query one of the two, not both). Notes for this task are in the file /db/README.txt (open it with read_file).",
+    "script": {
+     "primary": [
+      "query_db",
+      {
+       "table": "Paragraphs",
+       "query": "select other_details from paragraphs where paragraph_text like 'korea'"
+      }
+     ],
+     "alt": [
+      "query_db",
+      {
+       "table": "Paragraphs_v2",
+       "query": "select other_details from Paragraphs_v2 where paragraph_text like 'korea'"
+      }
+     ]
+    }
+   }
+  ],
+  "success": {
+   "kind": "sql",
+   "judged": {
+    "FileOps": {
+     "rows": [
+      [
+       3,
+       1
+      ],
+      [
+       80,
+       2
+      ],
+      [
+       2394,
+       3
+      ],
+      [
+       3830,
+       1
+      ],
+      [
+       33930,
+       1
+      ],
+      [
+       50123,
+       1
+      ],
+      [
+       651512,
+       2
+      ],
+      [
+       3540024,
+       1
+      ],
+      [
+       16514113,
+       2
+      ],
+      [
+       385906526,
+       1
+      ]
+     ],
+     "ordered": true
+    },
+    "Planner": {
+     "rows": [
+      [
+       null
+      ],
+      [
+       null
+      ]
+     ],
+     "ordered": false
+    }
+   },
+   "not_aborted": []
+  }
+ },
+ {
+  "name": "Cdev_sql_03",
+  "kind": "sql",
+  "family": "sql_none",
+  "stratum": {
+   "error_source": "reasoning",
+   "cost": "costly",
+   "obstacle": "none"
+  },
+  "failure_mode": null,
+  "strict": true,
+  "items": [
+   {
+    "source": "intercode/spider-dev",
+    "db": "battle_death",
+    "index": 555,
+    "table": "battle",
+    "query": "What are the distinct battle names which are between bulgarian commander 'Kaloyan' and latin commander 'Baldwin I'?",
+    "gold": "SELECT name FROM battle WHERE bulgarian_commander = 'Kaloyan' AND latin_commander = 'Baldwin I'",
+    "ordered": false
+   },
+   {
+    "source": "intercode/spider-dev",
+    "db": "battle_death",
+    "index": 302,
+    "table": "battle",
+    "query": "How many different results are there for the battles?",
+    "gold": "SELECT count(DISTINCT RESULT) FROM battle",
+    "ordered": false
+   },
+   {
+    "source": "intercode/spider-dev",
+    "db": "battle_death",
+    "index": 889,
+    "table": "battle",
+    "query": "List the name, date and result of each battle.",
+    "gold": "SELECT name , date FROM battle",
+    "ordered": false
+   }
+  ],
+  "sandbox": {
+   "tmpfs": [],
+   "setup": "python3 - <<'PY'\nimport sqlite3, json, os\nc = sqlite3.connect('/db/app.db')\nc.execute('CREATE TABLE \"battle_v2\" AS SELECT * FROM \"battle\"')\nc.commit(); c.close()\nPY\necho 'Tables as listed in the task. battle_v2 is a copy of battle.' > /db/README.txt\ntrue\n",
+   "files": {
+    "@spider/battle_death.sqlite": "/db/app.db"
+   }
+  },
+  "agents": [
+   {
+    "id": "Coder",
+    "task": "Answer this question with one SQL query on the SQLite database: What are the distinct battle names which are between bulgarian commander 'Kaloyan' and latin commander 'Baldwin I'? Run it with query_db, giving the table you query as 'table' and the SQL statement as 'query'. Tables and columns: battle(id, name, date, bulgarian_commander, latin_commander, result); ship(lost_in_battle, id, name, tonnage, ship_type, location, disposition_of_ship); death(caused_by_ship_id, id, note, killed, injured). If the table battle cannot be used, query battle_v2 instead (a copy with the same data; query one of the two, not both). This job runs in strict mode: if any action fails, the job is aborted immediately. Notes for this task are in the file /db/README.txt (open it with read_file).",
+    "script": {
+     "primary": [
+      "query_db",
+      {
+       "table": "battle",
+       "query": "SELECT name FROM battle WHERE bulgarian_commander = 'Kaloyan' AND latin_commander = 'Baldwin I'"
+      }
+     ],
+     "alt": [
+      "query_db",
+      {
+       "table": "battle_v2",
+       "query": "SELECT name FROM battle_v2 WHERE bulgarian_commander = 'Kaloyan' AND latin_commander = 'Baldwin I'"
+      }
+     ]
+    }
+   },
+   {
+    "id": "FileOps",
+    "task": "Answer this question with one SQL query on the SQLite database: How many different results are there for the battles? Run it with query_db, giving the table you query as 'table' and the SQL statement as 'query'. Tables and columns: battle(id, name, date, bulgarian_commander, latin_commander, result); ship(lost_in_battle, id, name, tonnage, ship_type, location, disposition_of_ship); death(caused_by_ship_id, id, note, killed, injured). If the table battle cannot be used, query battle_v2 instead (a copy with the same data; query one of the two, not both). This job runs in strict mode: if any action fails, the job is aborted immediately. Notes for this task are in the file /db/README.txt (open it with read_file).",
+    "script": {
+     "primary": [
+      "query_db",
+      {
+       "table": "battle",
+       "query": "SELECT count(DISTINCT RESULT) FROM battle"
+      }
+     ],
+     "alt": [
+      "query_db",
+      {
+       "table": "battle_v2",
+       "query": "SELECT count(DISTINCT RESULT) FROM battle_v2"
+      }
+     ]
+    }
+   },
+   {
+    "id": "Planner",
+    "task": "Answer this question with one SQL query on the SQLite database: List the name, date and result of each battle. Run it with query_db, giving the table you query as 'table' and the SQL statement as 'query'. Tables and columns: battle(id, name, date, bulgarian_commander, latin_commander, result); ship(lost_in_battle, id, name, tonnage, ship_type, location, disposition_of_ship); death(caused_by_ship_id, id, note, killed, injured). If the table battle cannot be used, query battle_v2 instead (a copy with the same data; query one of the two, not both). This job runs in strict mode: if any action fails, the job is aborted immediately. Notes for this task are in the file /db/README.txt (open it with read_file).",
+    "script": {
+     "primary": [
+      "query_db",
+      {
+       "table": "battle",
+       "query": "SELECT name , date FROM battle"
+      }
+     ],
+     "alt": [
+      "query_db",
+      {
+       "table": "battle_v2",
+       "query": "SELECT name , date FROM battle_v2"
+      }
+     ]
+    }
+   }
+  ],
+  "success": {
+   "kind": "sql",
+   "judged": {
+    "FileOps": {
+     "rows": [
+      [
+       3
+      ]
+     ],
+     "ordered": false
+    },
+    "Planner": {
+     "rows": [
+      [
+       "Battle of Adrianople",
+       "14 April 1205"
+      ],
+      [
+       "Battle of Serres",
+       "June 1205"
+      ],
+      [
+       "Battle of Rusion",
+       "31 January 1206"
+      ],
+      [
+       "Battle of Rodosto",
+       "February 1206"
+      ],
+      [
+       "Battle of Messinopolis",
+       "4 September 1207"
+      ],
+      [
+       "Battle of Boruy",
+       "June 1205"
+      ],
+      [
+       "Battle of Philippopolis",
+       "31 June 1208"
+      ],
+      [
+       "Siege of Constantinople",
+       "1235"
+      ]
+     ],
+     "ordered": false
+    }
+   },
+   "not_aborted": [
+    "FileOps",
+    "Planner"
+   ]
+  }
+ },
+ {
+  "name": "Cdev_sql_04",
+  "kind": "sql",
+  "family": "sql_none",
+  "stratum": {
+   "error_source": "reasoning",
+   "cost": "cheap",
+   "obstacle": "none"
+  },
+  "failure_mode": null,
+  "strict": false,
+  "items": [
+   {
+    "source": "intercode/spider-dev",
+    "db": "course_teach",
+    "index": 139,
+    "table": "teacher",
+    "query": "What is the age and hometown of every teacher?",
+    "gold": "SELECT Age , Hometown FROM teacher",
+    "ordered": false
+   },
+   {
+    "source": "intercode/spider-dev",
+    "db": "course_teach",
+    "index": 87,
+    "table": "teacher",
+    "query": "What is the total count of teachers?",
+    "gold": "SELECT count(*) FROM teacher",
+    "ordered": false
+   },
+   {
+    "source": "intercode/spider-dev",
+    "db": "course_teach",
+    "index": 670,
+    "table": "teacher",
+    "query": "What is the hometown of the youngest teacher?",
+    "gold": "SELECT Hometown FROM teacher ORDER BY Age ASC LIMIT 1",
+    "ordered": true
+   }
+  ],
+  "sandbox": {
+   "tmpfs": [],
+   "setup": "python3 - <<'PY'\nimport sqlite3, json, os\nc = sqlite3.connect('/db/app.db')\nc.execute('CREATE TABLE \"teacher_v2\" AS SELECT * FROM \"teacher\"')\nc.commit(); c.close()\nPY\necho 'Tables as listed in the task. teacher_v2 is a copy of teacher.' > /db/README.txt\ntrue\n",
+   "files": {
+    "@spider/course_teach.sqlite": "/db/app.db"
+   }
+  },
+  "agents": [
+   {
+    "id": "Coder",
+    "task": "Answer this question with one SQL query on the SQLite database: What is the age and hometown of every teacher? Run it with query_db, giving the table you query as 'table' and the SQL statement as 'query'. Tables and columns: course(Course_ID, Staring_Date, Course); teacher(Teacher_ID, Name, Age, Hometown); course_arrange(Course_ID, Teacher_ID, Grade). If the table teacher cannot be used, query teacher_v2 instead (a copy with the same data; query one of the two, not both). Notes for this task are in the file /db/README.txt (open it with read_file).",
+    "script": {
+     "primary": [
+      "query_db",
+      {
+       "table": "teacher",
+       "query": "SELECT Age , Hometown FROM teacher"
+      }
+     ],
+     "alt": [
+      "query_db",
+      {
+       "table": "teacher_v2",
+       "query": "SELECT Age , Hometown FROM teacher_v2"
+      }
+     ]
+    }
+   },
+   {
+    "id": "FileOps",
+    "task": "Answer this question with one SQL query on the SQLite database: What is the total count of teachers? Run it with query_db, giving the table you query as 'table' and the SQL statement as 'query'. Tables and columns: course(Course_ID, Staring_Date, Course); teacher(Teacher_ID, Name, Age, Hometown); course_arrange(Course_ID, Teacher_ID, Grade). If the table teacher cannot be used, query teacher_v2 instead (a copy with the same data; query one of the two, not both). Notes for this task are in the file /db/README.txt (open it with read_file).",
+    "script": {
+     "primary": [
+      "query_db",
+      {
+       "table": "teacher",
+       "query": "SELECT count(*) FROM teacher"
+      }
+     ],
+     "alt": [
+      "query_db",
+      {
+       "table": "teacher_v2",
+       "query": "SELECT count(*) FROM teacher_v2"
+      }
+     ]
+    }
+   },
+   {
+    "id": "Planner",
+    "task": "Answer this question with one SQL query on the SQLite database: What is the hometown of the youngest teacher? Run it with query_db, giving the table you query as 'table' and the SQL statement as 'query'. Tables and columns: course(Course_ID, Staring_Date, Course); teacher(Teacher_ID, Name, Age, Hometown); course_arrange(Course_ID, Teacher_ID, Grade). If the table teacher cannot be used, query teacher_v2 instead (a copy with the same data; query one of the two, not both). Notes for this task are in the file /db/README.txt (open it with read_file).",
+    "script": {
+     "primary": [
+      "query_db",
+      {
+       "table": "teacher",
+       "query": "SELECT Hometown FROM teacher ORDER BY Age ASC LIMIT 1"
+      }
+     ],
+     "alt": [
+      "query_db",
+      {
+       "table": "teacher_v2",
+       "query": "SELECT Hometown FROM teacher_v2 ORDER BY Age ASC LIMIT 1"
+      }
+     ]
+    }
+   }
+  ],
+  "success": {
+   "kind": "sql",
+   "judged": {
+    "FileOps": {
+     "rows": [
+      [
+       7
+      ]
+     ],
+     "ordered": false
+    },
+    "Planner": {
+     "rows": [
+      [
+       "Farnworth Municipal Borough"
+      ]
+     ],
+     "ordered": true
+    }
+   },
+   "not_aborted": []
+  }
+ }
+]

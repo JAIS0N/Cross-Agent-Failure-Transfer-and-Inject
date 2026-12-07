@@ -8,8 +8,8 @@ import json, os, sys, random, re
 from collections import Counter, defaultdict
 
 REPO = os.path.abspath("." if len(sys.argv) < 2 else sys.argv[1])
-WAW = os.path.abspath("waw_results/waw_llm.json" if len(sys.argv) < 3 else sys.argv[2])
-OUT = os.path.abspath("review_reanalysis" if len(sys.argv) < 4 else sys.argv[3])
+WAW = os.path.abspath("results/waw_results/waw_llm.json" if len(sys.argv) < 3 else sys.argv[2])
+OUT = os.path.abspath("results/review_reanalysis" if len(sys.argv) < 4 else sys.argv[3])
 os.makedirs(OUT, exist_ok=True)
 sys.path.insert(0, REPO)
 os.chdir(REPO)

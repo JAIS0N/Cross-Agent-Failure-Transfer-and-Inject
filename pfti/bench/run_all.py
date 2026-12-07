@@ -4,7 +4,7 @@
     python -m pfti.bench.run_all --fake         # offline, deterministic
     PFTI_MODELS="qwen2.5:3b,llama3.1:8b" python -m pfti.bench.run_all
 
-Writes JSON to bench_results/ (core_matrix.json, routing.json, meta.json),
+Writes JSON to results/bench_results/ (core_matrix.json, routing.json, meta.json),
 then, if matplotlib is present, renders figures + a markdown summary via
 pfti.bench.report.
 
@@ -142,7 +142,7 @@ def main(argv=None):
     ap.add_argument("--level", default="mid")
     ap.add_argument("--repeats", type=int, default=1,
                     help="repeat each core cell N times and average")
-    ap.add_argument("--out", default="bench_results")
+    ap.add_argument("--out", default="results/bench_results")
     ap.add_argument("--scenarios", default="v1", choices=sorted(SCENARIO_SETS),
                     help="v1 = original 5; v2 = adversarial-FP + reasoning; all")
     ap.add_argument("--save-traces", action="store_true",
@@ -157,7 +157,7 @@ def main(argv=None):
     models = ([m.strip() for m in args.models.split(",")] if args.models
               else _default_models())
     out = Path(args.out)
-    out.mkdir(exist_ok=True)
+    out.mkdir(parents=True, exist_ok=True)
 
     client = None
     if args.fake:

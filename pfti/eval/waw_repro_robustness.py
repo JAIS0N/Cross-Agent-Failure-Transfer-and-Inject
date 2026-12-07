@@ -1,6 +1,6 @@
 """Stress tests for the reproduction-filtered Who&When result.
 
-    python -m pfti.eval.waw_repro_robustness [waw_repro_results] [review_reanalysis]
+    python -m pfti.eval.waw_repro_robustness [results/waw_repro_results] [results/review_reanalysis]
 
 The primary analysis (waw_repro_analyze.py) was fixed before the run. This
 script checks how much the headline depends on analysis choices:
@@ -123,8 +123,8 @@ def build(res_dir):
 
 def main(argv=None):
     argv = argv if argv is not None else sys.argv[1:]
-    res = argv[0] if argv else "waw_repro_results"
-    out = argv[1] if len(argv) > 1 else "review_reanalysis"
+    res = argv[0] if argv else "results/waw_repro_results"
+    out = argv[1] if len(argv) > 1 else "results/review_reanalysis"
     os.makedirs(out, exist_ok=True)
     md = build(res)
     with open(os.path.join(out, "waw_repro_robustness.md"), "w", encoding="utf-8") as f:

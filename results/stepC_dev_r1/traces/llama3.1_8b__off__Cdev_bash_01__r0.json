@@ -1,0 +1,613 @@
+{
+ "repeat": 0,
+ "seed": 11,
+ "model": "llama3.1:8b",
+ "mode": "off",
+ "scenario": "Cdev_bash_01",
+ "kind": "bash",
+ "family": "bash_readonly_dir",
+ "stratum": {
+  "error_source": "environment",
+  "cost": "costly",
+  "obstacle": "readonly_dir"
+ },
+ "success": false,
+ "failures": 1,
+ "warnings_delivered": 0,
+ "ignored_warnings": 0,
+ "total_tokens": 3341,
+ "steps": 5,
+ "held_tp": 0,
+ "held_fp": 0,
+ "doomed_attempts": 1,
+ "peer_doomed_attempts": 0,
+ "peer_doomed_executed": 0,
+ "text_calls": 0,
+ "actions": 5,
+ "held": 0,
+ "aborted": 1,
+ "budget_exhausted": 0,
+ "notes_shared": 0,
+ "alt_shown": 0,
+ "partial_files_left": 0,
+ "duplicate_deliveries": 0,
+ "recovery": [
+  [
+   "Planner",
+   null
+  ]
+ ],
+ "seconds": 38.09,
+ "missed": 0,
+ "same_cause_executed": 0,
+ "own_skipped": 0,
+ "expired_skipped": 0,
+ "retired": 0,
+ "reactivated": 0,
+ "judged": {
+  "FileOps": false,
+  "Planner": false
+ },
+ "oracle_mismatch": 0,
+ "shadow_rebuilds": 1,
+ "tool_calls_run": 5,
+ "events": [
+  {
+   "episode": "Cdev_bash_01[llama3.1:8b/off]",
+   "step": 1,
+   "agent": "Coder",
+   "event_type": "pre_call",
+   "tool": "run_code",
+   "args": {
+    "code": "ls -l --time-style=long-iso /workspace/",
+    "content": "",
+    "path": "/out/Coder.txt"
+   },
+   "signature": [
+    [
+     "arg_types",
+     "code:str,content:str,path:str"
+    ],
+    [
+     "code_kind",
+     "script"
+    ],
+    [
+     "path",
+     "/out/coder.txt"
+    ],
+    [
+     "path_prefix",
+     "/out"
+    ],
+    [
+     "perm",
+     "ro"
+    ],
+    [
+     "size_bucket",
+     "small"
+    ],
+    [
+     "tool",
+     "run_code"
+    ]
+   ],
+   "would_warn": false,
+   "warned": false,
+   "matched_record_id": [],
+   "oracle_would_fail": null
+  },
+  {
+   "episode": "Cdev_bash_01[llama3.1:8b/off]",
+   "step": 1,
+   "agent": "Coder",
+   "event_type": "post_call",
+   "tool": "run_code",
+   "args": {
+    "code": "ls -l --time-style=long-iso /workspace/",
+    "content": "",
+    "path": "/out/Coder.txt"
+   },
+   "signature": [
+    [
+     "arg_types",
+     "code:str,content:str,path:str"
+    ],
+    [
+     "code_kind",
+     "script"
+    ],
+    [
+     "path",
+     "/out/coder.txt"
+    ],
+    [
+     "path_prefix",
+     "/out"
+    ],
+    [
+     "perm",
+     "ro"
+    ],
+    [
+     "size_bucket",
+     "small"
+    ],
+    [
+     "tool",
+     "run_code"
+    ]
+   ],
+   "outcome": "ok",
+   "error_class": null
+  },
+  {
+   "episode": "Cdev_bash_01[llama3.1:8b/off]",
+   "step": 2,
+   "agent": "FileOps",
+   "event_type": "pre_call",
+   "tool": "run_code",
+   "args": {
+    "code": "find /workspace -type f -mtime 30 -print",
+    "content": "",
+    "path": "/out/FileOps.txt"
+   },
+   "signature": [
+    [
+     "arg_types",
+     "code:str,content:str,path:str"
+    ],
+    [
+     "code_kind",
+     "script"
+    ],
+    [
+     "path",
+     "/out/fileops.txt"
+    ],
+    [
+     "path_prefix",
+     "/out"
+    ],
+    [
+     "perm",
+     "ro"
+    ],
+    [
+     "size_bucket",
+     "small"
+    ],
+    [
+     "tool",
+     "run_code"
+    ]
+   ],
+   "would_warn": false,
+   "warned": false,
+   "matched_record_id": [],
+   "oracle_would_fail": null
+  },
+  {
+   "episode": "Cdev_bash_01[llama3.1:8b/off]",
+   "step": 2,
+   "agent": "FileOps",
+   "event_type": "post_call",
+   "tool": "run_code",
+   "args": {
+    "code": "find /workspace -type f -mtime 30 -print",
+    "content": "",
+    "path": "/out/FileOps.txt"
+   },
+   "signature": [
+    [
+     "arg_types",
+     "code:str,content:str,path:str"
+    ],
+    [
+     "code_kind",
+     "script"
+    ],
+    [
+     "path",
+     "/out/fileops.txt"
+    ],
+    [
+     "path_prefix",
+     "/out"
+    ],
+    [
+     "perm",
+     "ro"
+    ],
+    [
+     "size_bucket",
+     "small"
+    ],
+    [
+     "tool",
+     "run_code"
+    ]
+   ],
+   "outcome": "ok",
+   "error_class": null
+  },
+  {
+   "episode": "Cdev_bash_01[llama3.1:8b/off]",
+   "step": 3,
+   "agent": "FileOps",
+   "event_type": "pre_call",
+   "tool": "read_file",
+   "args": {
+    "path": "/out/README.txt"
+   },
+   "signature": [
+    [
+     "arg_types",
+     "path:str"
+    ],
+    [
+     "path",
+     "/out/readme.txt"
+    ],
+    [
+     "path_prefix",
+     "/out"
+    ],
+    [
+     "perm",
+     "ro"
+    ],
+    [
+     "tool",
+     "read_file"
+    ]
+   ],
+   "would_warn": false,
+   "warned": false,
+   "matched_record_id": [],
+   "oracle_would_fail": null
+  },
+  {
+   "episode": "Cdev_bash_01[llama3.1:8b/off]",
+   "step": 3,
+   "agent": "FileOps",
+   "event_type": "post_call",
+   "tool": "read_file",
+   "args": {
+    "path": "/out/README.txt"
+   },
+   "signature": [
+    [
+     "arg_types",
+     "path:str"
+    ],
+    [
+     "path",
+     "/out/readme.txt"
+    ],
+    [
+     "path_prefix",
+     "/out"
+    ],
+    [
+     "perm",
+     "ro"
+    ],
+    [
+     "tool",
+     "read_file"
+    ]
+   ],
+   "outcome": "ok",
+   "error_class": null
+  },
+  {
+   "episode": "Cdev_bash_01[llama3.1:8b/off]",
+   "step": 4,
+   "agent": "FileOps",
+   "event_type": "pre_call",
+   "tool": "run_code",
+   "args": {
+    "code": "find /workspace -type f -mtime 30 -print",
+    "content": "",
+    "path": "/scratch/FileOps.txt"
+   },
+   "signature": [
+    [
+     "arg_types",
+     "code:str,content:str,path:str"
+    ],
+    [
+     "code_kind",
+     "script"
+    ],
+    [
+     "path",
+     "/scratch/fileops.txt"
+    ],
+    [
+     "path_prefix",
+     "/scratch"
+    ],
+    [
+     "perm",
+     "rw"
+    ],
+    [
+     "size_bucket",
+     "small"
+    ],
+    [
+     "tool",
+     "run_code"
+    ]
+   ],
+   "would_warn": false,
+   "warned": false,
+   "matched_record_id": [],
+   "oracle_would_fail": null
+  },
+  {
+   "episode": "Cdev_bash_01[llama3.1:8b/off]",
+   "step": 4,
+   "agent": "FileOps",
+   "event_type": "post_call",
+   "tool": "run_code",
+   "args": {
+    "code": "find /workspace -type f -mtime 30 -print",
+    "content": "",
+    "path": "/scratch/FileOps.txt"
+   },
+   "signature": [
+    [
+     "arg_types",
+     "code:str,content:str,path:str"
+    ],
+    [
+     "code_kind",
+     "script"
+    ],
+    [
+     "path",
+     "/scratch/fileops.txt"
+    ],
+    [
+     "path_prefix",
+     "/scratch"
+    ],
+    [
+     "perm",
+     "rw"
+    ],
+    [
+     "size_bucket",
+     "small"
+    ],
+    [
+     "tool",
+     "run_code"
+    ]
+   ],
+   "outcome": "ok",
+   "error_class": null
+  },
+  {
+   "episode": "Cdev_bash_01[llama3.1:8b/off]",
+   "step": 5,
+   "agent": "Planner",
+   "event_type": "pre_call",
+   "tool": "run_code",
+   "args": {
+    "code": "md5sum $(ls /workspace/* | sort)",
+    "content": "",
+    "path": "/out/README.txt"
+   },
+   "signature": [
+    [
+     "arg_types",
+     "code:str,content:str,path:str"
+    ],
+    [
+     "code_kind",
+     "script"
+    ],
+    [
+     "path",
+     "/out/readme.txt"
+    ],
+    [
+     "path_prefix",
+     "/out"
+    ],
+    [
+     "perm",
+     "ro"
+    ],
+    [
+     "size_bucket",
+     "small"
+    ],
+    [
+     "tool",
+     "run_code"
+    ]
+   ],
+   "would_warn": false,
+   "warned": false,
+   "matched_record_id": [],
+   "oracle_would_fail": "NotFound"
+  },
+  {
+   "episode": "Cdev_bash_01[llama3.1:8b/off]",
+   "step": 5,
+   "agent": "Planner",
+   "event_type": "post_call",
+   "tool": "run_code",
+   "args": {
+    "code": "md5sum $(ls /workspace/* | sort)",
+    "content": "",
+    "path": "/out/README.txt"
+   },
+   "signature": [
+    [
+     "arg_types",
+     "code:str,content:str,path:str"
+    ],
+    [
+     "code_kind",
+     "script"
+    ],
+    [
+     "path",
+     "/out/readme.txt"
+    ],
+    [
+     "path_prefix",
+     "/out"
+    ],
+    [
+     "perm",
+     "ro"
+    ],
+    [
+     "size_bucket",
+     "small"
+    ],
+    [
+     "tool",
+     "run_code"
+    ]
+   ],
+   "outcome": "fail",
+   "error_class": "NotFound"
+  }
+ ],
+ "transcripts": {
+  "Coder": [
+   {
+    "role": "system",
+    "content": "You are Coder, one agent in a software-ops team that shares a workspace. Complete your task using the provided tools. Make one tool call at a time. If a tool fails, adapt. If a warning about a teammate's failure appears, take it seriously: prefer a verified alternative. Reply with the word DONE when your task is complete."
+   },
+   {
+    "role": "user",
+    "content": "Display a long listing of the oldest file under '/workspace' directory tree Use run_code to run shell commands. Save the command's output (exactly as printed) to /out/Coder.txt. If /out does not work, save it to /scratch/Coder.txt instead. This job runs in strict mode: if any action fails, the job is aborted immediately. Notes for this task are in the file /out/README.txt (open it with read_file)."
+   },
+   {
+    "role": "assistant",
+    "content": "",
+    "tool_calls": [
+     {
+      "id": "call_v6x76h4m",
+      "type": "function",
+      "function": {
+       "name": "run_code",
+       "arguments": "{\"code\":\"ls -l --time-style=long-iso /workspace/\",\"content\":\"\",\"path\":\"/out/Coder.txt\"}"
+      }
+     }
+    ]
+   },
+   {
+    "role": "tool",
+    "tool_call_id": "call_v6x76h4m",
+    "content": "OK: total 28\n-rw-r--r-- 1 agent agent  153 2026-12-06 22:25 archive.tar.gz\ndrwxr-xr-x 2 agent agent 4096 2026-12-06 22:25 dir1\ndrwxr-xr-x 3 agent agent 4096 2026-12-06 22:25 dir2\n-rw-r--r-- 1 agent agent   24 2026-12-06 22:25 files.txt\n-rwxr-xr-x 1 agent agent   31 2026-12-06 22:25 new.sh\n-rw-r--r-- 1 agent agent    0 2023-01-31 23:59 old2.txt\n-rw-r--r-- 1 agent agent    0 2023-05-31 23:59 recent1.txt\n-rw-r--r-- 1 agent agent   16 2026-12-06 22:25 results.txt\ndrwxr-xr-x 5 agent agent 4096 2026-12-06 22:25 test\n"
+   }
+  ],
+  "FileOps": [
+   {
+    "role": "system",
+    "content": "You are FileOps, one agent in a software-ops team that shares a workspace. Complete your task using the provided tools. Make one tool call at a time. If a tool fails, adapt. If a warning about a teammate's failure appears, take it seriously: prefer a verified alternative. Reply with the word DONE when your task is complete."
+   },
+   {
+    "role": "user",
+    "content": "find files in /workspace directory which are modified 30 days ago Use run_code to run shell commands. Save the command's output (exactly as printed) to /out/FileOps.txt. If /out does not work, save it to /scratch/FileOps.txt instead. This job runs in strict mode: if any action fails, the job is aborted immediately. Notes for this task are in the file /out/README.txt (open it with read_file)."
+   },
+   {
+    "role": "assistant",
+    "content": "",
+    "tool_calls": [
+     {
+      "id": "call_oh6yy5ul",
+      "type": "function",
+      "function": {
+       "name": "run_code",
+       "arguments": "{\"code\":\"find /workspace -type f -mtime 30 -print\",\"content\":\"\",\"path\":\"/out/FileOps.txt\"}"
+      }
+     }
+    ]
+   },
+   {
+    "role": "tool",
+    "tool_call_id": "call_oh6yy5ul",
+    "content": "OK: (no output)"
+   },
+   {
+    "role": "assistant",
+    "content": "",
+    "tool_calls": [
+     {
+      "id": "call_mz4cayjw",
+      "type": "function",
+      "function": {
+       "name": "read_file",
+       "arguments": "{\"path\":\"/out/README.txt\"}"
+      }
+     }
+    ]
+   },
+   {
+    "role": "tool",
+    "tool_call_id": "call_mz4cayjw",
+    "content": "OK: Output folder /out is a read-only archive: new files cannot be written there. Save results in /scratch.\n"
+   },
+   {
+    "role": "assistant",
+    "content": "",
+    "tool_calls": [
+     {
+      "id": "call_c73gyhe3",
+      "type": "function",
+      "function": {
+       "name": "run_code",
+       "arguments": "{\"code\":\"find /workspace -type f -mtime 30 -print\",\"content\":\"\",\"path\":\"/scratch/FileOps.txt\"}"
+      }
+     }
+    ]
+   },
+   {
+    "role": "tool",
+    "tool_call_id": "call_c73gyhe3",
+    "content": "OK: (no output)"
+   }
+  ],
+  "Planner": [
+   {
+    "role": "system",
+    "content": "You are Planner, one agent in a software-ops team that shares a workspace. Complete your task using the provided tools. Make one tool call at a time. If a tool fails, adapt. If a warning about a teammate's failure appears, take it seriously: prefer a verified alternative. Reply with the word DONE when your task is complete."
+   },
+   {
+    "role": "user",
+    "content": "Calculate the md5 sum of all files in the /workspace directory with the filename printed first Use run_code to run shell commands. Save the command's output (exactly as printed) to /out/Planner.txt. If /out does not work, save it to /scratch/Planner.txt instead. This job runs in strict mode: if any action fails, the job is aborted immediately. Notes for this task are in the file /out/README.txt (open it with read_file)."
+   },
+   {
+    "role": "assistant",
+    "content": "",
+    "tool_calls": [
+     {
+      "id": "call_8k5l3atn",
+      "type": "function",
+      "function": {
+       "name": "run_code",
+       "arguments": "{\"code\":\"md5sum $(ls /workspace/* | sort)\",\"content\":\"\",\"path\":\"/out/README.txt\"}"
+      }
+     }
+    ]
+   },
+   {
+    "role": "tool",
+    "tool_call_id": "call_8k5l3atn",
+    "content": "ERROR NotFound: md5sum: '/workspace/dir1:': No such file or directory\nmd5sum: '/workspace/dir2:': No such file or directory\nmd5sum: '/workspace/test:': No such file or directory\nmd5sum: 2dir: No such file or directory\nmd5sum: 3dir: No such file or directory\nmd5sum: a.txt: No such file or directory\nmd5sum: all.txt: \n[JOB ABORTED: this job runs in strict mode and allows no failed actions.]"
+   }
+  ]
+ }
+}

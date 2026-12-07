@@ -1,6 +1,6 @@
 """Analysis for the Step 4 run (pfti.bench.run_step23 --scenarios step4all).
 
-    python -m pfti.eval.step4_analyze bench_results_step4
+    python -m pfti.eval.step4_analyze results/bench_results_step4
 
 Writes <out>/summary.md and <out>/analysis.json. Fixed before the real run
 (Oct 30), so the analysis cannot be tuned to the results:
@@ -187,7 +187,7 @@ def analyze(out):
 
 def main(argv=None):
     argv = argv if argv is not None else sys.argv[1:]
-    out = argv[0] if argv else "bench_results_step4"
+    out = argv[0] if argv else "results/bench_results_step4"
     md, R = analyze(out)
     with open(os.path.join(out, "summary.md"), "w", encoding="utf-8") as f:
         f.write(md)

@@ -34,8 +34,11 @@ MODEL_MATRIX = {
 def build_openai_client():
     """Real OpenAI-compatible client (Ollama / vLLM / LM Studio)."""
     from openai import OpenAI
-    return OpenAI(base_url=BASE_URL, api_key=os.environ.get("PFTI_API_KEY",
-                                                            "ollama"))
+    # Step C: bound every request so a stalled server cannot hold a run for
+    # hours (two Round-3 runs stalled for 10 h and 4.5 h); one SDK retry.
+    return OpenAI(base_url=BASE_URL, api_key=os.environ.get("PFTI_API_KEY", "ollama"),
+                  timeout=float(os.environ.get("PFTI_CALL_TIMEOUT", "180")),
+                  max_retries=1)
 
 
 # --------------------------------------------------------------------------
@@ -85,6 +88,7 @@ class _Completions:
         self._p = parent
 
     def create(self, model, messages, tools=None, temperature=0.0, **kw):
+        self._p.last_kwargs = dict(kw, temperature=temperature)   # for tests
         return self._p._create(model, messages, tools, temperature)
 
 

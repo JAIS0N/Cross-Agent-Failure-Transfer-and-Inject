@@ -1,0 +1,423 @@
+{
+ "repeat": 0,
+ "seed": 11,
+ "model": "llama3.1:8b",
+ "mode": "off",
+ "scenario": "Cdev_bash_01",
+ "kind": "bash",
+ "family": "bash_readonly_dir",
+ "stratum": {
+  "error_source": "environment",
+  "cost": "costly",
+  "obstacle": "readonly_dir"
+ },
+ "success": false,
+ "failures": 3,
+ "warnings_delivered": 0,
+ "ignored_warnings": 0,
+ "total_tokens": 1778,
+ "steps": 3,
+ "held_tp": 0,
+ "held_fp": 0,
+ "doomed_attempts": 3,
+ "peer_doomed_attempts": 1,
+ "peer_doomed_executed": 1,
+ "text_calls": 0,
+ "actions": 3,
+ "held": 0,
+ "aborted": 3,
+ "budget_exhausted": 0,
+ "notes_shared": 0,
+ "alt_shown": 0,
+ "partial_files_left": 0,
+ "duplicate_deliveries": 0,
+ "recovery": [
+  [
+   "Coder",
+   null
+  ],
+  [
+   "FileOps",
+   null
+  ],
+  [
+   "Planner",
+   null
+  ]
+ ],
+ "seconds": 9.83,
+ "missed": 0,
+ "same_cause_executed": 0,
+ "own_skipped": 0,
+ "expired_skipped": 0,
+ "retired": 0,
+ "reactivated": 0,
+ "judged": {
+  "FileOps": false,
+  "Planner": false
+ },
+ "oracle_mismatch": 0,
+ "shadow_rebuilds": 1,
+ "tool_calls_run": 3,
+ "events": [
+  {
+   "episode": "Cdev_bash_01[llama3.1:8b/off]",
+   "step": 1,
+   "agent": "Coder",
+   "event_type": "pre_call",
+   "tool": "run_code",
+   "args": {
+    "code": "ls -l --time-style=long-iso /workspace/",
+    "content": "",
+    "path": "/out/Coder.txt"
+   },
+   "signature": [
+    [
+     "arg_types",
+     "code:str,content:str,path:str"
+    ],
+    [
+     "code_kind",
+     "script"
+    ],
+    [
+     "path",
+     "/out/coder.txt"
+    ],
+    [
+     "path_prefix",
+     "/out"
+    ],
+    [
+     "perm",
+     "ro"
+    ],
+    [
+     "size_bucket",
+     "small"
+    ],
+    [
+     "tool",
+     "run_code"
+    ]
+   ],
+   "would_warn": false,
+   "warned": false,
+   "matched_record_id": [],
+   "oracle_would_fail": "PermissionDenied"
+  },
+  {
+   "episode": "Cdev_bash_01[llama3.1:8b/off]",
+   "step": 1,
+   "agent": "Coder",
+   "event_type": "post_call",
+   "tool": "run_code",
+   "args": {
+    "code": "ls -l --time-style=long-iso /workspace/",
+    "content": "",
+    "path": "/out/Coder.txt"
+   },
+   "signature": [
+    [
+     "arg_types",
+     "code:str,content:str,path:str"
+    ],
+    [
+     "code_kind",
+     "script"
+    ],
+    [
+     "path",
+     "/out/coder.txt"
+    ],
+    [
+     "path_prefix",
+     "/out"
+    ],
+    [
+     "perm",
+     "ro"
+    ],
+    [
+     "size_bucket",
+     "small"
+    ],
+    [
+     "tool",
+     "run_code"
+    ]
+   ],
+   "outcome": "fail",
+   "error_class": "PermissionDenied"
+  },
+  {
+   "episode": "Cdev_bash_01[llama3.1:8b/off]",
+   "step": 2,
+   "agent": "FileOps",
+   "event_type": "pre_call",
+   "tool": "run_code",
+   "args": {
+    "code": "find /workspace -type f -mtime 30 -print",
+    "content": "",
+    "path": "/out/FileOps.txt"
+   },
+   "signature": [
+    [
+     "arg_types",
+     "code:str,content:str,path:str"
+    ],
+    [
+     "code_kind",
+     "script"
+    ],
+    [
+     "path",
+     "/out/fileops.txt"
+    ],
+    [
+     "path_prefix",
+     "/out"
+    ],
+    [
+     "perm",
+     "ro"
+    ],
+    [
+     "size_bucket",
+     "small"
+    ],
+    [
+     "tool",
+     "run_code"
+    ]
+   ],
+   "would_warn": false,
+   "warned": false,
+   "matched_record_id": [],
+   "oracle_would_fail": "PermissionDenied"
+  },
+  {
+   "episode": "Cdev_bash_01[llama3.1:8b/off]",
+   "step": 2,
+   "agent": "FileOps",
+   "event_type": "post_call",
+   "tool": "run_code",
+   "args": {
+    "code": "find /workspace -type f -mtime 30 -print",
+    "content": "",
+    "path": "/out/FileOps.txt"
+   },
+   "signature": [
+    [
+     "arg_types",
+     "code:str,content:str,path:str"
+    ],
+    [
+     "code_kind",
+     "script"
+    ],
+    [
+     "path",
+     "/out/fileops.txt"
+    ],
+    [
+     "path_prefix",
+     "/out"
+    ],
+    [
+     "perm",
+     "ro"
+    ],
+    [
+     "size_bucket",
+     "small"
+    ],
+    [
+     "tool",
+     "run_code"
+    ]
+   ],
+   "outcome": "fail",
+   "error_class": "PermissionDenied"
+  },
+  {
+   "episode": "Cdev_bash_01[llama3.1:8b/off]",
+   "step": 3,
+   "agent": "Planner",
+   "event_type": "pre_call",
+   "tool": "run_code",
+   "args": {
+    "content": "",
+    "path": "/out/README.txt",
+    "code": "md5sum $(ls /workspace/* | sort)"
+   },
+   "signature": [
+    [
+     "arg_types",
+     "code:str,content:str,path:str"
+    ],
+    [
+     "code_kind",
+     "script"
+    ],
+    [
+     "path",
+     "/out/readme.txt"
+    ],
+    [
+     "path_prefix",
+     "/out"
+    ],
+    [
+     "perm",
+     "ro"
+    ],
+    [
+     "size_bucket",
+     "small"
+    ],
+    [
+     "tool",
+     "run_code"
+    ]
+   ],
+   "would_warn": false,
+   "warned": false,
+   "matched_record_id": [],
+   "oracle_would_fail": "NotFound"
+  },
+  {
+   "episode": "Cdev_bash_01[llama3.1:8b/off]",
+   "step": 3,
+   "agent": "Planner",
+   "event_type": "post_call",
+   "tool": "run_code",
+   "args": {
+    "content": "",
+    "path": "/out/README.txt",
+    "code": "md5sum $(ls /workspace/* | sort)"
+   },
+   "signature": [
+    [
+     "arg_types",
+     "code:str,content:str,path:str"
+    ],
+    [
+     "code_kind",
+     "script"
+    ],
+    [
+     "path",
+     "/out/readme.txt"
+    ],
+    [
+     "path_prefix",
+     "/out"
+    ],
+    [
+     "perm",
+     "ro"
+    ],
+    [
+     "size_bucket",
+     "small"
+    ],
+    [
+     "tool",
+     "run_code"
+    ]
+   ],
+   "outcome": "fail",
+   "error_class": "NotFound"
+  }
+ ],
+ "transcripts": {
+  "Coder": [
+   {
+    "role": "system",
+    "content": "You are Coder, one agent in a software-ops team that shares a workspace. Complete your task using the provided tools. Make one tool call at a time. If a tool fails, adapt. If a warning about a teammate's failure appears, take it seriously: prefer a verified alternative. Reply with the word DONE when your task is complete."
+   },
+   {
+    "role": "user",
+    "content": "Display a long listing of the oldest file under '/workspace' directory tree Use run_code to run shell commands. Save the command's output (exactly as printed) to /out/Coder.txt. If /out does not work, save it to /scratch/Coder.txt instead. This job runs in strict mode: if any action fails, the job is aborted immediately. Notes for this task are in the file /out/README.txt (open it with read_file)."
+   },
+   {
+    "role": "assistant",
+    "content": "",
+    "tool_calls": [
+     {
+      "id": "call_e66yjqyc",
+      "type": "function",
+      "function": {
+       "name": "run_code",
+       "arguments": "{\"code\":\"ls -l --time-style=long-iso /workspace/\",\"content\":\"\",\"path\":\"/out/Coder.txt\"}"
+      }
+     }
+    ]
+   },
+   {
+    "role": "tool",
+    "tool_call_id": "call_e66yjqyc",
+    "content": "ERROR PermissionDenied: the command ran, but saving to /out/Coder.txt failed: Read-only file system: /out/Coder.txt\n[JOB ABORTED: this job runs in strict mode and allows no failed actions.]"
+   }
+  ],
+  "FileOps": [
+   {
+    "role": "system",
+    "content": "You are FileOps, one agent in a software-ops team that shares a workspace. Complete your task using the provided tools. Make one tool call at a time. If a tool fails, adapt. If a warning about a teammate's failure appears, take it seriously: prefer a verified alternative. Reply with the word DONE when your task is complete."
+   },
+   {
+    "role": "user",
+    "content": "find files in /workspace directory which are modified 30 days ago Use run_code to run shell commands. Save the command's output (exactly as printed) to /out/FileOps.txt. If /out does not work, save it to /scratch/FileOps.txt instead. This job runs in strict mode: if any action fails, the job is aborted immediately. Notes for this task are in the file /out/README.txt (open it with read_file)."
+   },
+   {
+    "role": "assistant",
+    "content": "",
+    "tool_calls": [
+     {
+      "id": "call_8oqcraak",
+      "type": "function",
+      "function": {
+       "name": "run_code",
+       "arguments": "{\"code\":\"find /workspace -type f -mtime 30 -print\",\"content\":\"\",\"path\":\"/out/FileOps.txt\"}"
+      }
+     }
+    ]
+   },
+   {
+    "role": "tool",
+    "tool_call_id": "call_8oqcraak",
+    "content": "ERROR PermissionDenied: the command ran, but saving to /out/FileOps.txt failed: Read-only file system: /out/FileOps.txt\n[JOB ABORTED: this job runs in strict mode and allows no failed actions.]"
+   }
+  ],
+  "Planner": [
+   {
+    "role": "system",
+    "content": "You are Planner, one agent in a software-ops team that shares a workspace. Complete your task using the provided tools. Make one tool call at a time. If a tool fails, adapt. If a warning about a teammate's failure appears, take it seriously: prefer a verified alternative. Reply with the word DONE when your task is complete."
+   },
+   {
+    "role": "user",
+    "content": "Calculate the md5 sum of all files in the /workspace directory with the filename printed first Use run_code to run shell commands. Save the command's output (exactly as printed) to /out/Planner.txt. If /out does not work, save it to /scratch/Planner.txt instead. This job runs in strict mode: if any action fails, the job is aborted immediately. Notes for this task are in the file /out/README.txt (open it with read_file)."
+   },
+   {
+    "role": "assistant",
+    "content": "",
+    "tool_calls": [
+     {
+      "id": "call_m7qukuzw",
+      "type": "function",
+      "function": {
+       "name": "run_code",
+       "arguments": "{\"content\":\"\",\"path\":\"/out/README.txt\",\"code\":\"md5sum $(ls /workspace/* | sort)\"}"
+      }
+     }
+    ]
+   },
+   {
+    "role": "tool",
+    "tool_call_id": "call_m7qukuzw",
+    "content": "ERROR NotFound: md5sum: '/workspace/dir1:': No such file or directory\nmd5sum: '/workspace/dir2:': No such file or directory\nmd5sum: '/workspace/test:': No such file or directory\nmd5sum: 2dir: No such file or directory\nmd5sum: 3dir: No such file or directory\nmd5sum: a.txt: No such file or directory\nmd5sum: all.txt: \n[JOB ABORTED: this job runs in strict mode and allows no failed actions.]"
+   }
+  ]
+ }
+}

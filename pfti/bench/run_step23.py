@@ -37,7 +37,9 @@ KEEP = ("success", "failures", "warnings_delivered", "ignored_warnings",
         "recovery", "seconds",
         # Step 4
         "missed", "same_cause_executed", "own_skipped", "expired_skipped", "retired",
-        "reactivated")
+        "reactivated",
+        # Step C (real sandbox)
+        "judged", "oracle_mismatch", "shadow_rebuilds", "tool_calls_run")
 
 
 def _keep_awake(on: bool):
@@ -68,15 +70,39 @@ def _done_keys(path: Path):
     return done
 
 
+def _has_tag(tag):
+    import subprocess
+    try:
+        p = subprocess.run(["git", "tag", "-l", tag], capture_output=True, text=True,
+                           cwd=Path(__file__).resolve().parents[2])
+        return p.stdout.strip() == tag
+    except OSError:
+        return False
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser()
-    ap.add_argument("--out", default="bench_results_step23")
+    ap.add_argument("--out", default="results/bench_results_step23")
     ap.add_argument("--models", default=None)
     ap.add_argument("--modes", default=",".join(MODES))
     ap.add_argument("--scenarios", default="step23", choices=sorted(SCENARIO_SETS))
     ap.add_argument("--repeats", type=int, default=2)
     ap.add_argument("--fake", action="store_true")
     ap.add_argument("--save-traces", action="store_true")
+    # Step C harness options (defaults keep earlier rounds' behaviour)
+    ap.add_argument("--temperature", type=float, default=0.0)
+    ap.add_argument("--seeds", default=None,
+                    help="comma-separated seeds; one run per seed replaces --repeats")
+    ap.add_argument("--run-timeout", type=float, default=None,
+                    help="wall-clock limit per run, seconds")
+    ap.add_argument("--parse-text-calls", action="store_true",
+                    help="execute tool calls written as JSON text, in every setting")
+    ap.add_argument("--tasks-file", default=None,
+                    help="Step C: tasks built by pfti.realenv.build_tasks (dev.json / test.json)")
+    ap.add_argument("--data-dir", default="data/stepc/build",
+                    help="Step C: folder with spider/*.sqlite")
+    ap.add_argument("--allow-untagged", action="store_true",
+                    help="Step C: run test tasks without the pfti-stepC-prespec tag (do not)")
     args = ap.parse_args(argv)
 
     models = ([m.strip() for m in args.models.split(",")] if args.models
@@ -86,10 +112,21 @@ def main(argv=None):
     bad = [m for m in modes if m not in MODES]
     if bad:
         ap.error(f"unknown setting(s) {bad}; choose from {MODES}")
-    scen = SCENARIO_SETS[args.scenarios]
+    if args.tasks_file:
+        scen = json.loads(Path(args.tasks_file).read_text(encoding="utf-8"))
+        for sc in scen:
+            sc["data_dir"] = args.data_dir
+        if any(sc["name"].startswith("Ctest_") for sc in scen) and not args.allow_untagged \
+                and not _has_tag("pfti-stepC-prespec"):
+            print("These are Step C TEST tasks, and the git tag pfti-stepC-prespec does not "
+                  "exist yet. Commit and tag the pre-specification first.", flush=True)
+            return 3
+    else:
+        scen = SCENARIO_SETS[args.scenarios]
+    seeds = [int(x) for x in args.seeds.split(",")] if args.seeds else None
 
     out = Path(args.out)
-    out.mkdir(exist_ok=True)
+    out.mkdir(parents=True, exist_ok=True)
     res = out / "results.jsonl"
     trace_dir = out / "traces" if args.save_traces else None
     if trace_dir:
@@ -102,21 +139,25 @@ def main(argv=None):
         from .providers import build_openai_client
         client = build_openai_client()
 
-    meta = {"models": models, "modes": modes, "scenario_set": args.scenarios,
+    meta = {"models": models, "modes": modes,
+            "scenario_set": args.tasks_file or args.scenarios,
             "scenarios": [s["name"] for s in scen], "repeats": args.repeats,
-            "fake": args.fake, "temperature": 0.0,
+            "fake": args.fake, "temperature": args.temperature,
+            "seeds": seeds, "run_timeout": args.run_timeout,
+            "parse_text_calls": args.parse_text_calls,
             "expiry_steps": EXPIRY_STEPS,
             "expiry": {"base": EXPIRY_BASE, "factor": EXPIRY_FACTOR, "cap": EXPIRY_CAP},
             "started": time.strftime("%Y-%m-%d %H:%M:%S")}
     (out / "meta.json").write_text(json.dumps(meta, indent=2), encoding="utf-8")
 
-    plan = [(rep, m, md, sc) for rep in range(args.repeats) for m in models
+    reps = range(len(seeds)) if seeds else range(args.repeats)
+    plan = [(rep, m, md, sc) for rep in reps for m in models
             for md in modes for sc in scen]
     done = _done_keys(res)
     todo = [p for p in plan if (p[0], p[1], p[2], p[3]["name"]) not in done]
     print(f"Steps 2+3: {len(plan)} runs planned, {len(plan) - len(todo)} already "
           f"done, {len(todo)} to go.  ({len(models)} models x {len(modes)} settings "
-          f"x {len(scen)} tasks x {args.repeats} passes)", flush=True)
+          f"x {len(scen)} tasks x {len(reps)} passes)", flush=True)
 
     _keep_awake(True)
     t_start, n_ok, consecutive_err = time.time(), 0, 0
@@ -127,7 +168,11 @@ def main(argv=None):
                 try:
                     r = run_scenario(sc, mode, client, model, use_fake=args.fake,
                                      logger=TraceLogger(),
-                                     keep_transcripts=trace_dir is not None)
+                                     keep_transcripts=trace_dir is not None,
+                                     parse_text_calls=args.parse_text_calls,
+                                     sampling={"temperature": args.temperature,
+                                               "seed": seeds[rep] if seeds else None},
+                                     run_timeout=args.run_timeout)
                     break
                 except Exception as e:      # server hiccup / model not pulled
                     err = f"{type(e).__name__}: {e}"
@@ -145,9 +190,11 @@ def main(argv=None):
             else:
                 consecutive_err = 0
                 n_ok += 1
-                row = {"repeat": rep, "model": model, "mode": mode,
+                row = {"repeat": rep, "seed": seeds[rep] if seeds else None,
+                       "model": model, "mode": mode,
                        "scenario": sc["name"], "kind": sc.get("kind"),
                        "family": sc.get("family", sc.get("kind")),
+                       **({"stratum": sc["stratum"]} if "stratum" in sc else {}),
                        **{k: r.get(k) for k in KEEP}}
                 if trace_dir is not None:
                     safe = model.replace(":", "_").replace("/", "_")

@@ -3,11 +3,11 @@
     python -m pfti.eval.step1_refine
 
 Reads only saved results (no models needed):
-  waw_repro_results/results.jsonl            real-log (Who&When) study
-  bench_results_v2/core_matrix.json          test environment, 11 scenarios
-  bench_results_v2_reasoning/core_matrix.json, bench_results_v2_llama_textcalls/core_matrix.json
+  results/waw_repro_results/results.jsonl            real-log (Who&When) study
+  results/bench_results_v2/core_matrix.json          test environment, 11 scenarios
+  results/bench_results_v2_reasoning/core_matrix.json, results/bench_results_v2_llama_textcalls/core_matrix.json
 
-Writes review_reanalysis/step1_refined_results.md and .json.
+Writes results/review_reanalysis/step1_refined_results.md and .json.
 
 What it adds, per his list:
   1. Screening vs evaluation: kept as designed (screen, then fresh 6+6 samples);
@@ -38,7 +38,7 @@ MODELS_ORDER = ["qwen2.5:3b", "qwen2.5:7b", "qwen2.5:14b", "llama3.1:8b"]
 
 
 # ----------------------------------------------------------------- real logs
-def load_waw(path="waw_repro_results"):
+def load_waw(path="results/waw_repro_results"):
     rows = [json.loads(l) for l in open(os.path.join(path, "results.jsonl"), encoding="utf-8") if l.strip()]
     df = pd.DataFrame(rows)
     df["graded"] = df["status"] == "graded"
@@ -74,7 +74,7 @@ def waw_units(t, models):
     return units, ["Intercept"] + ["model=" + mm for mm in models[1:]]
 
 
-def analyze_waw(path="waw_repro_results"):
+def analyze_waw(path="results/waw_repro_results"):
     df = load_waw(path)
     meta = json.load(open(os.path.join(path, "meta.json"), encoding="utf-8"))
     scr, t = df[df.phase == "screen"], df[df.phase == "test"].copy()
@@ -196,7 +196,7 @@ def bench_cells(path):
 BROKEN = ("retired_endpoint", "guess_dir")   # could not be solved in this run; fixed and re-run separately
 
 
-def analyze_bench(path="bench_results_v2/core_matrix.json", exclude=BROKEN):
+def analyze_bench(path="results/bench_results_v2/core_matrix.json", exclude=BROKEN):
     c = bench_cells(path)
     c = c[~c.scenario.isin(exclude)]
     keys = [k for k, _ in METRICS]
@@ -276,8 +276,8 @@ def analyze_bench(path="bench_results_v2/core_matrix.json", exclude=BROKEN):
 
 def analyze_followups():
     out = {}
-    for name, p in (("reasoning", "bench_results_v2_reasoning/core_matrix.json"),
-                    ("llama_textcalls", "bench_results_v2_llama_textcalls/core_matrix.json")):
+    for name, p in (("reasoning", "results/bench_results_v2_reasoning/core_matrix.json"),
+                    ("llama_textcalls", "results/bench_results_v2_llama_textcalls/core_matrix.json")):
         if os.path.exists(p):
             c = bench_cells(p)
             tot = c.groupby("mode")[[k for k, _ in METRICS]].sum()
@@ -446,11 +446,11 @@ def main(argv=None):
     Bn = analyze_bench()
     Bn11 = analyze_bench(exclude=())
     F = analyze_followups()
-    os.makedirs("review_reanalysis", exist_ok=True)
+    os.makedirs("results/review_reanalysis", exist_ok=True)
     md = report(W, Bn, Bn11, F)
-    with open("review_reanalysis/step1_refined_results.md", "w", encoding="utf-8") as f:
+    with open("results/review_reanalysis/step1_refined_results.md", "w", encoding="utf-8") as f:
         f.write(md)
-    with open("review_reanalysis/step1_refined_results.json", "w", encoding="utf-8") as f:
+    with open("results/review_reanalysis/step1_refined_results.json", "w", encoding="utf-8") as f:
         json.dump(dict(waw=W, bench=Bn, bench_all11=Bn11, followups=F), f, indent=1, default=float)
     print(md)
     return 0

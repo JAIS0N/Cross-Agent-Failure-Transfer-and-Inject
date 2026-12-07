@@ -1,5 +1,5 @@
 """Who&When real-LLM study plumbing, validated offline on the REAL logs with
-the deterministic fake (no Ollama). Skips if whoandwhen_data/ is absent."""
+the deterministic fake (no Ollama). Skips if data/whoandwhen/ is absent."""
 import os
 
 import pytest
@@ -8,7 +8,7 @@ from pfti.eval.whoandwhen import DATA
 from pfti.eval import whoandwhen_llm as W
 
 pytestmark = pytest.mark.skipif(not os.path.isdir(DATA),
-                                reason="whoandwhen_data/ not present")
+                                reason="data/whoandwhen/ not present")
 
 
 def test_finds_real_code_exec_transfer_cases():

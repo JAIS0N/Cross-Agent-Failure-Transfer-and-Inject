@@ -1,6 +1,6 @@
 """What happens after a warning? Harm analysis from saved traces.
 
-    python -m pfti.bench.trace_report bench_results_v2
+    python -m pfti.bench.trace_report results/bench_results_v2
 
 Needs a run made with `run_all --save-traces`. For every warning delivered
 in inject mode it records whether the warning was right (the held call
@@ -122,7 +122,7 @@ def build(trace_dir):
 
 def main(argv=None):
     argv = argv if argv is not None else sys.argv[1:]
-    out_dir = Path(argv[0] if argv else "bench_results")
+    out_dir = Path(argv[0] if argv else "results/bench_results")
     md = build(out_dir / "traces")
     (out_dir / "trace_report.md").write_text(md, encoding="utf-8")
     print(md)
