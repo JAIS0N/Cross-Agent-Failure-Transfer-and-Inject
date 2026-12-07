@@ -199,3 +199,54 @@ def test_harness_runs_a_real_task_with_the_fake():
     v2 = run_scenario(sc, "pfti4", FakeLLM(), "fake", use_fake=True)
     assert not off["success"] and v2["success"]
     assert v2["held_tp"] == 2 and v2["held_fp"] == 0 and v2["oracle_mismatch"] == 0
+
+
+# ------------------------------------------- corrected v2 (exploratory) --
+
+def test_corrected_v2_is_v2_on_the_simulator():
+    """One disk in the simulator: pfti4_vol must give exactly pfti4's results."""
+    from pfti.bench.core_matrix import run_scenario
+    from pfti.bench.providers import FakeLLM
+    from pfti.bench.scenarios_llm import SCENARIO_SETS
+    for sc in SCENARIO_SETS["step4all"]:
+        a = run_scenario(sc, "pfti4", FakeLLM(), "fake", use_fake=True)
+        b = run_scenario(sc, "pfti4_vol", FakeLLM(), "fake", use_fake=True)
+        for k in a:
+            if k not in ("seconds", "events", "mode"):
+                assert a[k] == b[k], (sc["name"], k)
+
+
+def test_volume_functions():
+    from pfti.core.cause import Cause
+    from pfti.core import volume as V
+    vol = lambda p: "/out" if str(p).startswith("/out") else "/"
+    c = V.cause_of_v("write_file", {"path": "/out/a", "content": "x"}, "QuotaExceeded", vol)
+    assert (c.kind, c.name) == ("disk", "/out")
+    assert V.applies_v(c, "write_file", {"path": "/out/b", "content": "xy"}, vol)
+    assert not V.applies_v(c, "write_file", {"path": "/scratch/b", "content": "xy"}, vol)
+    assert not V.same_cause_success_v(c, "write_file", {"path": "/scratch/b", "content": "x"}, vol)
+    g = Cause("QuotaExceeded", "disk", "*")
+    assert V.applies_v(g, "write_file", {"path": "/scratch/b", "content": "x"}, vol)
+
+
+@docker
+def test_corrected_v2_keeps_the_full_volume_warning():
+    from pfti.bench.core_matrix import run_scenario
+    from pfti.bench.providers import FakeLLM
+    setup = "mkdir -p /scratch\ncat /dev/zero > /out/.r 2>/dev/null; true\n"
+    sc = {"name": "fullvol", "kind": "bash", "strict": False,
+          "sandbox": {"setup": setup, "tmpfs": ["/out:rw,size=64k,mode=755"], "files": {},
+                      "ro_volumes": []},
+          "agents": [{"id": a, "task": f"save to /out/{a}.txt",
+                      "script": {"primary": ["run_code", {"code": f"echo ok > /out/{a}.txt"}],
+                                 "alt": ["run_code", {"code": f"echo ok > /scratch/{a}.txt"}]}}
+                     for a in ("A", "B", "C")],
+          "success": {"kind": "bash", "not_aborted": [],
+                      "judged": {a: {"output": "ok\n", "paths": [f"/out/{a}.txt", f"/scratch/{a}.txt"]}
+                                 for a in ("B", "C")}}}
+    v2 = run_scenario(sc, "pfti4", FakeLLM(), "fake", use_fake=True)
+    vol = run_scenario(sc, "pfti4_vol", FakeLLM(), "fake", use_fake=True)
+    # frozen v2: B's success in /scratch retires the warning, C is not warned
+    assert v2["held_tp"] == 1 and v2["retired"] >= 1
+    # corrected: the /out warning survives B's /scratch write; C is warned too
+    assert vol["held_tp"] == 2 and vol["success"]

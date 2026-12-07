@@ -1,8 +1,9 @@
-# Step C pre-specification (DRAFT, not yet frozen)
+# Step C pre-specification
 
 Status: Prof. Hailu approved the plan on Nov 29, 2026 ("Just go ahead and start the next step. Use small
-LLM is fine"; a small paid model is allowed and will be reimbursed). Items still marked **[DECIDE]** must be
-settled before this file is committed and tagged `pfti-stepC-prespec`. The runner refuses to run test tasks
+LLM is fine"; a small paid model is allowed and will be reimbursed). The two open decisions (sections 8
+and 10) were settled by Prof. Hailu on Dec 6, 2026, before any test run; this file is then committed and
+tagged `pfti-stepC-prespec`. The runner refuses to run test tasks
 until that tag exists (`pfti stepc freeze` creates it). Nothing in the test set has been run.
 
 Design under test: PFTI v2 exactly as tagged `pfti-frozen-v1` (see `FROZEN.md`). No change to the design
@@ -23,6 +24,7 @@ or any threshold.
 | none (`off`) | baseline |
 | v2 (`pfti4`) | treatment, frozen |
 | v1 (`inject`) | secondary comparison only |
+| corrected v2 (`pfti4_vol`) | exploratory side comparison, full-disk tasks only (section 8) |
 
 ## 3. Tasks
 
@@ -104,7 +106,8 @@ or any threshold.
 - Temperature 0.7, seeds 11, 12, 13, the same in every setting (per-call seeds derive from seed, task,
   model, agent and turn, not from the setting). Replies capped at 512 tokens.
 - Tool calls written as JSON text are executed in every setting (`--parse-text-calls`).
-- Size: 48 tasks x 3 settings x 3 seeds = 432 runs per model.
+- Size: 48 tasks x 3 settings x 3 seeds = 432 runs per model, plus the side comparison: 8 full-disk
+  tasks x 3 seeds = 24 runs per model.
 
 ## 6. Primary analysis
 
@@ -136,8 +139,31 @@ task: v2 describes "disk full" as affecting every write (`disk *`), so when the 
 file in /scratch, that success retired the warning, and the third agent met the full /out unwarned. v1
 has no retirement and warned both. This comes from the frozen design (one disk assumed), not from the
 sandbox. v2 is not changed. We therefore expect v2 to do worse than v1 on `full_volume` tasks and report
-results per obstacle type. **[DECIDE, Prof. Hailu: keep v2 frozen as is (proposed), or also run a
-corrected v2 that names the full volume, as an extra secondary setting.]**
+results per obstacle type, and report this as a known weakness.
+
+**Decision (Prof. Hailu, Dec 6).** v2 stays frozen and is the main analysis. The main test stays frozen v2
+versus none. In addition, a corrected v2 is run as a side comparison, under three conditions:
+
+1. *The correction is written here and committed before any test run.* Correction: "disk full" is
+   tracked per storage volume. The cause of a "disk full" failure is named by the mount point of the
+   volume that holds the file (`disk /out` instead of `disk *`); the warning applies only to writes on that
+   volume, and only a successful write on that same volume ends it. A write in /scratch no longer ends the
+   warning for the full /out. Code: `pfti/core/volume.py` (setting `pfti4_vol`); the sandbox reports the
+   mount point of a path (`_mount_of`). Nothing else differs from v2: same matching, same classifier, same
+   expiry, same hold-once, same messages.
+2. *It is labelled exploratory in advance.* It is not part of H1 or H2 and cannot become the main result,
+   however well it does. The report puts it in its own section.
+3. *It is run only on the 8 full-disk test tasks.* On every other task it behaves exactly like v2 by
+   design: the correction touches only "disk full" causes, and no other task has a full volume. (Checked:
+   with the simulator, the per-volume functions give the same decisions as v2 on all tasks; tests in
+   `pfti/tests/test_stepC_realenv.py`.)
+
+Why (Prof. Hailu): with only 8 tasks per obstacle type the per-type intervals are wide, so the side
+comparison measures the cost of the weakness directly. Reported, descriptive only: completion of corrected
+v2, v2 and none on the full-disk tasks (mean per-task differences with bootstrap intervals), and held calls
+that would have failed / would have worked and missed repeats for v2 and corrected v2. On the development
+full-disk task with the scripted model, corrected v2 held both later writes to /out and completed the task;
+v2 held one.
 
 ## 9. Real logs
 
@@ -148,9 +174,31 @@ as exploratory.
 
 ## 10. Matching test
 
-Matching is scored against the sandbox's ground truth (held calls that would really have failed versus
-held calls that would have worked), which no one on the project writes. **[DECIDE: drop the separate
-hand-written pair test (proposed), or keep it with pairs written by someone outside the project.]**
+**Decision (Prof. Hailu, Dec 6).** The matching test uses the calls the models really make and the
+labels the sandbox really gives. Neither is written by anyone on the project. **This replaces the
+hand-written pairs promised earlier (Section 8 of the study plan):** hand-written pairs test the matcher
+on calls we imagined, and their labels are our own judgement; here the calls come from the models and the
+labels from the sandbox's own errors. Four conditions:
+
+1. *Offline over the no-PFTI logs.* v2's matcher (the frozen functions, with its store, classifier,
+   expiry and retirement) is replayed call by call over the logs of the no-PFTI runs, without showing
+   anything to any agent (`pfti/eval/stepC_matching.py`). In v2 runs warnings change the later calls, so
+   those runs cannot give a clean matching score; their held calls that would have worked and their
+   missed repeats are reported separately. (Check: replaying v2 runs reproduces every live v2 decision;
+   test `test_replay_matches_live_v2_on_every_simulated_task`.)
+2. *A warning is correct only if the later call failed because of the same obstacle,* not for any reason.
+   The obstacle is read from the sandbox's error: read-only /out (permission error on a path under /out),
+   full /out ("disk full" error on a path under /out), renamed table ("no such table: T"), revoked read
+   ("access to T.… is prohibited"); and the warning must come from a teammate's failure at that same
+   obstacle. A call that fails because of an SQL mistake, a typo or a missing file does not count; on the
+   no-obstacle tasks every warning is wrong.
+3. *Two groups:* later calls identical to a teammate's failed call (same tool, same arguments), and later
+   calls that differ. A "later call" is any call made after at least one teammate's failure.
+4. *The paper states that this replaces the hand-written pairs, and why* (above).
+
+Reported, descriptive: correct warnings, wrong warnings, missed (no warning, but the call failed at the
+same obstacle as a teammate), and calls with no warning that were fine; precision and recall, for all
+later calls, for the two groups, and per obstacle type.
 
 ## 11. Development-set changes (Dec 6, after the first real-model dev run, before any test run)
 
@@ -178,5 +226,8 @@ saved its output in two parts); this applies equally in every setting and is not
 - Task lists built on the lab PC in the pinned image (`data/stepc/tasks/`, SHA-256 in `build_report.json`).
 - Analysis code written and checked: the exact test matches brute force on small cases.
 - Development-run results kept in `results/stepC_dev_r1`-`r3` (and `results/stepC_dev_paid`).
+- Exploratory side comparison and matching test (sections 8 and 10) written and tested before any test
+  run; the per-call log now also records the error message PFTI was given (logging only; all 468
+  simulator combinations still identical to `pfti-frozen-v1`).
 - Every step runs through the `pfti` command (`pfti stepc setup | dev | freeze | test | analyze`), with
   the settings above in `configs/experiments.toml` (section `[stepc]`).

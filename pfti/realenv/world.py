@@ -18,6 +18,7 @@ from __future__ import annotations
 
 import inspect
 import os
+import posixpath
 from collections import Counter
 
 from ..envs.tools import ToolError
@@ -71,6 +72,7 @@ class RealWorld:
         self.agent = None
         self.agent_ok = []            # (agent, tool, args, raw output) of successes
         self.perm_cache = {}
+        self.volume_cache = {}
         self.mismatch = 0             # shadow and main disagreed
         self.rebuilds = 0
         # the simulator World's fields the harness reports on
@@ -96,6 +98,15 @@ class RealWorld:
             self.perm_cache[prefix] = (("rw" if o.get("w") else "ro")
                                        if o.get("exists") else None)
         return self.perm_cache[prefix]
+
+    def volume_of(self, path):
+        """Storage volume (mount point) of a path, as `df` shows it. Used
+        only by the corrected-v2 side comparison (core/volume.py)."""
+        d = posixpath.dirname(posixpath.normpath("/" + str(path).lstrip("/"))) or "/"
+        if d not in self.volume_cache:
+            r = self.main.call("_mount_of", {"path": d})
+            self.volume_cache[d] = (r.get("out") or {}).get("mount", "/")
+        return self.volume_cache[d]
 
     # ---------------------------------------------------------- ground truth
     def _sync_shadow(self):

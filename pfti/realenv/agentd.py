@@ -147,7 +147,19 @@ def _select(query):
         con.close()
 
 
-HARNESS = {"_writable": _writable, "_read_any": _read_any, "_select": _select}
+def _mount_of(path):
+    """The mount point (storage volume) holding `path`, as `df` shows it.
+    For a file not yet created, its nearest existing folder is used."""
+    p = os.path.abspath(path)
+    while not os.path.exists(p):
+        p = os.path.dirname(p)
+    while not os.path.ismount(p):
+        p = os.path.dirname(p)
+    return {"mount": p}
+
+
+HARNESS = {"_writable": _writable, "_read_any": _read_any, "_select": _select,
+           "_mount_of": _mount_of}
 
 
 def main():

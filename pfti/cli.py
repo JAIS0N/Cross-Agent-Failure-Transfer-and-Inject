@@ -243,10 +243,18 @@ def stepc_dev(args, c, t):
 
 def stepc_test(args, c, t):
     models = [c["paid_model"]] if args.paid else c["local_models"]
-    out = c["results_test"] + ("_paid" if args.paid else "")
-    t.py("pfti.bench.run_step23", *_runner_args(c, f"{c['tasks_dir']}/test.json", models,
-                                                 c["modes"], c["seeds"], out),
-         env=_stepc_env(c, args.paid))
+    sfx = "_paid" if args.paid else ""
+    tasks = f"{c['tasks_dir']}/test.json"
+    env = _stepc_env(c, args.paid)
+    # main test: none / v2 (frozen) / v1
+    t.py("pfti.bench.run_step23", *_runner_args(c, tasks, models, c["modes"], c["seeds"],
+                                                 c["results_test"] + sfx), env=env)
+    # side comparison (exploratory): corrected v2 on the full-disk tasks only
+    if c.get("side_mode") and not getattr(args, "no_side", False):
+        t.py("pfti.bench.run_step23",
+             *_runner_args(c, tasks, models, [c["side_mode"]], c["seeds"],
+                           c["results_side"] + sfx),
+             "--only-obstacle", c["side_obstacle"], env=env)
 
 
 def stepc_freeze(args, c, t):
@@ -271,7 +279,10 @@ def stepc_analyze(args, c, t):
     dirs = [d for d in (c["results_test"], c["results_test"] + "_paid") if (ROOT / d).exists()]
     if not dirs:
         raise SystemExit("No Step C test results yet.")
-    t.py("pfti.eval.stepC_analyze", *dirs, "--out", f"{c['results_test']}/report.md")
+    side = [d for d in (c["results_side"], c["results_side"] + "_paid") if (ROOT / d).exists()]
+    extra = ["--side", *side] if side else []
+    t.py("pfti.eval.stepC_analyze", *dirs, *extra, "--tasks", f"{c['tasks_dir']}/test.json",
+         "--out", f"{c['results_test']}/report.md")
 
 
 STEPC = {"setup": stepc_setup, "dev": stepc_dev, "freeze": stepc_freeze,
@@ -309,6 +320,8 @@ def build_parser():
         q = s.add_parser(name, help=h)
         q.add_argument("--paid", action="store_true",
                        help="use the paid model from the config (needs PFTI_API_KEY)")
+    q.add_argument("--no-side", action="store_true",
+                   help="skip the exploratory side comparison (corrected v2, full-disk tasks)")
     q = s.add_parser("freeze", help="commit and tag the pre-specification")
     q.add_argument("--push", action="store_true", help="also push the commit and tag")
     s.add_parser("analyze", help="pre-specified analysis of the test results")

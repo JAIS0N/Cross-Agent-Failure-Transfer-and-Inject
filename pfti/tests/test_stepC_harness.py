@@ -71,3 +71,16 @@ def test_runner_seeds_option(tmp_path):
     meta = json.loads((tmp_path / "meta.json").read_text())
     assert meta["temperature"] == 0.7 and meta["seeds"] == [11, 12, 13]
     assert meta["parse_text_calls"] is True and meta["run_timeout"] == 600
+
+
+def test_only_obstacle_filter(tmp_path):
+    import json as _j
+    from pfti.bench import run_step23
+    tasks = [{"name": "Cdev_a", "stratum": {"obstacle": "none"}},
+             {"name": "Cdev_b", "stratum": {"obstacle": "full_volume"}}]
+    f = tmp_path / "t.json"
+    f.write_text(_j.dumps(tasks))
+    import pytest as _p
+    with _p.raises(SystemExit):
+        run_step23.main(["--tasks-file", str(f), "--only-obstacle", "nothing", "--fake",
+                         "--models", "fake", "--modes", "off", "--out", str(tmp_path / "o")])

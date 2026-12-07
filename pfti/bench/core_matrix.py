@@ -107,6 +107,11 @@ VARIANTS = {
     # Step B: the "what worked" line switched off, everything else as pfti4
     "pfti4_noalt":    dict(content="reason", strength="hold_once", channel="tool",
                            match="cause", classify=True, expire=True),
+    # Step C, exploratory side comparison (Prof. Hailu, Dec 6): v2 with "disk
+    # full" tracked per storage volume (core/volume.py). Not part of the
+    # frozen design; identical to pfti4 wherever there is one disk.
+    "pfti4_vol":      dict(content="alternative", strength="hold_once", channel="tool",
+                           match="cause", classify=True, expire=True, volume=True),
 }
 MODES = ("off", "shadow") + tuple(VARIANTS)
 STEP4_MODES = ("off", "inject", "pfti4", "pfti4_noclass", "pfti4_noexpire", "pfti4_nocause")
@@ -307,6 +312,16 @@ def _run_agent(client, model, agent, task, script, world, store, matcher,
     if hasattr(world, "begin_agent"):
         world.begin_agent(agent)
     spec = VARIANTS.get(mode)
+    # cause functions: frozen v2 (core/cause.py), or the per-volume correction
+    # (core/volume.py, exploratory) for settings with volume=True
+    if spec is not None and spec.get("volume"):
+        from ..core import volume as _vol
+        _vof = getattr(world, "volume_of", _vol.single_disk)
+        f_applies = lambda c, n, a: _vol.applies_v(c, n, a, _vof)
+        f_cause_of = lambda n, a, cls: _vol.cause_of_v(n, a, cls, _vof)
+        f_same = lambda c, n, a: _vol.same_cause_success_v(c, n, a, _vof)
+    else:
+        f_applies, f_cause_of, f_same = applies, cause_of, same_cause_success
     # the fake needs the embedded script; a real model must not see it
     base_task = strip_script(task)
     if spec is not None and spec["strength"] == "notify":
@@ -383,7 +398,7 @@ def _run_agent(client, model, agent, task, script, world, store, matcher,
         if sig is not None and mode != "off":
             if spec is not None and "match" in spec:
                 hits = _step4_hits(spec, name, pargs, sig, store, matcher,
-                                   agent, step, ctr)
+                                   agent, step, ctr, applies_fn=f_applies)
             else:
                 hits = matcher.check(sig, store, exclude_agent=agent,
                                      current_step=step)
@@ -471,7 +486,7 @@ def _run_agent(client, model, agent, task, script, world, store, matcher,
                 for r in store.records:
                     c = getattr(r, "cause", None)
                     if c is not None and not getattr(r, "retired", False) \
-                            and same_cause_success(c, name, pargs):
+                            and f_same(c, name, pargs):
                         r.retired = True
                         ctr.retired += 1
                         ctr.cause_life[c] = EXPIRY_BASE     # fixed: start afresh
@@ -520,7 +535,7 @@ def _run_agent(client, model, agent, task, script, world, store, matcher,
                             episode, step)
             # Step 4: what broke, and is it an obstacle or the agent's own
             # mistake (both from what the tool reported, never hidden state)
-            rec.cause = cause_of(name, pargs, e.public_class)
+            rec.cause = f_cause_of(name, pargs, e.public_class)
             rec.kind = classify(e.public_class)
             rec.retired = False
             if spec is not None and spec.get("expire") and rec.cause is not None:
@@ -570,13 +585,13 @@ def _evidence_expiry(rec, step, store, ctr):
     rec.step, rec.life = step, life
 
 
-def _step4_hits(spec, name, args, sig, store, matcher, agent, step, ctr):
+def _step4_hits(spec, name, args, sig, store, matcher, agent, step, ctr, applies_fn=applies):
     """Matches for the Step 4 settings: old or cause-based matching, then
     the classifier and expiry filters."""
     if spec["match"] == "cause":
         cand = [r for r in store.records
                 if r.agent != agent and getattr(r, "cause", None) is not None
-                and applies(r.cause, name, args)
+                and applies_fn(r.cause, name, args)
                 and not _visible_state_changed(r.sig, sig)]
     else:
         cand = matcher.check(sig, store, exclude_agent=agent)
@@ -610,7 +625,10 @@ def _log_post(logger, episode, step, agent, tool, args, sig, err):
     logger.log(episode=episode, step=step, agent=agent,
                event_type="post_call", tool=tool, args=args, signature=sig,
                outcome="fail" if err else "ok",
-               error_class=err.error_class if err else None)
+               error_class=err.error_class if err else None,
+               # what PFTI was told (for offline matching replays, Step C)
+               public_class=err.public_class if err else None,
+               error_msg=err.public_msg if err else None)
 
 
 def _success(scenario, world, ctr):

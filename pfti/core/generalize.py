@@ -152,12 +152,20 @@ class LearningLayer:
         if not cand:
             return None
         base_H = _entropy([ok for _p, ok in grec.hit_log])
-        best_dim, best_gain = None, 0.0
-        for d in cand:
+        best_dim, best_key = None, None
+        # Deterministic: on equal gain prefer the dimension with fewer distinct
+        # values (a per-call identifier such as `path` separates perfectly but
+        # generalizes to nothing), then the name. Iterating the set directly
+        # made the choice depend on Python's hash seed.
+        for d in sorted(cand):
             gain = base_H - _cond_entropy(grec.hit_log, d)
-            if gain > best_gain:
-                best_dim, best_gain = d, gain
-        return best_dim if best_gain > 1e-9 else None
+            if gain <= 1e-9:
+                continue
+            n_vals = len({dict(p).get(d, "__none__") for p, _ in grec.hit_log})
+            key = (round(gain, 9), -n_vals)
+            if best_key is None or key > best_key:
+                best_dim, best_key = d, key
+        return best_dim
 
     def _partition(self, instances, dim):
         groups = {}

@@ -17,6 +17,14 @@ Primary (unit = task):
       (no-obstacle) tasks; two-sided permutation test over the stratum labels
       (100,000 random relabellings, seed 2026; the exact count is too large).
 Everything else is descriptive.
+
+Exploratory side comparison (decided Dec 6, before any test run): corrected v2
+(full-disk warning tracked per storage volume, setting pfti4_vol) on the
+full-disk tasks only, next to frozen v2 and none on the same tasks. It is
+labelled exploratory and can never replace the main result. On every other
+task it is identical to v2 by design, so it is not run there.
+
+Matching test: pfti.eval.stepC_matching (offline replay over no-PFTI runs).
 Errored runs are excluded and listed; a setting with more than 5% excluded
 is flagged.
 """
@@ -30,7 +38,7 @@ from fractions import Fraction
 from pathlib import Path
 
 SEED = 2026
-SETTINGS = {"off": "none", "pfti4": "v2", "inject": "v1"}
+SETTINGS = {"off": "none", "pfti4": "v2", "inject": "v1", "pfti4_vol": "v2 corrected"}
 
 
 def load(dirs):
@@ -196,12 +204,61 @@ def report(dirs):
     return "\n".join(L) + "\n"
 
 
+def side_report(rows, side_rows, obstacle="full_volume"):
+    """Exploratory: corrected v2 vs frozen v2 vs none on the full-disk tasks."""
+    side_tasks = {r["scenario"] for r in side_rows
+                  if r.get("stratum", {}).get("obstacle") == obstacle}
+    allr = [r for r in rows + side_rows if r["scenario"] in side_tasks]
+    L = ["## Exploratory side comparison (not a test; cannot replace the main result)", "",
+         "Corrected v2 tracks the full-disk warning per storage volume, so a successful write "
+         "to another volume no longer ends it. Run on the full-disk tasks only; on all other "
+         "tasks it is identical to v2 by design.", ""]
+    if not side_tasks:
+        return L + ["(no side runs found)", ""]
+    rates = {m: task_rates(allr, m)[0] for m in ("off", "pfti4", "pfti4_vol")}
+    L += ["| setting | completed runs | tasks |", "|---|---|---|"]
+    for m in ("off", "pfti4", "pfti4_vol"):
+        k = sum(v[0] for v in rates[m].values())
+        n = sum(v[1] for v in rates[m].values())
+        L.append(f"| {SETTINGS[m]} | {k}/{n} | {len(rates[m])} |")
+    for a, b in (("pfti4_vol", "pfti4"), ("pfti4_vol", "off")):
+        d, _ = diffs(allr, a, b)
+        vals = [d[t] for t in sorted(d)]
+        if vals:
+            lo, hi = bootstrap_ci(vals)
+            L.append(f"\n{SETTINGS[a]} minus {SETTINGS[b]} over {len(vals)} tasks: "
+                     f"{float(sum(vals)) / len(vals):+.3f} [95% CI {lo:+.3f}, {hi:+.3f}] "
+                     f"(descriptive)")
+    c = counters(allr)
+    L += ["", "| setting | held, would have failed | held, would have worked | missed |",
+          "|---|---|---|---|"]
+    for m in ("v2", "v2 corrected"):
+        if m in c:
+            L.append(f"| {m} | {c[m]['held_tp']} | {c[m]['held_fp']} | {c[m]['missed']} |")
+    return L + [""]
+
+
+def full_report(dirs, side_dirs=(), tasks_file=None):
+    text = report(dirs)
+    rows, _ = load(dirs)
+    if side_dirs:
+        side_rows, _ = load(side_dirs)
+        text += "\n" + "\n".join(side_report(rows, side_rows))
+    if tasks_file:
+        from .stepC_matching import report as matching_report
+        v2 = [r for r in rows if r["mode"] == "pfti4"]
+        text += "\n" + matching_report(dirs, tasks_file, v2)
+    return text
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("dirs", nargs="+")
+    ap.add_argument("--side", nargs="*", default=[], help="side-comparison result folders")
+    ap.add_argument("--tasks", default=None, help="test.json, for the matching test")
     ap.add_argument("--out", default=None)
     a = ap.parse_args(argv)
-    text = report(a.dirs)
+    text = full_report(a.dirs, a.side, a.tasks)
     if a.out:
         Path(a.out).write_text(text, encoding="utf-8")
     print(text)

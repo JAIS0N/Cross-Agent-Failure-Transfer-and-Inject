@@ -101,6 +101,9 @@ def main(argv=None):
                     help="Step C: tasks built by pfti.realenv.build_tasks (dev.json / test.json)")
     ap.add_argument("--data-dir", default="data/stepc/build",
                     help="Step C: folder with spider/*.sqlite")
+    ap.add_argument("--only-obstacle", default=None,
+                    help="Step C side comparison: run only tasks with this obstacle "
+                         "(e.g. full_volume)")
     ap.add_argument("--allow-untagged", action="store_true",
                     help="Step C: run test tasks without the pfti-stepC-prespec tag (do not)")
     args = ap.parse_args(argv)
@@ -114,6 +117,11 @@ def main(argv=None):
         ap.error(f"unknown setting(s) {bad}; choose from {MODES}")
     if args.tasks_file:
         scen = json.loads(Path(args.tasks_file).read_text(encoding="utf-8"))
+        if args.only_obstacle:
+            scen = [sc for sc in scen
+                    if sc.get("stratum", {}).get("obstacle") == args.only_obstacle]
+            if not scen:
+                ap.error(f"no task has the obstacle {args.only_obstacle!r}")
         for sc in scen:
             sc["data_dir"] = args.data_dir
         if any(sc["name"].startswith("Ctest_") for sc in scen) and not args.allow_untagged \
@@ -142,6 +150,7 @@ def main(argv=None):
     meta = {"models": models, "modes": modes,
             "scenario_set": args.tasks_file or args.scenarios,
             "scenarios": [s["name"] for s in scen], "repeats": args.repeats,
+            "only_obstacle": args.only_obstacle,
             "fake": args.fake, "temperature": args.temperature,
             "seeds": seeds, "run_timeout": args.run_timeout,
             "parse_text_calls": args.parse_text_calls,

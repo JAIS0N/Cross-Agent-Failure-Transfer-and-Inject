@@ -83,7 +83,8 @@ error class. `scenarios/*.yaml`: the prototype's scripted scenarios.
 
 ### `pfti/eval/`: analyses
 One module per experiment, named after it (`step23_analyze`, `step4_analyze`, `stepB_analyze`,
-`stepC_analyze`, `waw_repro_analyze`, ...). Shared statistics: `glmm_aghq.py` (maximum-likelihood mixed
+`stepC_analyze`, `waw_repro_analyze`, ...). `stepC_matching.py` replays v2's matcher offline over the
+no-PFTI Step C logs and scores it against the sandbox's errors (the matching test). Shared statistics: `glmm_aghq.py` (maximum-likelihood mixed
 logistic model), `stepA_clustered.py` (task-clustered comparisons). `whoandwhen*.py` and `waw_repro*.py`
 are the real-log studies. `runner.py`, `shadow.py`, `metrics.py` serve the prototype's scripted runs.
 
@@ -125,10 +126,12 @@ token count. Traces hold full transcripts. Runs are resumed by skipping rows alr
 ## 6. Frozen parts
 
 - `pfti/core/`, `VARIANTS["pfti4"]`, the expiry constants and `render_warning` are the design tested in
-  Round 3 and Step C (`docs/FROZEN.md`). `pfti/tests/test_step4.py::test_stepB_frozen_parameters` fails if
+  Round 3 and Step C (`docs/FROZEN.md`). `pfti/core/volume.py` (`VARIANTS["pfti4_vol"]`) is not part of
+  the frozen design: it is the exploratory corrected v2 of Step C (full-disk warning per storage volume),
+  wrapping the frozen functions without changing them. `pfti/tests/test_step4.py::test_stepB_frozen_parameters` fails if
   a frozen value changes.
-- After `pfti-stepC-prespec`: `pfti/realenv/adapter.py`, the task lists in `data/stepc/tasks/`, and
-  `pfti/eval/stepC_analyze.py` are frozen too.
+- After `pfti-stepC-prespec`: `pfti/realenv/adapter.py`, the task lists in `data/stepc/tasks/`,
+  `pfti/core/volume.py`, `pfti/eval/stepC_analyze.py` and `pfti/eval/stepC_matching.py` are frozen too.
 - A change to the harness must leave simulator results identical to the frozen tag (the regression check
   in `CONTRIBUTING.md`).
 
@@ -140,7 +143,7 @@ token count. Traces hold full transcripts. Runs are resumed by skipping rows alr
 | `test_bench.py`, `test_review_fixes.py`, `test_llm_paths.py` | harness, providers, fixes from reviews |
 | `test_step23.py`, `test_step4.py` | Rounds 1-3 settings; frozen parameters |
 | `test_whoandwhen_llm.py` | real-log study |
-| `test_stepC_harness.py`, `test_stepC_realenv.py`, `test_stepC_analyze.py` | Step C harness options, sandbox (needs Docker and `PFTI_SANDBOX_IMAGE`, otherwise skipped), analysis |
+| `test_stepC_harness.py`, `test_stepC_realenv.py`, `test_stepC_analyze.py`, `test_stepC_matching.py` | Step C harness options, sandbox (needs Docker and `PFTI_SANDBOX_IMAGE`, otherwise skipped), analysis |
 | `test_cli.py` | the `pfti` command and the presets |
 | `test_no_secrets.py` | no API keys, `.env` files or paper drafts in the repository; the `.env` loader |
 
