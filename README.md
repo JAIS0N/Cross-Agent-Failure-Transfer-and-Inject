@@ -30,6 +30,7 @@ cd Cross-Agent-Failure-Transfer-and-Inject
 python -m venv .venv
 .venv\Scripts\activate            # Windows   (macOS/Linux: source .venv/bin/activate)
 pip install -e ".[all]"
+python tools/install_hooks.py     # once per clone: blocks API keys, .env and paper/ from commits
 
 pfti doctor                       # checks Python, packages, Docker, Ollama, models
 pfti test                         # the test suite (no models needed)
@@ -61,8 +62,12 @@ pfti stepc test --paid
 pfti stepc analyze                # the pre-specified analysis -> results/stepC_test/report.md
 ```
 
-Model endpoint settings: `PFTI_BASE_URL` (default Ollama, `http://localhost:11434/v1`), `PFTI_API_KEY`
-(paid models only; never written to disk by this code).
+### Secrets and settings
+
+Copy `.env.example` to `.env` and put the paid model's key there (`PFTI_API_KEY=...`). The `pfti` command
+reads `.env` at start; the file is in `.gitignore`, and the pre-commit guard refuses any commit that
+contains a key, an `.env` file or the `paper/` folder. `PFTI_BASE_URL` sets the endpoint (default Ollama,
+`http://localhost:11434/v1`). `pfti doctor` shows only whether a key is set, never the key.
 
 ## Repository layout
 
@@ -80,6 +85,7 @@ configs/              experiments.toml: every preset and the Step C settings
 data/                 inputs: Who&When logs, Step C task lists (built data and checkouts are not tracked)
 results/              outputs, one folder per experiment
 docs/                 pre-specification, frozen-design record, architecture guide, notes, slides, figures
+paper/                paper drafts (local only, not committed until submission)
 tools/                one-off maintenance scripts
 .github/              continuous integration and issue / pull-request templates
 ```

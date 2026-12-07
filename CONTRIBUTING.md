@@ -10,6 +10,7 @@ good practice.
 python -m venv .venv
 .venv\Scripts\activate             # macOS/Linux: source .venv/bin/activate
 pip install -e ".[all]"
+python tools/install_hooks.py      # pre-commit guard against keys, .env and paper/
 pfti doctor
 pfti test
 ```
@@ -64,7 +65,11 @@ copy, and must report `0 differ`. Paste its last line into the pull request.
   reports), task lists, small input data.
 - Do not commit: `logs/`, `archive/`, `data/external/`, `data/stepc/build/`, virtual environments, API
   keys or `.env` files (all in `.gitignore`).
-- API keys come only from environment variables (`PFTI_API_KEY`) and are never written to disk.
+- **Secrets:** API keys live only in your local `.env` (copy `.env.example`), never in code, configs,
+  results, logs, issues or chat. The pre-commit guard (`tools/install_hooks.py`) and the test
+  `test_no_secrets.py` (also run in CI) block keys, `.env` files and `paper/` from the repository. If a
+  key is ever exposed, revoke it at the provider and create a new one; deleting the file is not enough.
+- **Paper drafts** stay in `paper/`, which is not committed until submission.
 
 ## Code style
 

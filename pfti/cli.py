@@ -33,6 +33,33 @@ PY = sys.executable
 
 # ----------------------------------------------------------------- helpers --
 
+def load_dotenv(path: Path | None = None) -> list[str]:
+    """Load KEY=VALUE lines from the repository's .env file into the
+    environment (values already set in the environment win). .env is in
+    .gitignore and is never committed; values are never printed or logged.
+    Returns the names loaded."""
+    p = path or ROOT / ".env"
+    loaded = []
+    if not p.is_file():
+        return loaded
+    for raw in p.read_text(encoding="utf-8-sig").splitlines():
+        line = raw.strip()
+        if not line or line.startswith("#") or "=" not in line:
+            continue
+        key, val = line.split("=", 1)
+        key = key.strip().removeprefix("export ").strip()
+        val = val.strip().strip('"').strip("'")
+        if key and val and key not in os.environ:
+            os.environ[key] = val
+            loaded.append(key)
+    return loaded
+
+
+def _masked(name: str) -> str:
+    v = os.environ.get(name, "")
+    return "set" if v else "not set"
+
+
 def load_config(path: Path | None = None) -> dict:
     with open(path or CONFIGS / "experiments.toml", "rb") as f:
         return tomllib.load(f)
@@ -108,6 +135,12 @@ def cmd_doctor(args, cfg):
         except ImportError:
             line(False, f"package {mod}", 'pip install -e ".[all]"')
     line(_which("git"), "git on PATH", "install Git")
+    print(f"  [--] paid-model key PFTI_API_KEY: {_masked('PFTI_API_KEY')}"
+          " (only needed for --paid; kept in .env, never committed)")
+    hook = ROOT / ".git" / "hooks" / "pre-commit"
+    line(hook.exists() and "pfti secret guard" in hook.read_text(errors="ignore"),
+         "git pre-commit guard (blocks keys and paper/ in commits)",
+         "python tools/install_hooks.py")
     docker = _which("docker") and _out(["docker", "info", "--format", "{{.ServerVersion}}"])
     line(docker, f"Docker daemon {docker or ''}".strip(), "start Docker Desktop (Step C only)")
     img = cfg["stepc"]["image"]
@@ -169,8 +202,8 @@ def _stepc_env(c, paid=False):
     env = {"PFTI_SANDBOX_IMAGE": c["image"]}
     if paid:
         if not os.environ.get("PFTI_API_KEY"):
-            raise SystemExit("Set PFTI_API_KEY first (the paid model's API key). "
-                             "Windows: set PFTI_API_KEY=...   macOS/Linux: export PFTI_API_KEY=...")
+            raise SystemExit("PFTI_API_KEY is not set. Put it in the file .env in the repository "
+                             "(copy .env.example to .env); .env is never committed.")
         env["PFTI_BASE_URL"] = c["paid_base_url"]
     return env
 
@@ -283,6 +316,7 @@ def build_parser():
 
 
 def main(argv=None):
+    load_dotenv()
     args = build_parser().parse_args(argv)
     cfg = load_config(args.config)
     handler = {"doctor": cmd_doctor, "test": cmd_test, "list": cmd_list,

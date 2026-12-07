@@ -142,6 +142,7 @@ token count. Traces hold full transcripts. Runs are resumed by skipping rows alr
 | `test_whoandwhen_llm.py` | real-log study |
 | `test_stepC_harness.py`, `test_stepC_realenv.py`, `test_stepC_analyze.py` | Step C harness options, sandbox (needs Docker and `PFTI_SANDBOX_IMAGE`, otherwise skipped), analysis |
 | `test_cli.py` | the `pfti` command and the presets |
+| `test_no_secrets.py` | no API keys, `.env` files or paper drafts in the repository; the `.env` loader |
 
 Known issue: `test_learning_layer.py::test_3_kmin_fpmax_split` fails occasionally (randomness in the
 prototype's learning layer); it does not touch the frozen design.
